@@ -57,6 +57,7 @@ export const MEMBERSHIP_STATUS_LABELS = {
 export function translateAuthError(message: string | undefined | null): string {
   if (!message) return 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.';
   const m = message.toLowerCase();
+  if (m.includes('captcha')) return 'Güvenlik doğrulaması tamamlanamadı. Lütfen doğrulama kutusunun tamamlanmasını bekleyip tekrar deneyin.';
   if (m.includes('invalid login credentials')) return 'E-posta adresi veya şifre hatalı.';
   if (m.includes('email not confirmed')) return 'E-posta adresiniz henüz doğrulanmamış.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.';

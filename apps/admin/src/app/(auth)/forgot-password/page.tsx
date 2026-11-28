@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 
 import { requestPasswordResetAction } from '@/app/actions/auth';
 import { SubmitButton } from '@/components/submit-button';
+import { Turnstile } from '@/components/turnstile';
 import { Alert, Field, Input } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
 
@@ -25,6 +26,7 @@ export default function ForgotPasswordPage() {
           <Field label="E-posta" name="email" error={state.fieldErrors?.email}>
             <Input name="email" type="email" autoComplete="email" required invalid={Boolean(state.fieldErrors?.email)} />
           </Field>
+          <Turnstile resetKey={state} />
           <SubmitButton className="w-full" pendingLabel="Gönderiliyor…">
             Bağlantı gönder
           </SubmitButton>

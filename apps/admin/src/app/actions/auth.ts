@@ -11,12 +11,18 @@ import type { FormState } from '@/lib/form-state';
 import { createEmailLinkClient } from '@/lib/supabase/email-links';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
+/** Turnstile token from the form (verified by Supabase Auth when CAPTCHA is enabled). */
+function captchaOptions(formData: FormData): { captchaToken?: string } {
+  const token = formData.get('cf-turnstile-response');
+  return typeof token === 'string' && token ? { captchaToken: token } : {};
+}
+
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse({ email: formData.get('email'), password: formData.get('password') });
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: captchaOptions(formData) });
   if (error) return { status: 'error', message: translateAuthError(error.message) };
 
   redirect(safeNextPath(formData.get('next')));
@@ -32,7 +38,6 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   });
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
 
-  const captchaToken = formData.get('cf-turnstile-response');
   // Implicit-flow client: the confirmation link works in any browser (see email-links.ts).
   const { data, error } = await createEmailLinkClient().auth.signUp({
     email: parsed.data.email,
@@ -40,7 +45,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     options: {
       emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/onboarding`,
       data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION },
-      ...(typeof captchaToken === 'string' && captchaToken ? { captchaToken } : {}),
+      ...captchaOptions(formData),
     },
   });
   if (error) return { status: 'error', message: translateAuthError(error.message) };
@@ -70,6 +75,7 @@ export async function requestPasswordResetAction(_prev: FormState, formData: For
   // Implicit-flow client: the reset link works in any browser/device (see email-links.ts).
   const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${getSiteUrl()}/auth/callback?next=/update-password`,
+    ...captchaOptions(formData),
   });
   // Never reveal whether the address exists; surface only rate limiting.
   if (error && /rate|too many/i.test(error.message)) {

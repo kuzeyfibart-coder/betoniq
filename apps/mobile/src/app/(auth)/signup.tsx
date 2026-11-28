@@ -4,6 +4,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Turnstile, turnstileEnabled } from '@/components/turnstile';
 import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
@@ -17,6 +18,8 @@ export default function SignUpScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function onSubmit() {
     setFormError(null);
@@ -26,16 +29,23 @@ export default function SignUpScreen() {
       return;
     }
     setErrors({});
+    if (turnstileEnabled && !captcha) {
+      setFormError('Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin.');
+      return;
+    }
     setSubmitting(true);
     const { data, error } = await requireSupabase().auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
         data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION },
+        ...(captcha ? { captchaToken: captcha } : {}),
         ...(webUrl ? { emailRedirectTo: `${webUrl}/auth/callback?next=/select-company` } : {}),
       },
     });
     setSubmitting(false);
+    setCaptcha(null);
+    setCaptchaKey((k) => k + 1);
     if (error) {
       setFormError(translateAuthError(error.message));
       return;
@@ -122,6 +132,7 @@ export default function SignUpScreen() {
           </Text>
         </View>
         {errors.accept_terms ? <Text style={styles.error}>{errors.accept_terms}</Text> : null}
+        <Turnstile key={captchaKey} onToken={setCaptcha} />
         <Button label="Ücretsiz deneyin" onPress={onSubmit} loading={submitting} />
       </Card>
       <Pressable accessibilityRole="link">

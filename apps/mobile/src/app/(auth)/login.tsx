@@ -4,6 +4,7 @@ import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { Turnstile, turnstileEnabled } from '@/components/turnstile';
 import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -13,6 +14,8 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function onSubmit() {
     setFormError(null);
@@ -22,9 +25,19 @@ export default function LoginScreen() {
       return;
     }
     setErrors({});
+    if (turnstileEnabled && !captcha) {
+      setFormError('Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin.');
+      return;
+    }
     setSubmitting(true);
-    const { error } = await requireSupabase().auth.signInWithPassword(parsed.data);
+    const { error } = await requireSupabase().auth.signInWithPassword({
+      ...parsed.data,
+      options: captcha ? { captchaToken: captcha } : {},
+    });
     setSubmitting(false);
+    // Tokens are single-use: get a fresh one for the next attempt.
+    setCaptcha(null);
+    setCaptchaKey((k) => k + 1);
     if (error) setFormError(translateAuthError(error.message));
     // On success the root navigator switches to the (app) group automatically.
   }
@@ -58,6 +71,7 @@ export default function LoginScreen() {
           returnKeyType="go"
           onSubmitEditing={onSubmit}
         />
+        <Turnstile key={captchaKey} onToken={setCaptcha} />
         <Button label="Giriş Yap" onPress={onSubmit} loading={submitting} />
         <Link href="/forgot-password" style={styles.link}>
           Şifremi unuttum

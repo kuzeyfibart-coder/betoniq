@@ -73,7 +73,7 @@ export function SignUpForm() {
         ) : null}
       </div>
 
-      <Turnstile />
+      <Turnstile resetKey={state} />
 
       <SubmitButton className="w-full" pendingLabel="Hesap oluşturuluyor…">
         Ücretsiz deneyin

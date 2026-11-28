@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 
 import { signInAction } from '@/app/actions/auth';
 import { SubmitButton } from '@/components/submit-button';
+import { Turnstile } from '@/components/turnstile';
 import { Alert, Field, Input } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
 
@@ -33,6 +34,8 @@ export function LoginForm() {
       <Field label="Şifre" name="password" error={state.fieldErrors?.password}>
         <Input name="password" type="password" autoComplete="current-password" required invalid={Boolean(state.fieldErrors?.password)} />
       </Field>
+
+      <Turnstile resetKey={state} />
 
       <SubmitButton className="w-full" pendingLabel="Giriş yapılıyor…">
         Giriş yap

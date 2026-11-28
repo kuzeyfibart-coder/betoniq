@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { Turnstile, turnstileEnabled } from '@/components/turnstile';
 import { Brand, Button, Card, Muted, Notice, Screen, TextField } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
@@ -14,6 +15,8 @@ export default function ForgotPasswordScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function onSubmit() {
     setFormError(null);
@@ -23,16 +26,22 @@ export default function ForgotPasswordScreen() {
       return;
     }
     setError(undefined);
+    if (turnstileEnabled && !captcha) {
+      setFormError('Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin.');
+      return;
+    }
     setSubmitting(true);
     // The link opens the web panel's /auth/callback (tokens in the URL fragment work in any browser).
     const redirectTo = envResult.ok && envResult.env.webUrl ? `${envResult.env.webUrl}/auth/callback?next=/update-password` : undefined;
-    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(
-      parsed.data.email,
-      redirectTo ? { redirectTo } : undefined,
-    );
+    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(parsed.data.email, {
+      ...(redirectTo ? { redirectTo } : {}),
+      ...(captcha ? { captchaToken: captcha } : {}),
+    });
     setSubmitting(false);
+    setCaptcha(null);
+    setCaptchaKey((k) => k + 1);
     // Do not reveal whether the address exists; only surface transport/rate errors.
-    if (resetError && /rate|network|fetch/i.test(resetError.message)) {
+    if (resetError && /rate|network|fetch|captcha/i.test(resetError.message)) {
       setFormError(translateAuthError(resetError.message));
       return;
     }
@@ -66,6 +75,7 @@ export default function ForgotPasswordScreen() {
               error={error}
               onSubmitEditing={onSubmit}
             />
+            <Turnstile key={captchaKey} onToken={setCaptcha} />
             <Button label="Bağlantı Gönder" onPress={onSubmit} loading={submitting} />
             <Button label="Girişe dön" variant="ghost" onPress={() => router.back()} />
           </>
