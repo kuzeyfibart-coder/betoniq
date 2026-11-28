@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   /** Veri sorumlusu (KVKK) - the person/entity offering the service. */
-  controller: '[Veri sorumlusunun adı soyadı]',
+  controller: 'Tolga Yıldırım',
   contactEmail: 'destek@kuzeyfibart.com',
   website: 'https://betoniq.kuzeyfibart.com',
   /** Must match TERMS_VERSION in @betoniq/shared when texts change. */

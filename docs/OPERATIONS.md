@@ -90,7 +90,8 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 
 - [ ] SMTP (bölüm 3) ve şablonlar
 - [x] Turnstile (bölüm 4)
-- [ ] Yasal sayfalardaki `[Veri sorumlusunun adı soyadı]` ve iletişim adresi (`apps/admin/src/app/(legal)/legal.ts`) + hukukçu incelemesi
+- [x] Yasal sayfalarda veri sorumlusu adı (`apps/admin/src/app/(legal)/legal.ts`)
+- [ ] Yasal metinlerin hukukçu incelemesi (sayfalardaki "Taslak" notu inceleme sonrası kaldırılır)
 - [ ] `destek@kuzeyfibart.com` posta kutusu (veya yönlendirmesi)
 - [ ] Web panelinin `betoniq.kuzeyfibart.com` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
 - [ ] Ayrı canlı Supabase projesi + Supabase ücretli plan (yedekleme)
