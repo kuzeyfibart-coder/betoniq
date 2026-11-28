@@ -2,6 +2,8 @@
 
 ## Milestone 01: Temel altyapı, veritabanı mimarisi ve güvenlik
 
+**Durum: ✅ Kabul edildi (2026-11-28).**
+
 | # | Tamamlanma kriteri | Durum |
 | --- | --- | --- |
 | 1 | Depo yapısı oluşturuldu | ✅ npm workspaces monorepo |
