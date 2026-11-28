@@ -1,6 +1,7 @@
 import { colors, companyTypeLabel, fontSize, ROLE_LABELS, spacing, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, profileUpdateSchema } from '@betoniq/validation';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -10,6 +11,52 @@ import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
 
 type ProfileForm = { full_name: string; phone: string; job_title: string };
+
+function DeleteAccountCard() {
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function remove() {
+    setError(null);
+    if (confirm.trim().toLocaleUpperCase('tr-TR') !== 'SİL') {
+      setError('Onaylamak için kutuya SİL yazın.');
+      return;
+    }
+    setDeleting(true);
+    const supabase = requireSupabase();
+    const { error: fnError } = await supabase.functions.invoke('delete-account', { body: {} });
+    if (fnError) {
+      let message = 'Hesabınız şu anda silinemedi. Lütfen tekrar deneyin.';
+      const context = (fnError as { context?: unknown }).context;
+      if (context instanceof Response) {
+        try {
+          const payload = (await context.json()) as { error?: string };
+          if (payload.error) message = payload.error;
+        } catch {
+          // keep the generic message
+        }
+      }
+      setDeleting(false);
+      setError(message);
+      return;
+    }
+    await supabase.auth.signOut();
+  }
+
+  return (
+    <Card>
+      <Text style={styles.section}>Hesabı sil</Text>
+      <Muted>
+        Adınız, telefonunuz ve e-postanız silinir; tekrar giriş yapamazsınız. Girdiğiniz kalite kayıtları yasal saklama gereği
+        “Silinmiş kullanıcı” adıyla korunur. Bir şirketin tek yöneticisiyseniz önce yöneticiliği devretmelisiniz.
+      </Muted>
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      <TextField label="Onaylamak için SİL yazın" value={confirm} onChangeText={setConfirm} autoCapitalize="characters" />
+      <Button label="Hesabımı kalıcı olarak sil" variant="danger" onPress={remove} loading={deleting} />
+    </Card>
+  );
+}
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
@@ -82,6 +129,7 @@ export default function ProfileScreen() {
           </>
         ) : null}
         {companies.length > 1 ? <Button label="Şirket değiştir" variant="secondary" onPress={clearCompany} /> : null}
+        <Button label="Abonelik" variant="secondary" onPress={() => router.push('/subscription')} />
       </Card>
 
       <Card>
@@ -111,6 +159,8 @@ export default function ProfileScreen() {
       </Card>
 
       <Button label="Çıkış yap" variant="danger" onPress={() => requireSupabase().auth.signOut()} />
+
+      <DeleteAccountCard />
       <Muted>BetonIQ sürüm {Constants.expoConfig?.version ?? '-'}</Muted>
     </Screen>
   );

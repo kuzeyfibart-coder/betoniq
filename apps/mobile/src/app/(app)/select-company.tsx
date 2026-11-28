@@ -1,5 +1,6 @@
 import { colors, companyTypeLabel, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
-import type { MyCompany } from '@betoniq/shared';
+import type { MyCompany, MyInvitation } from '@betoniq/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -28,8 +29,39 @@ function CompanyRow({ company, onPress, busy }: { company: MyCompany; onPress: (
   );
 }
 
+function InvitationCard({ invitation }: { invitation: MyInvitation }) {
+  const { acceptInvitation, declineInvitation } = useCompany();
+  const [busy, setBusy] = useState<'accept' | 'decline' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(kind: 'accept' | 'decline') {
+    setBusy(kind);
+    setError(null);
+    try {
+      if (kind === 'accept') await acceptInvitation(invitation.membership_id);
+      else await declineInvitation(invitation.membership_id);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Card>
+      <Text style={styles.heading}>{invitation.company_name}</Text>
+      <Muted>
+        {ROLE_LABELS[invitation.role]} olarak davet edildiniz{invitation.invited_by ? ` · ${invitation.invited_by}` : ''}
+      </Muted>
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      <Button label="Daveti kabul et" onPress={() => run('accept')} loading={busy === 'accept'} disabled={busy !== null} />
+      <Button label="Reddet" variant="ghost" onPress={() => run('decline')} loading={busy === 'decline'} disabled={busy !== null} />
+    </Card>
+  );
+}
+
 export default function SelectCompanyScreen() {
-  const { companies, selectCompany, error, loading, refresh } = useCompany();
+  const { companies, invitations, selectCompany, error, loading, refresh } = useCompany();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function choose(companyId: string) {
@@ -42,6 +74,9 @@ export default function SelectCompanyScreen() {
     <Screen dark>
       <Brand subtitle="Şirket seçimi" />
       {error ? <Notice tone="error">{error}</Notice> : null}
+      {invitations.map((inv) => (
+        <InvitationCard key={inv.membership_id} invitation={inv} />
+      ))}
 
       {companies.length > 0 ? (
         <Card>
@@ -55,12 +90,14 @@ export default function SelectCompanyScreen() {
         </Card>
       ) : (
         <Card>
-          <Text style={styles.heading}>Erişebileceğiniz bir şirket yok</Text>
+          <Text style={styles.heading}>{invitations.length > 0 ? 'Henüz aktif bir şirketiniz yok' : 'Hoş geldiniz'}</Text>
           <Muted>
-            Hesabınız henüz bir şirkete eklenmemiş ya da üyeliğiniz devre dışı bırakılmış olabilir. Lütfen şirket yöneticinizle
-            iletişime geçin.
+            {invitations.length > 0
+              ? 'Yukarıdaki daveti kabul edebilir veya kendi şirketinizi oluşturabilirsiniz.'
+              : 'Kendi şirketinizi oluşturup 14 gün ücretsiz deneyebilirsiniz. Bir şirkete davet edildiyseniz, davet e-postasındaki bağlantıyı kullanın.'}
           </Muted>
-          <Button label="Yeniden dene" variant="secondary" onPress={refresh} loading={loading} />
+          <Button label="Şirketimi oluştur" onPress={() => router.push('/create-company')} />
+          <Button label="Yenile" variant="secondary" onPress={refresh} loading={loading} />
         </Card>
       )}
 

@@ -14,9 +14,11 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.background } }}>
       <Stack.Protected guard={!activeCompany}>
         <Stack.Screen name="select-company" />
+        <Stack.Screen name="create-company" />
       </Stack.Protected>
       <Stack.Protected guard={!!activeCompany}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="subscription" options={{ headerShown: true, title: 'Abonelik', headerBackTitle: 'Geri' }} />
       </Stack.Protected>
     </Stack>
   );

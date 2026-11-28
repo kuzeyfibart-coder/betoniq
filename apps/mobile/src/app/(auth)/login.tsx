@@ -63,7 +63,10 @@ export default function LoginScreen() {
           Şifremi unuttum
         </Link>
       </Card>
-      <Text style={styles.footnote}>BetonIQ internet bağlantısı gerektirir. Hesabınız şirket yöneticiniz tarafından oluşturulur.</Text>
+      <Link href="/signup" style={styles.signup}>
+        Hesabınız yok mu? Ücretsiz deneyin
+      </Link>
+      <Text style={styles.footnote}>BetonIQ internet bağlantısı gerektirir.</Text>
     </Screen>
   );
 }
@@ -71,5 +74,6 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
   link: { color: colors.amber600, fontWeight: '600', textAlign: 'center', paddingVertical: 8 },
+  signup: { color: colors.amber400, fontWeight: '700', textAlign: 'center', paddingVertical: 8, fontSize: fontSize.md },
   footnote: { color: colors.concrete400, fontSize: fontSize.xs, textAlign: 'center', lineHeight: 18 },
 });

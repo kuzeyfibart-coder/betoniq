@@ -1,4 +1,4 @@
-import type { MyCompany, Permission } from '@betoniq/shared';
+import type { MyCompany, MyInvitation, MySubscription, Permission } from '@betoniq/shared';
 import { translateAuthError } from '@betoniq/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -10,11 +10,19 @@ type CompanyState = {
   activeCompany: MyCompany | null;
   /** UI hints only - the database enforces permissions through RLS */
   permissions: ReadonlySet<Permission>;
+  /** Subscription of the active company (null when none selected). */
+  subscription: MySubscription | null;
+  /** Pending invitations of the signed-in user. */
+  invitations: MyInvitation[];
   loading: boolean;
   error: string | null;
   selectCompany: (companyId: string) => Promise<void>;
   clearCompany: () => void;
   refresh: () => Promise<void>;
+  acceptInvitation: (membershipId: string) => Promise<void>;
+  declineInvitation: (membershipId: string) => Promise<void>;
+  /** Creates a company (trial starts) and selects it. Throws with a Turkish message. */
+  createCompany: (input: { name: string; company_type: string; plant_name: string; plant_code: string }) => Promise<void>;
 };
 
 /** Everything loaded for one signed-in user. Keyed by userId so a user switch never shows stale data. */
@@ -23,29 +31,41 @@ type Loaded = {
   companies: MyCompany[];
   activeId: string | null;
   permissions: Permission[];
+  subscription: MySubscription | null;
+  invitations: MyInvitation[];
 };
 
-async function fetchPermissions(companyId: string): Promise<Permission[]> {
-  const { data, error } = await requireSupabase().rpc('my_permissions', { p_company_id: companyId });
+type CompanyScoped = { permissions: Permission[]; subscription: MySubscription | null };
+
+async function fetchCompanyScoped(companyId: string): Promise<CompanyScoped> {
+  const supabase = requireSupabase();
+  const [{ data: perms, error }, { data: subs, error: subError }] = await Promise.all([
+    supabase.rpc('my_permissions', { p_company_id: companyId }),
+    supabase.rpc('my_subscription', { p_company_id: companyId }),
+  ]);
   if (error) throw error;
-  return (data ?? []) as Permission[];
+  if (subError) throw subError;
+  return { permissions: (perms ?? []) as Permission[], subscription: subs?.[0] ?? null };
 }
 
 async function fetchCompanies(userId: string): Promise<Loaded> {
   const supabase = requireSupabase();
-  const [{ data: list, error: listError }, { data: profile, error: profileError }] = await Promise.all([
-    supabase.rpc('my_companies'),
-    supabase.from('profiles').select('last_company_id').eq('id', userId).maybeSingle(),
-  ]);
+  const [{ data: list, error: listError }, { data: profile, error: profileError }, { data: invitations, error: invError }] =
+    await Promise.all([
+      supabase.rpc('my_companies'),
+      supabase.from('profiles').select('last_company_id').eq('id', userId).maybeSingle(),
+      supabase.rpc('my_invitations'),
+    ]);
   if (listError) throw listError;
   if (profileError) throw profileError;
+  if (invError) throw invError;
   const companies = list ?? [];
 
   // Auto-select: last used company, or the only one.
   const preferred =
     companies.find((c) => c.company_id === profile?.last_company_id) ?? (companies.length === 1 ? companies[0] : undefined);
-  const permissions = preferred ? await fetchPermissions(preferred.company_id) : [];
-  return { userId, companies, activeId: preferred?.company_id ?? null, permissions };
+  const scoped = preferred ? await fetchCompanyScoped(preferred.company_id) : { permissions: [], subscription: null };
+  return { userId, companies, activeId: preferred?.company_id ?? null, ...scoped, invitations: invitations ?? [] };
 }
 
 const CompanyContext = createContext<CompanyState | null>(null);
@@ -103,8 +123,8 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
           .update({ last_company_id: companyId })
           .eq('id', userId);
         if (updateError) throw updateError;
-        const permissions = await fetchPermissions(companyId);
-        setLoaded((prev) => (prev && prev.userId === userId ? { ...prev, activeId: companyId, permissions } : prev));
+        const scoped = await fetchCompanyScoped(companyId);
+        setLoaded((prev) => (prev && prev.userId === userId ? { ...prev, activeId: companyId, ...scoped } : prev));
         setError(null);
       } catch (e) {
         setError({ userId, message: translateAuthError((e as Error).message) });
@@ -114,8 +134,51 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCompany = useCallback(() => {
-    setLoaded((prev) => (prev ? { ...prev, activeId: null, permissions: [] } : prev));
+    setLoaded((prev) => (prev ? { ...prev, activeId: null, permissions: [], subscription: null } : prev));
   }, []);
+
+  /** Reload everything, then select the given company. */
+  const reloadAndSelect = useCallback(
+    async (companyId: string) => {
+      if (!userId) return;
+      const fresh = await fetchCompanies(userId);
+      setLoaded(fresh);
+      await selectCompany(companyId);
+    },
+    [userId, selectCompany],
+  );
+
+  const acceptInvitation = useCallback(
+    async (membershipId: string) => {
+      const { data: companyId, error: rpcError } = await requireSupabase().rpc('accept_invitation', { p_membership_id: membershipId });
+      if (rpcError || !companyId) throw new Error(rpcError ? translateAuthError(rpcError.message) : 'Davet kabul edilemedi.');
+      await reloadAndSelect(companyId);
+    },
+    [reloadAndSelect],
+  );
+
+  const declineInvitation = useCallback(
+    async (membershipId: string) => {
+      const { error: rpcError } = await requireSupabase().rpc('decline_invitation', { p_membership_id: membershipId });
+      if (rpcError) throw new Error(translateAuthError(rpcError.message));
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const createCompany = useCallback<CompanyState['createCompany']>(
+    async (input) => {
+      const { data: companyId, error: rpcError } = await requireSupabase().rpc('create_company', {
+        p_name: input.name,
+        p_company_type: input.company_type,
+        p_plant_name: input.plant_name,
+        p_plant_code: input.plant_code,
+      });
+      if (rpcError || !companyId) throw new Error(rpcError ? translateAuthError(rpcError.message) : 'Şirket oluşturulamadı.');
+      await reloadAndSelect(companyId);
+    },
+    [reloadAndSelect],
+  );
 
   const value = useMemo<CompanyState>(() => {
     const companies = current?.companies ?? [];
@@ -123,13 +186,18 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       companies,
       activeCompany: companies.find((c) => c.company_id === current?.activeId) ?? null,
       permissions: new Set(current?.permissions ?? []),
+      subscription: current?.subscription ?? null,
+      invitations: current?.invitations ?? [],
       loading,
       error: currentError,
       selectCompany,
       clearCompany,
       refresh,
+      acceptInvitation,
+      declineInvitation,
+      createCompany,
     };
-  }, [current, loading, currentError, selectCompany, clearCompany, refresh]);
+  }, [current, loading, currentError, selectCompany, clearCompany, refresh, acceptInvitation, declineInvitation, createCompany]);
 
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
 }

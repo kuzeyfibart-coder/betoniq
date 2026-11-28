@@ -1,7 +1,8 @@
-import { colors, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
+import { colors, daysLeft, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Badge, Card, Muted, Screen } from '@/components/ui';
+import { Badge, Button, Card, Muted, Notice, Screen } from '@/components/ui';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
 
@@ -15,7 +16,8 @@ const UPCOMING = [
 
 export default function DashboardScreen() {
   const { session } = useAuth();
-  const { activeCompany } = useCompany();
+  const { activeCompany, subscription } = useCompany();
+  const trialDays = subscription?.status === 'trialing' ? daysLeft(subscription.trial_ends_at) : null;
   const name = (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email ?? '';
 
   return (
@@ -25,6 +27,15 @@ export default function DashboardScreen() {
         <Text style={styles.greeting}>Merhaba{name ? `, ${name}` : ''}</Text>
         {activeCompany ? <Text style={styles.role}>{ROLE_LABELS[activeCompany.role]}</Text> : null}
       </View>
+
+      {subscription && !subscription.writable ? (
+        <Notice tone="error">Salt okunur mod: aboneliğin süresi doldu. Kayıtları görüntüleyebilirsiniz, yeni kayıt girilemez.</Notice>
+      ) : trialDays !== null && trialDays <= 7 ? (
+        <Notice tone="info">{`Deneme sürenizin bitmesine ${trialDays} gün kaldı.`}</Notice>
+      ) : null}
+      {activeCompany?.role === 'company_admin' && subscription ? (
+        <Button label="Abonelik" variant="secondary" onPress={() => router.push('/subscription')} />
+      ) : null}
 
       <View style={styles.grid}>
         {UPCOMING.map((item) => (
