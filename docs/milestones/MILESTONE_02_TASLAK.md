@@ -249,7 +249,11 @@ PGlite test paketi genişletilir:
 
 ## 8. Karar bekleyenler
 
-1. **Alan adı.** BetonIQ için bir alan adınız var mı (örneğin `betoniq.com.tr` veya `betoniq.app`)? E-posta gönderimi, yasal sayfalar ve mağaza listesi için gerekli. Yoksa alınması gerekiyor; yıllık maliyeti düşük.
+1. ~~Alan adı~~ → **Karar verildi (2026-11-28):** `kuzeyfibart.com` alındı. Bu, sahibinin uygulamaları için ortak bir çatı alan adı olacak:
+   - Web paneli: `betoniq.kuzeyfibart.com`
+   - Yasal sayfalar: `betoniq.kuzeyfibart.com/gizlilik` vb.
+   - E-posta: `bildirim@kuzeyfibart.com`, gönderen adı "BetonIQ"
+   - DNS kayıtları (SPF/DKIM, barındırma) M02'de yapılandırılacak.
 2. **Deneme süresi.** 14 gün mü, 30 gün mü? Öneri: **14 gün.** Kalite süreçleri yavaş ilerlediği için 30 gün de makul.
 3. **Fiyatlandırma modeli.** Plan sınırlarını belirler. Mağaza aboneliklerinde her plan ayrı bir ürün olarak tanımlanır. Öneri, tesis sayısına göre kademeli planlar:
    - "1 tesis"
