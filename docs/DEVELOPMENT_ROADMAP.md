@@ -58,6 +58,8 @@
 
 **Elle test (2026-11-28, gerçek Supabase):** Web - ekip listesi, tesis ekleme/arşivleme ve son tesis engeli, abonelik sayfası, salt okunur mod bandı (deneme geçici olarak bitirilerek), CSV dışa aktarma, logo yükleme (özel depolama, herkese açık erişim 400) ✅. Mobil (Expo Go) - giriş, şirket seçimi, abonelik ekranı, profil ✅. Şifre sıfırlama bağlantısı farklı tarayıcıda açılınca çalışmıyordu; implicit akışa geçilerek düzeltildi (gerçek e-postayla yeniden denenmedi - saatlik e-posta sınırı).
 
+**Hesap silme (elle, gerçek Supabase):** test hesabı web panelinden silindi; profil anonimleşti (ad "Silinmiş kullanıcı", e-posta/telefon boş), üyelik "Hesap silindi" ile kapandı, Auth kullanıcısı soft-delete edildi, şirket kayıtları ve audit geçmişi korundu ✅.
+
 **Bot koruması:** Cloudflare Turnstile web ve mobil giriş/kayıt/şifre sıfırlamada; Supabase CAPTCHA açık, token'sız istekler reddediliyor ✅ (Chrome ve telefonda elle doğrulandı).
 
 Ertelenenler: deneme bitiş hatırlatma e-postaları (SMTP sonrası, zamanlanmış Edge Function), logo yükleme mobilde (görüntüleme web'de).
