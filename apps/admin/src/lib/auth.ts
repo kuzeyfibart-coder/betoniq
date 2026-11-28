@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { MyCompany, Permission } from '@betoniq/shared';
+import type { MyCompany, MyInvitation, MySubscription, Permission } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -39,11 +39,20 @@ export const getMyCompanies = cache(async (): Promise<MyCompany[]> => {
   return data ?? [];
 });
 
+export const getMyInvitations = cache(async (): Promise<MyInvitation[]> => {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc('my_invitations');
+  if (error) throw new Error(`Davetler alınamadı: ${error.message}`);
+  return data ?? [];
+});
+
 export type ActiveContext = {
   user: CurrentUser;
   company: MyCompany;
   companies: MyCompany[];
   permissions: ReadonlySet<Permission>;
+  /** null only if the subscription row is missing (should not happen). */
+  subscription: MySubscription | null;
 };
 
 /**
@@ -64,11 +73,29 @@ export const requireActiveCompany = cache(async (): Promise<ActiveContext> => {
   if (!company) redirect('/select-company');
 
   const supabase = await createSupabaseServerClient();
-  const { data: perms, error } = await supabase.rpc('my_permissions', { p_company_id: company.company_id });
+  const [{ data: perms, error }, { data: subs, error: subError }] = await Promise.all([
+    supabase.rpc('my_permissions', { p_company_id: company.company_id }),
+    supabase.rpc('my_subscription', { p_company_id: company.company_id }),
+  ]);
   if (error) throw new Error(`Yetkiler alınamadı: ${error.message}`);
+  if (subError) throw new Error(`Abonelik bilgisi alınamadı: ${subError.message}`);
 
-  return { user, company, companies, permissions: new Set((perms ?? []) as Permission[]) };
+  return {
+    user,
+    company,
+    companies,
+    permissions: new Set((perms ?? []) as Permission[]),
+    subscription: subs?.[0] ?? null,
+  };
 });
+
+/** Short-lived signed URL for a private company asset (logo). */
+export async function signedAssetUrl(path: string | null | undefined): Promise<string | null> {
+  if (!path) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.storage.from('company-assets').createSignedUrl(path, 60 * 60);
+  return data?.signedUrl ?? null;
+}
 
 /** Only allow same-origin relative redirects (prevents open redirects). */
 export function safeNextPath(value: unknown, fallback = '/dashboard'): string {

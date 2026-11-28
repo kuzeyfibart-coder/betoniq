@@ -2,7 +2,7 @@ import { companyTypeLabel, ROLE_LABELS } from '@betoniq/shared';
 import Link from 'next/link';
 
 import { signOutAction } from '@/app/actions/auth';
-import { requireActiveCompany } from '@/lib/auth';
+import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
 
 import { Icons } from './icons';
 import { Skeleton } from './ui';
@@ -11,10 +11,15 @@ import { Skeleton } from './ui';
 export async function Topbar() {
   const { user, company, companies } = await requireActiveCompany();
   const name = company.display_name ?? company.company_name;
+  const logoUrl = await signedAssetUrl(company.logo_path);
 
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3">
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
+          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-md border border-concrete-200 object-contain" />
+        ) : null}
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-graphite-900">{name}</p>
           <p className="truncate text-xs text-concrete-500">

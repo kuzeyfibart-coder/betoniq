@@ -42,6 +42,12 @@ export function LoginForm() {
           Şifremi unuttum
         </Link>
       </p>
+      <p className="border-t border-concrete-200 pt-4 text-center text-sm text-concrete-500">
+        Hesabınız yok mu?{' '}
+        <Link href="/kayit" className="font-medium text-accent-600 hover:underline">
+          Ücretsiz deneyin
+        </Link>
+      </p>
     </form>
   );
 }

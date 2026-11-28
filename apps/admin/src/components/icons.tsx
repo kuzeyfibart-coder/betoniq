@@ -86,6 +86,25 @@ export const Icons = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </Base>
   ),
+  team: (p: IconProps) => (
+    <Base {...p}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" />
+    </Base>
+  ),
+  plant: (p: IconProps) => (
+    <Base {...p}>
+      <path d="M3 21h18M5 21V10l5 3V10l5 3V6h4v15" />
+      <path d="M9 17h1M14 17h1" />
+    </Base>
+  ),
+  card: (p: IconProps) => (
+    <Base {...p}>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 10h19M6.5 15h4" />
+    </Base>
+  ),
   menu: (p: IconProps) => (
     <Base {...p}>
       <path d="M4 6h16M4 12h16M4 18h16" />

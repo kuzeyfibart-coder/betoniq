@@ -1,7 +1,7 @@
 'use server';
 
-import { translateAuthError } from '@betoniq/shared';
-import { fieldErrors, forgotPasswordSchema, loginSchema, updatePasswordSchema } from '@betoniq/validation';
+import { TERMS_VERSION, translateAuthError } from '@betoniq/shared';
+import { fieldErrors, forgotPasswordSchema, loginSchema, signUpSchema, updatePasswordSchema } from '@betoniq/validation';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -19,6 +19,39 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (error) return { status: 'error', message: translateAuthError(error.message) };
 
   redirect(safeNextPath(formData.get('next')));
+}
+
+export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = signUpSchema.safeParse({
+    full_name: formData.get('full_name'),
+    email: formData.get('email'),
+    password: formData.get('password'),
+    confirmPassword: formData.get('confirmPassword'),
+    accept_terms: formData.get('accept_terms') === 'on',
+  });
+  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
+
+  const captchaToken = formData.get('cf-turnstile-response');
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/onboarding`,
+      data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION },
+      ...(typeof captchaToken === 'string' && captchaToken ? { captchaToken } : {}),
+    },
+  });
+  if (error) return { status: 'error', message: translateAuthError(error.message) };
+
+  // With email confirmation on, there is no session yet. (For an address that
+  // already exists Supabase also answers without a session - same message, so
+  // the form never reveals which addresses are registered.)
+  if (data.session) redirect('/onboarding');
+  return {
+    status: 'success',
+    message: `${parsed.data.email} adresine bir doğrulama bağlantısı gönderdik. Hesabınızı etkinleştirmek için e-postanızdaki bağlantıya tıklayın.`,
+  };
 }
 
 export async function signOutAction(): Promise<void> {

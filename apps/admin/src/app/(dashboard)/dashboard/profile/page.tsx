@@ -6,6 +6,7 @@ import { Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
+import { DeleteAccountForm } from './delete-account';
 import { ProfileForm } from './profile-form';
 
 export const metadata: Metadata = { title: 'Profilim' };
@@ -51,6 +52,10 @@ async function ProfileContent() {
             </dd>
           </div>
         </dl>
+      </Card>
+      <Card className="border-red-200 lg:col-span-3">
+        <CardHeader title="Hesabı sil" description="Bu işlem geri alınamaz." />
+        <DeleteAccountForm />
       </Card>
     </div>
   );

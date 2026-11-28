@@ -35,7 +35,10 @@ export const NAVIGATION: NavSection[] = [
   {
     title: 'Yönetim',
     items: [
+      { label: 'Ekip', href: '/dashboard/team', icon: 'team' },
+      { label: 'Tesisler', href: '/dashboard/plants', icon: 'plant' },
       { label: 'Şirket Ayarları', href: '/dashboard/settings', icon: 'settings' },
+      { label: 'Abonelik', href: '/dashboard/subscription', icon: 'card' },
       { label: 'Profilim', href: '/dashboard/profile', icon: 'user' },
     ],
   },

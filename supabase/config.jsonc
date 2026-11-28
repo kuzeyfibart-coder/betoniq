@@ -191,7 +191,14 @@
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     // BetonIQ: auth e-mails land on the web dashboard's /auth/confirm route.
-    "additional_redirect_urls": ["http://localhost:3000/auth/confirm", "http://127.0.0.1:3000/auth/confirm"],
+    "additional_redirect_urls": [
+      "http://localhost:3000/auth/confirm",
+      "http://127.0.0.1:3000/auth/confirm",
+      "http://localhost:3000/auth/callback",
+      "http://127.0.0.1:3000/auth/callback",
+      "https://betoniq.kuzeyfibart.com/auth/confirm",
+      "https://betoniq.kuzeyfibart.com/auth/callback"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -204,8 +211,8 @@
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
     // Allow/disallow new user signups to your project. Existing users can still sign in.
-    // BetonIQ is B2B: accounts are created/invited by administrators, not by open sign-up.
-    "enable_signup": false,
+    // Self-service: companies sign up themselves (email confirmation required, see auth.email).
+    "enable_signup": true,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts
@@ -469,6 +476,13 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  // Edge Functions validate the caller themselves with auth.getUser()
+  // (works with the project's JWT signing keys); the gateway check is off.
+  "functions": {
+    "invite-member": { "verify_jwt": false },
+    "delete-account": { "verify_jwt": false },
   },
 
   "analytics": {

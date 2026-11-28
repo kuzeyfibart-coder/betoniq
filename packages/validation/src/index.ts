@@ -1,6 +1,7 @@
 export * from './env';
 export * from './auth';
 export * from './company';
+export * from './team';
 
 /** Flattens zod issues to { field: firstMessage } for form display. */
 export function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: string }[]): Record<string, string> {

@@ -57,3 +57,27 @@ describe('company settings schema', () => {
     expect(companySettingsSchema.safeParse({ display_name: 'A B', brand_primary_color: 'red' }).success).toBe(false);
   });
 });
+
+describe('team & onboarding schemas', () => {
+  it('requires accepting the terms and matching passwords at sign-up', async () => {
+    const { signUpSchema } = await import('./team');
+    const base = { full_name: 'Ayşe Yılmaz', email: 'AYSE@firma.com', password: 'betoniq2026', confirmPassword: 'betoniq2026' };
+    expect(signUpSchema.safeParse({ ...base, accept_terms: false }).success).toBe(false);
+    expect(signUpSchema.safeParse({ ...base, confirmPassword: 'x', accept_terms: true }).success).toBe(false);
+    const ok = signUpSchema.safeParse({ ...base, accept_terms: true });
+    expect(ok.success && ok.data.email).toBe('ayse@firma.com');
+  });
+
+  it('normalises plant codes and validates tax numbers', async () => {
+    const { onboardingSchema } = await import('./team');
+    const ok = onboardingSchema.safeParse({ name: 'Tarsus Beton', company_type: 'ready_mix_plant', plant_name: 'Merkez', plant_code: 'merkez-1', tax_number: '' });
+    expect(ok.success && ok.data.plant_code).toBe('MERKEZ-1');
+    expect(onboardingSchema.safeParse({ name: 'X Beton', company_type: 'ready_mix_plant', plant_name: 'Merkez', plant_code: 'M', tax_number: '123' }).success).toBe(false);
+  });
+
+  it('does not allow inviting customer viewers yet', async () => {
+    const { inviteMemberSchema } = await import('./team');
+    expect(inviteMemberSchema.safeParse({ email: 'a@b.com', role: 'customer_viewer' }).success).toBe(false);
+    expect(inviteMemberSchema.safeParse({ email: 'a@b.com', role: 'laboratory_technician' }).success).toBe(true);
+  });
+});

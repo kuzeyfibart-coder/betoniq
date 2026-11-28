@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Alert, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
-import { requireActiveCompany } from '@/lib/auth';
+import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
+import { CloseCompanyForm, LogoForm } from './company-admin-forms';
 import { CompanySettingsForm, type SettingsValues } from './settings-form';
 
 export const metadata: Metadata = { title: 'Şirket ayarları' };
@@ -25,6 +26,7 @@ async function SettingsContent() {
   }
 
   const canEdit = permissions.has('settings.manage');
+  const logoUrl = await signedAssetUrl(settings.logo_path);
   const values: SettingsValues = {
     display_name: settings.display_name,
     address: settings.address ?? '',
@@ -52,14 +54,18 @@ async function SettingsContent() {
         </div>
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Şirket logosu" description="Raporlarda kullanılır" />
-            <div className="flex h-28 items-center justify-center rounded-md border border-dashed border-concrete-300 bg-concrete-50 text-sm text-concrete-500">
-              {settings.logo_path ? 'Logo yüklendi' : 'Henüz logo yüklenmedi'}
-            </div>
-            <p className="mt-3 text-xs leading-5 text-concrete-500">
-              Logo yükleme bir sonraki aşamada eklenecek. Logolar herkese açık olmayan, şirkete özel <code>company-assets</code> deposunda
-              saklanır (PNG / JPEG / WebP, en fazla 2 MB).
-            </p>
+            <CardHeader title="Şirket logosu" description="Raporlarda, web panelinde ve mobilde kullanılır" />
+            <LogoForm logoUrl={logoUrl} canEdit={canEdit} />
+          </Card>
+          <Card>
+            <CardHeader title="Verilerinizi dışa aktarın" description="Şirket bilgileri, ekip ve tesisler (CSV)" />
+            <a
+              href="/dashboard/export"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-concrete-300 bg-white px-4 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
+            >
+              CSV indir
+            </a>
+            <p className="mt-3 text-xs text-concrete-500">Modüller eklendikçe dışa aktarma kapsamı genişleyecek.</p>
           </Card>
           <Card>
             <CardHeader title="Rapor önizleme" description="Markalama özeti" />
@@ -77,6 +83,12 @@ async function SettingsContent() {
           </Card>
         </div>
       </div>
+      {permissions.has('company.manage') ? (
+        <Card className="border-red-200">
+          <CardHeader title="Şirketi kapat" description="Aboneliği sonlandırıp şirketi arşivler. Bu işlem panelden geri alınamaz." />
+          <CloseCompanyForm companyName={company.display_name ?? company.company_name} />
+        </Card>
+      ) : null}
     </div>
   );
 }

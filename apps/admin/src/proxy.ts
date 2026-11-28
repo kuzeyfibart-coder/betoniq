@@ -9,7 +9,17 @@ import { getPublicEnv } from '@/lib/env';
  * OPTIMISTIC redirect for signed-out users. Real authorization happens in the
  * data access layer (src/lib/auth.ts) and, ultimately, in PostgreSQL RLS.
  */
-const PUBLIC_PATHS = ['/login', '/forgot-password', '/update-password', '/auth/confirm'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/kayit',
+  '/forgot-password',
+  '/update-password',
+  '/auth/confirm',
+  '/auth/callback',
+  '/gizlilik',
+  '/kullanim-kosullari',
+  '/kvkk',
+];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -44,7 +54,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (signedIn && (pathname === '/login' || pathname === '/forgot-password')) {
+  if (signedIn && (pathname === '/login' || pathname === '/kayit' || pathname === '/forgot-password')) {
     const url = request.nextUrl.clone();
     url.pathname = '/dashboard';
     url.search = '';

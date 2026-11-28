@@ -2,24 +2,65 @@ import { companyTypeLabel, ROLE_LABELS } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+
 import { signOutAction } from '@/app/actions/auth';
 import { selectCompanyAction } from '@/app/actions/company';
-import { BrandMark, Card, Skeleton } from '@/components/ui';
-import { getMyCompanies, requireUser } from '@/lib/auth';
+import { acceptInvitationAction, declineInvitationAction } from '@/app/actions/onboarding';
+import { SubmitButton } from '@/components/submit-button';
+import { Alert, BrandMark, Card, Skeleton } from '@/components/ui';
+import { getMyCompanies, getMyInvitations, requireUser } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Şirket seçimi' };
 
+async function Invitations() {
+  const invitations = await getMyInvitations();
+  if (invitations.length === 0) return null;
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-concrete-500">Bekleyen davetler</h2>
+      {invitations.map((inv) => (
+        <Card key={inv.membership_id} className="p-4">
+          <p className="font-semibold text-graphite-900">{inv.company_name}</p>
+          <p className="mt-0.5 text-sm text-concrete-500">
+            {ROLE_LABELS[inv.role]} olarak davet edildiniz{inv.invited_by ? ` · ${inv.invited_by}` : ''}
+            {inv.expires_at ? ` · Son gün: ${new Date(inv.expires_at).toLocaleDateString('tr-TR')}` : ''}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <form action={acceptInvitationAction}>
+              <input type="hidden" name="membershipId" value={inv.membership_id} />
+              <SubmitButton pendingLabel="Katılınıyor…">Daveti kabul et</SubmitButton>
+            </form>
+            <form action={declineInvitationAction}>
+              <input type="hidden" name="membershipId" value={inv.membership_id} />
+              <SubmitButton variant="ghost" pendingLabel="…">
+                Reddet
+              </SubmitButton>
+            </form>
+          </div>
+        </Card>
+      ))}
+    </section>
+  );
+}
+
 async function CompanyList() {
   const user = await requireUser();
-  const companies = await getMyCompanies();
+  const [companies, invitations] = await Promise.all([getMyCompanies(), getMyInvitations()]);
 
   if (companies.length === 0) {
+    // A brand-new self-service user goes straight to the set-up wizard.
+    if (invitations.length === 0) redirect('/onboarding');
     return (
       <Card>
-        <h2 className="text-base font-semibold text-graphite-900">Erişebileceğiniz bir şirket yok</h2>
+        <h2 className="text-base font-semibold text-graphite-900">Henüz aktif bir şirketiniz yok</h2>
         <p className="mt-2 text-sm text-concrete-500">
-          {user.email} hesabı henüz bir şirkete eklenmemiş ya da üyeliğiniz devre dışı bırakılmış. Lütfen şirket yöneticinizle iletişime
-          geçin.
+          {user.email} hesabına gelen daveti kabul edebilir veya{' '}
+          <Link href="/onboarding" className="font-medium text-accent-600 hover:underline">
+            kendi şirketinizi oluşturabilirsiniz
+          </Link>
+          .
         </p>
       </Card>
     );
@@ -53,7 +94,12 @@ async function CompanyList() {
   );
 }
 
-export default function SelectCompanyPage() {
+async function InviteNotice({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  const { invite } = await searchParams;
+  return invite === 'expired' ? <Alert tone="error">Davet bulunamadı veya süresi dolmuş. Yöneticinizden yeni davet isteyin.</Alert> : null;
+}
+
+export default function SelectCompanyPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-lg space-y-6">
@@ -62,6 +108,12 @@ export default function SelectCompanyPage() {
           <h1 className="text-2xl font-bold text-graphite-900">Şirket seçin</h1>
           <p className="mt-1 text-sm text-concrete-500">Çalışmak istediğiniz şirketi seçin. Daha sonra üst menüden değiştirebilirsiniz.</p>
         </div>
+        <Suspense fallback={null}>
+          <InviteNotice searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Invitations />
+        </Suspense>
         <Suspense
           fallback={
             <div className="space-y-3">
