@@ -1,4 +1,4 @@
-import { colors, COMPANY_TYPE_LABELS, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
+import { colors, companyTypeLabel, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
 import type { MyCompany } from '@betoniq/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -20,7 +20,7 @@ function CompanyRow({ company, onPress, busy }: { company: MyCompany; onPress: (
       <View style={styles.rowBody}>
         <Text style={styles.rowTitle}>{company.display_name ?? company.company_name}</Text>
         <Text style={styles.rowMeta}>
-          {COMPANY_TYPE_LABELS[company.company_type]} · {ROLE_LABELS[company.role]}
+          {companyTypeLabel(company.company_type)} · {ROLE_LABELS[company.role]}
         </Text>
       </View>
       <Text style={styles.chevron}>›</Text>

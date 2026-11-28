@@ -277,14 +277,23 @@ describe('5. unauthorized record creation and modification', () => {
       [U.bob, f.companyA],
     );
     expect(rows).toEqual([]);
+    // BEFORE INSERT trigger (only admins hand out company_admin) fires before the RLS check.
     await expect(
       db.as(U.bob, `insert into public.memberships (company_id, user_id, role) values ($1, $2, 'company_admin')`, [f.companyA, U.oscar]),
-    ).rejects.toThrow(RLS);
+    ).rejects.toThrow(/row-level security|yalnızca bir şirket yöneticisi/i);
   });
 
   it('the last active company admin cannot be demoted or disabled', async () => {
+    // A user can never change their own role or disable themselves...
     await expect(
       db.as(U.alice, `update public.memberships set role = 'quality_manager' where user_id = $1 and company_id = $2`, [U.alice, f.companyA]),
+    ).rejects.toThrow(/kendi rolünüzü değiştiremezsiniz/i);
+    await expect(
+      db.as(U.alice, `update public.memberships set status = 'disabled' where user_id = $1 and company_id = $2`, [U.alice, f.companyA]),
+    ).rejects.toThrow(/kendi üyeliğinizi devre dışı/i);
+    // ...and not even a server-side process may remove the last active admin.
+    await expect(
+      db.admin(`update public.memberships set role = 'quality_manager' where user_id = $1 and company_id = $2`, [U.alice, f.companyA]),
     ).rejects.toThrow(/en az bir aktif/i);
   });
 

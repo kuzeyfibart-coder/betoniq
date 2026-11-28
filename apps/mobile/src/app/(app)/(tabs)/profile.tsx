@@ -1,4 +1,4 @@
-import { colors, COMPANY_TYPE_LABELS, fontSize, ROLE_LABELS, spacing, translateAuthError } from '@betoniq/shared';
+import { colors, companyTypeLabel, fontSize, ROLE_LABELS, spacing, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, profileUpdateSchema } from '@betoniq/validation';
 import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
         {activeCompany ? (
           <>
             <InfoRow label="Aktif şirket" value={activeCompany.display_name ?? activeCompany.company_name} />
-            <InfoRow label="Şirket türü" value={COMPANY_TYPE_LABELS[activeCompany.company_type]} />
+            <InfoRow label="Şirket türü" value={companyTypeLabel(activeCompany.company_type)} />
             <InfoRow label="Rolünüz" value={ROLE_LABELS[activeCompany.role]} />
           </>
         ) : null}

@@ -1,4 +1,4 @@
-import { COMPANY_TYPE_LABELS, ROLE_LABELS } from '@betoniq/shared';
+import { companyTypeLabel, ROLE_LABELS } from '@betoniq/shared';
 import Link from 'next/link';
 
 import { signOutAction } from '@/app/actions/auth';
@@ -18,7 +18,7 @@ export async function Topbar() {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-graphite-900">{name}</p>
           <p className="truncate text-xs text-concrete-500">
-            {COMPANY_TYPE_LABELS[company.company_type]} · {ROLE_LABELS[company.role]}
+            {companyTypeLabel(company.company_type)} · {ROLE_LABELS[company.role]}
           </p>
         </div>
         {companies.length > 1 ? (

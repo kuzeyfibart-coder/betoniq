@@ -1,4 +1,4 @@
-import { COMPANY_TYPE_LABELS, ROLE_LABELS } from '@betoniq/shared';
+import { companyTypeLabel, ROLE_LABELS } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -39,7 +39,7 @@ async function CompanyList() {
               <span className="flex-1 py-4">
                 <span className="block font-semibold text-graphite-900">{c.display_name ?? c.company_name}</span>
                 <span className="block text-sm text-concrete-500">
-                  {COMPANY_TYPE_LABELS[c.company_type]} · {ROLE_LABELS[c.role]}
+                  {companyTypeLabel(c.company_type)} · {ROLE_LABELS[c.role]}
                 </span>
               </span>
               <span className="px-5 text-2xl text-concrete-400 group-hover:text-accent-600" aria-hidden="true">

@@ -42,6 +42,11 @@ export const COMPANY_TYPE_LABELS: Readonly<Record<CompanyType, string>> = {
   independent_lab: 'Bağımsız Laboratuvar',
 };
 
+/** Label for a company_type value coming from the database (typed as text). */
+export function companyTypeLabel(type: string): string {
+  return (COMPANY_TYPE_LABELS as Record<string, string>)[type] ?? type;
+}
+
 export const MEMBERSHIP_STATUS_LABELS = {
   invited: 'Davet Edildi',
   active: 'Aktif',
