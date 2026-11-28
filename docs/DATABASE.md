@@ -9,8 +9,11 @@ PostgreSQL 17 (Supabase). Tüm değişiklikler sürüm kontrollü migration dosy
 | `…0300_aggregate_field_quality_system.sql` | `aggregate_sources`, `aggregate_tests`, `field_inspections`, `nonconformities`, `corrective_actions`, `documents`, `report_templates`, `report_runs`, `ebis_records`, `notifications`, `audit_logs`, silme korumaları, audit tetikleyicileri |
 | `…0400_rls_policies_grants.sql` | Tüm tablolarda RLS politikaları, ayrıcalıklar, sütun bazlı yetkiler |
 | `…0500_storage_rpc.sql` | Özel storage bucket'ları ve politikaları, `create_company`, `my_companies`, `my_permissions` RPC'leri |
+| `…0600_explicit_table_grants.sql` | Tablo yetkilerinin açıkça verilmesi (yeni Supabase projeleri tabloları varsayılan olarak Data API'ye açmaz) ve 0400 kısıtlarının yeniden uygulanması |
 
 Yeni migration: `npm run db:new-migration -- <ad>`. **Uygulanmış bir migration dosyası değiştirilmez**; düzeltmeler yeni migration ile yapılır.
+
+**Her yeni tablo yetkilerini açıkça vermelidir.** 2026 sonrası açılan Supabase projelerinde `public` şemasındaki yeni tablolar `authenticated`/`service_role` rollerine otomatik `SELECT/INSERT/UPDATE/DELETE` yetkisi almaz; migration'da `GRANT … TO authenticated, service_role` yazılmazsa uygulama `permission denied for table …` hatası verir. Test şimi (`packages/db-tests/src/shim/supabase-shim.sql`) bu varsayılanı taklit eder, bu yüzden eksik yetki testlerde yakalanır.
 
 ## Genel kurallar
 

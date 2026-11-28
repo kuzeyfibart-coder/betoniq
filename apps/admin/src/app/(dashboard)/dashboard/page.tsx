@@ -1,5 +1,6 @@
 import { PERMISSION_LABELS, PERMISSIONS, ROLE_LABELS } from '@betoniq/shared';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Badge, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
@@ -25,6 +26,35 @@ async function CompanyOverview() {
           veritabanı güvenliği (Row Level Security) aktif. Numune, laboratuvar, agrega, saha kontrol, DÖF ve raporlama modülleri sonraki
           aşamalarda bu panele eklenecek.
         </p>
+        <div className="mt-6">
+          <p className="text-sm font-semibold text-graphite-900">Şu an kullanabilecekleriniz</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {[
+              {
+                href: '/dashboard/settings' as const,
+                title: 'Şirket ayarları',
+                description: permissions.has('settings.manage')
+                  ? 'Görünen ad, iletişim bilgileri, rapor başlığı ve marka renkleri'
+                  : 'Şirket bilgilerini görüntüleyin',
+              },
+              { href: '/dashboard/profile' as const, title: 'Profilim', description: 'Ad soyad, telefon ve unvan bilgileriniz' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group rounded-md border border-concrete-200 bg-white p-4 transition hover:border-accent-500 hover:shadow-sm"
+              >
+                <span className="flex items-center justify-between font-semibold text-graphite-900">
+                  {item.title}
+                  <span className="text-concrete-400 group-hover:text-accent-600" aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+                <span className="mt-1 block text-sm text-concrete-500">{item.description}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
         <div className="mt-6 rounded-md border border-dashed border-concrete-300 bg-concrete-50 p-4 text-sm text-concrete-500">
           EBİS kayıtları yalnızca <strong>manuel takip</strong> amaçlıdır; resmi EBİS sistemiyle otomatik entegrasyon bulunmamaktadır.
         </div>

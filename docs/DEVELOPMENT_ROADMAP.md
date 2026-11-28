@@ -7,20 +7,21 @@
 | 1 | Depo yapısı oluşturuldu | ✅ npm workspaces monorepo |
 | 2 | Android projesi başlatıldı | ✅ Expo SDK 58; typecheck + lint temiz; `expo export --platform android` ile JS bundle (Hermes) üretildi. ⚠️ Emülatör/cihazda native build denenmedi. |
 | 3 | Web projesi başlatıldı | ✅ Next.js 16; typecheck + lint temiz; `next build` başarılı; `/login` render ve oturumsuz yönlendirme elle doğrulandı |
-| 4 | Uygulamalar Supabase projesine bağlanabiliyor | ⚠️ İstemci yapılandırması ve ortam doğrulaması hazır; **gerçek bir Supabase projesi olmadığı için bağlantı doğrulanmadı** |
-| 5 | Migration'lar oluşturuldu | ✅ 5 migration dosyası |
+| 4 | Uygulamalar Supabase projesine bağlanabiliyor | ✅ Web: gerçek Supabase projesinde giriş, şirket seçimi, şirket ayarları ve profil kaydı doğrulandı (audit log kayıtları oluştu). ⏳ Mobil: Expo Go ile test bekliyor. |
+| 5 | Migration'lar oluşturuldu | ✅ 6 migration dosyası, bulut projeye `db push` ile uygulandı |
 | 6 | RLS politikaları uygulandı | ✅ Tüm tablolarda |
 | 7 | Tenant izolasyon testleri yazıldı ve çalıştırıldı | ✅ PGlite üzerinde çalıştırıldı (gerçek Supabase'te değil) |
 | 8 | Ortam değişkenleri dokümante edildi | ✅ `.env.example`, README |
 | 9 | Dokümantasyon | ✅ README + docs/ |
 | 10 | Kritik tip/lint hatası yok | ✅ |
 
-### Bu ortamda yapılamayanlar
+### Durum (2026-11-28)
 
-- **Git**: makinede git kurulu değil; depo `git init` edilmedi.
-- **Docker**: `supabase start` / `db reset` çalıştırılamadı.
-- **Supabase projesi**: URL/anahtar yok; giriş, şifre sıfırlama e-postası, storage yükleme uçtan uca denenmedi.
-- **Android native build**: `npx expo run:android` / EAS build denenmedi (Android SDK/emülatör kontrol edilmedi).
+- **Git**: kuruldu, depo başlatıldı.
+- **Supabase**: bulut proje bağlandı (`supabase link`), 6 migration uygulandı, Auth ayarları `config push` ile yüklendi (açık kayıt kapalı, şifre ≥ 10 + harf/rakam, yönlendirme adresleri). İlk şirket ve yönetici oluşturuldu.
+- **Doğrulanmadı**: şifre sıfırlama e-postası ve storage (logo) yükleme uçtan uca; e-posta şablonu ücretsiz planda SMTP olmadan değiştirilemiyor (bkz. SECURITY.md).
+- **Docker**: yok; `supabase start` / `db reset` ve gerçek Postgres'te `test:db` çalıştırılmadı.
+- **Android native build**: `npx expo run:android` / EAS build denenmedi.
 
 ### Milestone 01'i kapatmak için yapılacaklar
 

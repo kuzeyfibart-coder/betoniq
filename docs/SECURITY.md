@@ -88,9 +88,11 @@ Yetki matrisi `public.role_permissions` tablosundadır (kaynak gerçek). `packag
 
 - B2B: açık kayıt kapalı (`enable_signup: false`). Kullanıcılar yönetici tarafından oluşturulur/davet edilir.
 - Şifre politikası: en az 10 karakter, harf + rakam (Supabase Auth ve `packages/validation` uyumlu).
-- **Cihazlar arası şifre sıfırlama** (ör. mobilde istenip masaüstünde açılan bağlantı) için Supabase Dashboard > Authentication > Email Templates > *Reset Password* şablonundaki bağlantıyı şu şekilde değiştirin:
+- **Cihazlar arası şifre sıfırlama** (ör. mobilde istenip masaüstünde açılan bağlantı) için *Reset Password* şablonundaki bağlantı şu olmalıdır:
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password`
-  Varsayılan PKCE akışı yalnızca isteğin yapıldığı tarayıcıda çalışır.
+  Şablon `supabase/templates/recovery.html` dosyasında hazırdır; `config.jsonc` içindeki `auth.email.template.recovery` bloğu açılıp `npx supabase config push` ile yüklenir.
+  ⚠️ **Supabase ücretsiz planında özel SMTP tanımlanmadan e-posta şablonu değiştirilemez** (API `entitlement_required` döner). Şablon değişene kadar varsayılan PKCE akışı geçerlidir: web panelinden istenen sıfırlama, **aynı tarayıcıda** açılırsa çalışır (`/auth/confirm` `code` parametresini işler). Mobilden istenen sıfırlamanın masaüstünde açılması, şablon değişene kadar çalışmayabilir.
+  Ayrıca Supabase'in varsayılan e-posta servisi düşük saatlik limitlidir ve yalnızca organizasyon ekip üyelerinin adreslerine gönderir; production için özel SMTP (ör. Resend, SendGrid) gereklidir.
 - Production'da `site_url` ve `additional_redirect_urls` gerçek alan adına ayarlanmalıdır.
 
 ## Testler

@@ -3,6 +3,7 @@ import 'server-only';
 import type { Database } from '@betoniq/shared';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 
 import { getPublicEnv } from '@/lib/env';
 
@@ -13,6 +14,10 @@ import { getPublicEnv } from '@/lib/env';
  * anywhere in the web app.
  */
 export async function createSupabaseServerClient() {
+  // Auth work (token expiry checks use Date.now()) must run per request, never
+  // during (runtime) prerendering - otherwise Cache Components reports
+  // "blocking-prerender-current-time".
+  await connection();
   const cookieStore = await cookies();
   const env = getPublicEnv();
   return createServerClient<Database>(env.url, env.publishableKey, {

@@ -97,8 +97,13 @@ grant all on storage.objects to authenticated, service_role;
 grant select on storage.buckets to authenticated, service_role;
 grant execute on all functions in schema storage to anon, authenticated, service_role;
 
--- Supabase default privileges on public
+-- Supabase default privileges on public, as observed on a project created
+-- 2026-11 (pg_default_acl for role postgres): tables created by migrations
+-- are NOT exposed to the Data API by default - authenticated/service_role
+-- only get TRUNCATE/REFERENCES/TRIGGER(/MAINTAIN), anon nothing; sequences
+-- and functions are owner-only. Migrations must therefore GRANT explicitly
+-- (see migration 0600). Older projects granted ALL to anon/authenticated;
+-- the migrations are written to be correct under both.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant truncate, references, trigger on tables to authenticated, service_role;
+alter default privileges in schema public revoke execute on functions from public;
