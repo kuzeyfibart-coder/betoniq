@@ -1,4 +1,4 @@
-import { companyTypeLabel, ROLE_LABELS, type CompanyMember } from '@betoniq/shared';
+import { companyTypeLabel, MEMBER_STATUS_LABELS, ROLE_LABELS, type CompanyMember } from '@betoniq/shared';
 
 import { requireActiveCompany } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -64,7 +64,7 @@ export async function GET() {
         m.full_name,
         m.email,
         ROLE_LABELS[m.role],
-        m.status,
+        MEMBER_STATUS_LABELS[m.status] ?? m.status,
         m.invited_at,
         m.activated_at,
         m.disabled_at,

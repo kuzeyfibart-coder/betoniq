@@ -20,7 +20,7 @@ async function CompanyOverview() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
-        <CardHeader title="Hoş geldiniz" description="Milestone 01 - temel altyapı" />
+        <CardHeader title="Hoş geldiniz" description="BetonIQ beton kalite yönetimi" />
         <p className="text-sm leading-6 text-graphite-700">
           <strong>{company.display_name ?? company.company_name}</strong> için oturum, şirket seçimi, rol bazlı yetkilendirme ve
           veritabanı güvenliği (Row Level Security) aktif. Numune, laboratuvar, agrega, saha kontrol, DÖF ve raporlama modülleri sonraki
