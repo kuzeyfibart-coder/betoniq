@@ -58,7 +58,9 @@
 
 **Elle test (2026-11-28, gerçek Supabase):** Web - ekip listesi, tesis ekleme/arşivleme ve son tesis engeli, abonelik sayfası, salt okunur mod bandı (deneme geçici olarak bitirilerek), CSV dışa aktarma, logo yükleme (özel depolama, herkese açık erişim 400) ✅. Mobil (Expo Go) - giriş, şirket seçimi, abonelik ekranı, profil ✅. Şifre sıfırlama bağlantısı farklı tarayıcıda açılınca çalışmıyordu; implicit akışa geçilerek düzeltildi (gerçek e-postayla yeniden denenmedi - saatlik e-posta sınırı).
 
-Ertelenenler: deneme bitiş hatırlatma e-postaları (SMTP sonrası, zamanlanmış Edge Function), CAPTCHA anahtarları (Cloudflare hesabı gerekli), logo yükleme mobilde (görüntüleme web'de).
+**Bot koruması:** Cloudflare Turnstile web ve mobil giriş/kayıt/şifre sıfırlamada; Supabase CAPTCHA açık, token'sız istekler reddediliyor ✅ (Chrome ve telefonda elle doğrulandı).
+
+Ertelenenler: deneme bitiş hatırlatma e-postaları (SMTP sonrası, zamanlanmış Edge Function), logo yükleme mobilde (görüntüleme web'de).
 
 ## Sonraki milestone önerileri
 

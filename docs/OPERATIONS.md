@@ -44,12 +44,17 @@ Supabase'in hazır e-posta servisi yalnızca organizasyon ekip üyelerinin adres
 5. `config.jsonc` içindeki `auth.email.template.recovery` bloğunu açıp `npx supabase config push` → Türkçe ve cihazlar arası çalışan şifre sıfırlama e-postası.
 6. Davet ve kayıt doğrulama şablonları da aynı şekilde eklenebilir (`supabase/templates/`).
 
-## 4. Bot koruması (CAPTCHA) - yapılacak
+## 4. Bot koruması (CAPTCHA) - ✅ açık (2026-11-28)
 
 1. Cloudflare > Turnstile > site ekleyin (alan adları: `localhost`, `betoniq.kuzeyfibart.com`).
 2. Site anahtarını web paneline ortam değişkeni olarak verin: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 3. Gizli anahtarı Supabase Dashboard > Authentication > Attack Protection > CAPTCHA (Turnstile) alanına girin.
 4. Kayıt formu widget'ı otomatik gösterir; Supabase token'ı doğrular.
+
+- Web: giriş, kayıt, şifre sıfırlama formlarında widget; mobil: aynı ekranlarda WebView içinde (`react-native-webview`, baseUrl `https://betoniq.kuzeyfibart.com` - Cloudflare widget'ının hostname listesinde olmalı).
+- Doğrulama: token olmadan `/auth/v1/token` ve `/auth/v1/signup` istekleri `captcha_failed` ile reddediliyor.
+- Claude uygulamasının içindeki tarayıcı Cloudflare tarafından reddedilir (otomasyon olarak algılanır); testler normal tarayıcıdan yapılır.
+- `config.jsonc` içindeki `auth.captcha` bloğu bilerek yorum satırıdır: `config push` bu ayara dokunmaz. Açılırsa gizli anahtar `env(...)` ile verilmeli, aksi halde push korumayı kapatabilir.
 
 > Sıra önemli: Supabase'de CAPTCHA'yı açmadan önce site anahtarını panele ekleyin, yoksa kayıt ve giriş reddedilir. (Mobil uygulama için CAPTCHA ayrıca ele alınmalıdır; açılmadan önce mobil kayıt akışı test edilmelidir.)
 
@@ -84,7 +89,7 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 ## 6. Yayına hazırlık kontrol listesi
 
 - [ ] SMTP (bölüm 3) ve şablonlar
-- [ ] Turnstile (bölüm 4)
+- [x] Turnstile (bölüm 4)
 - [ ] Yasal sayfalardaki `[Veri sorumlusunun adı soyadı]` ve iletişim adresi (`apps/admin/src/app/(legal)/legal.ts`) + hukukçu incelemesi
 - [ ] `destek@kuzeyfibart.com` posta kutusu (veya yönlendirmesi)
 - [ ] Web panelinin `betoniq.kuzeyfibart.com` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
