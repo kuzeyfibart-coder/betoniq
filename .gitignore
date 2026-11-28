@@ -1,0 +1,50 @@
+# dependencies
+node_modules/
+
+# environment - NEVER commit real secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# build outputs
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# expo / react native
+.expo/
+.expo-shared/
+web-build/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# test / coverage
+coverage/
+
+# logs & os
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# editors
+.idea/

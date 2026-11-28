@@ -1,0 +1,112 @@
+# Güvenlik
+
+## Tehdit modeli (özet)
+
+- Bir kiracının kullanıcısı **başka bir kiracının** verisini okumamalı, değiştirmemeli, kendi verisine bağlayamamalıdır.
+- Bir kullanıcı **rolünün izin vermediği** işlemi yapamamalıdır (istemci değiştirilmiş olsa bile).
+- Devre dışı bırakılmış üyelik veya askıya alınmış şirket **anında** erişimi kesmelidir.
+- Laboratuvar sonuçlarının ve denetim geçmişinin **izlenebilirliği** korunmalıdır.
+- Gizli anahtarlar istemcilere **asla** ulaşmamalıdır.
+
+İstemcilerin (mobil uygulama, tarayıcı) tamamen saldırgan kontrolünde olabileceği varsayılır; bu yüzden tüm kararlar PostgreSQL'de verilir.
+
+## Row Level Security
+
+- `public` şemasındaki **her tabloda RLS açıktır** (test ile doğrulanır). Politika yoksa erişim yoktur.
+- Politikalar `authenticated` rolüne yazılır. `anon` rolünün hiçbir tabloya ve RPC'ye yetkisi yoktur.
+- Kalıp: `company_id IN (SELECT private.<yardımcı>())`
+
+| Yardımcı (`private` şeması) | Döndürdüğü |
+| --- | --- |
+| `active_company_ids()` | Aktif üyeliği olan, aktif şirketler |
+| `staff_company_ids()` | Aynısı, `customer_viewer` hariç |
+| `company_ids_with_permission(p)` | Rolü `p` yetkisini veren şirketler |
+| `accessible_plant_ids()` | Erişilebilir tesisler (`membership_plants` kısıtı dahil) |
+| `customer_scope()` | `customer_viewer` için (şirket, müşteri) çiftleri |
+| `visible_profile_ids()` | Kendisi + personeli olduğu şirketlerin üyeleri |
+
+Neden bu yapı:
+
+- **Özyineleme yok**: yardımcılar `SECURITY DEFINER` olduğu için `memberships` tablosunu sahibinin haklarıyla okur; `memberships` politikası kendini çağırmaz.
+- **Performans**: küme döndüren alt sorgu satır başına değil, sorgu başına bir kez değerlendirilir.
+- **Güvenli tanım**: tüm `SECURITY DEFINER` fonksiyonlar `SET search_path = ''` ile tanımlıdır ve tüm nesneleri şema adıyla çağırır (test ile doğrulanır). Yardımcılar yalnızca `auth.uid()` için cevap verir; parametreyle başka kullanıcı sorgulanamaz.
+- `private` şeması Data API'ye açık değildir; `PUBLIC`/`anon` için `EXECUTE` yetkisi kaldırılmıştır.
+
+Alt tablolar (specimen, sonuç, revizyon, olay, EBİS, düzeltici faaliyet) ayrıca **üst kaydın görünürlüğünü** şart koşar (`EXISTS (SELECT 1 FROM samples …)`). Böylece tesis kısıtı ve müşteri kapsamı otomatik olarak alt kayıtlara da uygulanır.
+
+## Roller ve yetkiler
+
+Yetki matrisi `public.role_permissions` tablosundadır (kaynak gerçek). `packages/shared/src/permissions.ts` yalnızca arayüz için aynasıdır; ikisinin eşitliği test edilir.
+
+| Yetki | Yön. | Kalite M. | Lab. Tek. | Saha Op. | Üretim Op. | Bağ. Lab. | Müşteri |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| company.manage / members.manage / plants.manage | ✓ | | | | | | |
+| settings.manage | ✓ | ✓ | | | | | |
+| customers.write / projects.write | ✓ | ✓ | | | | ✓ | |
+| deliveries.write | ✓ | ✓ | | | ✓ | | |
+| samples.write | ✓ | ✓ | ✓ | ✓ | | ✓ | |
+| lab.write | ✓ | ✓ | ✓ | | | ✓ | |
+| lab.approve | ✓ | ✓ | | | | | |
+| devices.manage | ✓ | ✓ | ✓ | | | ✓ | |
+| aggregate.write | ✓ | ✓ | ✓ | | | ✓ | |
+| field.write | ✓ | ✓ | | ✓ | | | |
+| quality.write | ✓ | ✓ | ✓ | ✓ | | ✓ | |
+| documents.write | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| reports.manage | ✓ | ✓ | | | | | |
+| reports.run | ✓ | ✓ | ✓ | | | ✓ | |
+| ebis.write | ✓ | ✓ | ✓ | | | ✓ | |
+| audit.read | ✓ | ✓ | | | | | |
+
+- Tüm aktif personel (müşteri görüntüleyici hariç) şirket verisini okuyabilir; yazma yetkiye bağlıdır.
+- `customer_viewer`: yalnızca bağlı olduğu müşterinin `customers`, `projects`, `deliveries`, `samples` kayıtlarını görür. Laboratuvar, kalite, audit ve personel verisini göremez. Müşteri portalı kuralları (ör. yalnızca onaylı sonuçlar) sonraki milestone'dadır.
+- `independent_lab_user`: bağımsız laboratuvar kiracısındaki laboratuvar personeli olarak yorumlanmıştır (müşteri/proje kaydı + laboratuvar yetkileri).
+- Bir kullanıcı birden çok şirkete farklı rollerle üye olabilir; yetkiler şirket bazında değerlendirilir.
+
+## Ek korumalar
+
+- **Rol yükseltme**: üyelikleri yalnızca `members.manage` değiştirebilir; şirketteki son aktif yönetici düşürülemez/devre dışı bırakılamaz.
+- **Sütun bazlı yetkiler**: `companies.status` (askıya alma) yalnızca platformdadır; `profiles.email` salt okunur; `notifications` yalnızca `read_at`; `number_sequences` sayaçları yalnızca numaralandırma fonksiyonuyla ilerler.
+- **Silme**: kritik tablolarda `DELETE` yetkisi verilmez ve tetikleyici kalıcı silmeyi herkes için engeller.
+- **Onay**: deney oturumunu `approved` yapmak `lab.approve` gerektirir (tetikleyici).
+- **Storage**: `company-assets` ve `documents` bucket'ları **özeldir** (public değil). Yol `<company_id>/…` olmak zorunda; politikalar ilk klasörü kullanıcının şirketleriyle karşılaştırır. SVG logo kabul edilmez (script enjeksiyonu riski). Dosyalar imzalı URL ile sunulur.
+
+## Audit log
+
+- `audit_logs` kritik tablolardaki her `INSERT/UPDATE/DELETE` için tetikleyiciyle yazılır: şirket, kullanıcı (`auth.uid()`), veritabanı rolü, tablo, kayıt ID, işlem, önceki/yeni değerler (UPDATE'te yalnızca değişen alanlar), değişen alan listesi, zaman.
+- Yalnızca eklemelidir: `UPDATE`, `DELETE` ve `TRUNCATE` tetikleyicilerle **herkes için** (veritabanı sahibi dahil) engellenir; `authenticated` rolünün yazma yetkisi yoktur.
+- Okuma yalnızca `audit.read` yetkisiyle ve kendi şirketleri için.
+- `company_id` için yabancı anahtar yoktur: denetim geçmişi kayıtlardan bağımsız yaşar.
+
+## Anahtarlar ve ortam
+
+- İstemcilerde yalnızca `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `parsePublicSupabaseEnv` `sb_secret_…` anahtarlarını ve `role = service_role` içeren JWT'leri reddeder.
+- `.env*` dosyaları git tarafından yok sayılır; depoda yalnızca `.env.example` bulunur.
+- Mobil oturum tokenları Android Keystore destekli `expo-secure-store`'da (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`) tutulur; `allowBackup: false`.
+- Web oturumu `@supabase/ssr` çerezleriyle; sunucuda kimlik `getUser()` / `getClaims()` ile doğrulanır (`getSession()` sunucuda güvenilmez).
+
+## Kimlik doğrulama yapılandırması
+
+- B2B: açık kayıt kapalı (`enable_signup: false`). Kullanıcılar yönetici tarafından oluşturulur/davet edilir.
+- Şifre politikası: en az 10 karakter, harf + rakam (Supabase Auth ve `packages/validation` uyumlu).
+- **Cihazlar arası şifre sıfırlama** (ör. mobilde istenip masaüstünde açılan bağlantı) için Supabase Dashboard > Authentication > Email Templates > *Reset Password* şablonundaki bağlantıyı şu şekilde değiştirin:
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password`
+  Varsayılan PKCE akışı yalnızca isteğin yapıldığı tarayıcıda çalışır.
+- Production'da `site_url` ve `additional_redirect_urls` gerçek alan adına ayarlanmalıdır.
+
+## Testler
+
+`packages/db-tests` (Vitest + PGlite), production'a giden migration dosyalarının aynısını çalıştırır:
+
+- `schema.test.ts`: tüm tablolar mevcut, her tabloda RLS açık, UUID anahtarlar, `timestamptz`, `anon` yetkisizliği, `SECURITY DEFINER` + `search_path`, private yardımcılara `anon` erişimi yok, rol matrisi = shared paket, silme/audit tetikleyicileri.
+- `tenant-isolation.test.ts`:
+  1. Kendi şirketine erişim (okuma, yazma, `created_by` taklit edilemez)
+  2. Başka şirkete erişim (okuma/yazma/güncelleme/üyelik ekleme/storage/üyeliksiz kullanıcı/anon)
+  3. Devre dışı üyelik (erişim yok, anında kesilme, askıya alınan şirket)
+  4. Çoklu şirket üyeliği (şirket bazlı yetkiler, bileşik FK ile çapraz bağ engeli, kayıt taşıma engeli)
+  5. Yetkisiz oluşturma/değiştirme (rol bazlı reddetme, rol yükseltme, son yönetici, şirket durumu, kalıcı silme, onay yetkisi)
+  - Tesis kısıtı, müşteri görüntüleyici kapsamı, numune numaralandırma, olay geçmişi, sonuç revizyonları, EBİS kaydı, audit log.
+
+### Doğrulanamayanlar (bu ortamda)
+
+- Testler gerçek Supabase yerine PGlite + Supabase şimi üzerinde çalıştırıldı. Şim `auth.uid()`, rolleri ve `storage.objects` RLS'ini taklit eder; gerçek Supabase Storage API'si ve GoTrue davranışı test edilmedi. `TEST_DATABASE_URL` ile aynı testler gerçek yerel Supabase'e karşı çalıştırılabilir (Docker gerekir).
+- `supabase db reset` / `supabase start` (Docker yok) ve uzak projeye `db push` yapılmadı.

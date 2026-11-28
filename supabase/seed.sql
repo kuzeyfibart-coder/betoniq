@@ -1,0 +1,22 @@
+-- =====================================================================
+-- BetonIQ local development seed (runs on `supabase db reset`).
+--
+-- Reference data that production needs (permission matrix, global test
+-- methods, storage buckets) lives in the MIGRATIONS, not here.
+--
+-- Demo users are intentionally NOT created in SQL (Supabase Auth manages
+-- password hashing and identities). To get a working local tenant:
+--
+--   1. supabase start
+--   2. Open Studio (http://127.0.0.1:54323) > Authentication > Add user
+--      (e.g. admin@betoniq.local, "Auto confirm user" checked)
+--   3. In the SQL editor, run as that user:
+--        select set_config('request.jwt.claims',
+--          json_build_object('sub', (select id from auth.users where email = 'admin@betoniq.local'),
+--                            'role', 'authenticated')::text, true);
+--        select public.create_company('Demo Hazır Beton', 'ready_mix_plant', 'Merkez Tesis', 'MERKEZ');
+--      or simply call the RPC from the app / supabase-js while signed in.
+-- See docs/DEVELOPMENT_ROADMAP.md and README.md.
+-- =====================================================================
+
+select 1;

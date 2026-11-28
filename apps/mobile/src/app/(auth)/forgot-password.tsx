@@ -1,0 +1,79 @@
+import { colors, fontSize, translateAuthError } from '@betoniq/shared';
+import { fieldErrors, forgotPasswordSchema } from '@betoniq/validation';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+
+import { Brand, Button, Card, Muted, Notice, Screen, TextField } from '@/components/ui';
+import { envResult } from '@/lib/env';
+import { requireSupabase } from '@/lib/supabase';
+
+export default function ForgotPasswordScreen() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function onSubmit() {
+    setFormError(null);
+    const parsed = forgotPasswordSchema.safeParse({ email });
+    if (!parsed.success) {
+      setError(fieldErrors(parsed.error.issues).email);
+      return;
+    }
+    setError(undefined);
+    setSubmitting(true);
+    const redirectTo = envResult.ok ? (envResult.env.passwordResetUrl ?? undefined) : undefined;
+    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(
+      parsed.data.email,
+      redirectTo ? { redirectTo } : undefined,
+    );
+    setSubmitting(false);
+    // Do not reveal whether the address exists; only surface transport/rate errors.
+    if (resetError && /rate|network|fetch/i.test(resetError.message)) {
+      setFormError(translateAuthError(resetError.message));
+      return;
+    }
+    setSent(true);
+  }
+
+  return (
+    <Screen dark center>
+      <Brand subtitle="Şifre sıfırlama" />
+      <Card>
+        <Text style={styles.heading}>Şifremi Unuttum</Text>
+        {sent ? (
+          <>
+            <Notice tone="success">
+              Bu e-posta adresi kayıtlıysa, şifre sıfırlama bağlantısı gönderildi. Gelen kutunuzu (ve istenmeyen klasörünü) kontrol edin.
+            </Notice>
+            <Button label="Girişe dön" variant="secondary" onPress={() => router.back()} />
+          </>
+        ) : (
+          <>
+            <Muted>Hesabınıza ait e-posta adresini girin. Şifrenizi yenilemeniz için bir bağlantı göndereceğiz.</Muted>
+            {formError ? <Notice tone="error">{formError}</Notice> : null}
+            <TextField
+              label="E-posta"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              placeholder="ornek@firma.com.tr"
+              error={error}
+              onSubmitEditing={onSubmit}
+            />
+            <Button label="Bağlantı Gönder" onPress={onSubmit} loading={submitting} />
+            <Button label="Girişe dön" variant="ghost" onPress={() => router.back()} />
+          </>
+        )}
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+});

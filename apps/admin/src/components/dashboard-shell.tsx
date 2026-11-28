@@ -1,0 +1,123 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+
+import { Icons } from './icons';
+import { NAVIGATION } from './navigation';
+import { Badge, BrandMark, cx } from './ui';
+
+function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Ana menü" className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+      {NAVIGATION.map((section) => (
+        <div key={section.title}>
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-concrete-500">{section.title}</p>
+          <ul className="space-y-0.5">
+            {section.items.map((item) => {
+              const Icon = Icons[item.icon];
+              const active = item.href === '/dashboard' ? pathname === item.href : pathname.startsWith(item.href);
+              if (item.soon) {
+                return (
+                  <li key={item.href}>
+                    <span
+                      aria-disabled="true"
+                      title="Bu modül sonraki sürümde eklenecek"
+                      className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm text-concrete-500"
+                    >
+                      <Icon />
+                      <span className="flex-1">{item.label}</span>
+                      <Badge tone="neutral">Yakında</Badge>
+                    </span>
+                  </li>
+                );
+              }
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    className={cx(
+                      'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                      active ? 'bg-graphite-800 text-white' : 'text-concrete-300 hover:bg-graphite-800/60 hover:text-white',
+                    )}
+                  >
+                    {active ? <span className="absolute inset-y-1 left-0 w-1 rounded-r bg-accent-500" /> : null}
+                    <Icon />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function SidebarFrame({ children }: { children: ReactNode }) {
+  return <div className="bg-concrete-texture flex h-full w-64 flex-col border-r border-graphite-800">{children}</div>;
+}
+
+/**
+ * Desktop-first shell: fixed sidebar on large screens, slide-over drawer on
+ * tablets/phones. `topbar` is a server-rendered slot (streams in).
+ */
+export function DashboardShell({ topbar, children }: { topbar: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 hidden h-screen shrink-0 lg:block">
+        <SidebarFrame>
+          <div className="flex h-16 items-center px-6">
+            <BrandMark inverted />
+          </div>
+          <SidebarNav />
+          <p className="px-6 py-4 text-[11px] text-concrete-500">BetonIQ · Milestone 01</p>
+        </SidebarFrame>
+      </aside>
+
+      {open ? (
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menü">
+          <button
+            type="button"
+            aria-label="Menüyü kapat"
+            className="absolute inset-0 bg-graphite-950/60"
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute inset-y-0 left-0">
+            <SidebarFrame>
+              <div className="flex h-16 items-center justify-between px-6">
+                <BrandMark inverted />
+                <button type="button" aria-label="Menüyü kapat" className="text-concrete-300" onClick={() => setOpen(false)}>
+                  <Icons.close />
+                </button>
+              </div>
+              <SidebarNav onNavigate={() => setOpen(false)} />
+            </SidebarFrame>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-concrete-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+          <button
+            type="button"
+            aria-label="Menüyü aç"
+            className="rounded-md p-2 text-graphite-700 hover:bg-concrete-100 lg:hidden"
+            onClick={() => setOpen(true)}
+          >
+            <Icons.menu />
+          </button>
+          <div className="min-w-0 flex-1">{topbar}</div>
+        </header>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}

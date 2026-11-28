@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* BetonIQ design tokens - mirror of packages/shared/src/theme.ts */
+@theme {
+  --color-graphite-950: #0b0f14;
+  --color-graphite-900: #111827;
+  --color-graphite-800: #1f2937;
+  --color-graphite-700: #374151;
+  --color-graphite-600: #4b5563;
+  --color-concrete-500: #6b7280;
+  --color-concrete-400: #9ca3af;
+  --color-concrete-300: #d1d5db;
+  --color-concrete-200: #e5e7eb;
+  --color-concrete-100: #f3f4f6;
+  --color-concrete-50: #f9fafb;
+
+  --color-accent-600: #d97706;
+  --color-accent-500: #f59e0b;
+  --color-accent-400: #fbbf24;
+  --color-accent-100: #fef3c7;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-concrete-100);
+  color: var(--color-graphite-900);
+}
+
+/* Subtle concrete texture for brand surfaces */
+.bg-concrete-texture {
+  background-color: var(--color-graphite-900);
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    radial-gradient(rgb(255 255 255 / 0.02) 1px, transparent 1px);
+  background-size: 18px 18px, 7px 7px;
+  background-position: 0 0, 9px 9px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
