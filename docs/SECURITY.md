@@ -70,6 +70,21 @@ Yetki matrisi `public.role_permissions` tablosundadır (kaynak gerçek). `packag
 - **Onay**: deney oturumunu `approved` yapmak `lab.approve` gerektirir (tetikleyici).
 - **Storage**: `company-assets` ve `documents` bucket'ları **özeldir** (public değil). Yol `<company_id>/…` olmak zorunda; politikalar ilk klasörü kullanıcının şirketleriyle karşılaştırır. SVG logo kabul edilmez (script enjeksiyonu riski). Dosyalar imzalı URL ile sunulur.
 
+## Self-servis ve abonelik (Milestone 02)
+
+- **Açık kayıt** açıktır; e-posta doğrulaması zorunludur. Kayıt formu Cloudflare Turnstile'ı destekler (anahtarlar girildiğinde etkinleşir, bkz. OPERATIONS.md).
+- **Salt okunur mod** veritabanında uygulanır (`requires_subscription` + `is_company_writable`); istemci atlatamaz. Abonelik tablosuna istemcilerin yazma yetkisi yoktur.
+- **Deneme kötüye kullanımı:** kullanıcı başına tek deneme şirketi; plan sınırları tetikleyicilerle.
+- **Ödeme yönlendirmesi yok:** satın alma yalnızca mağaza üzerinden (M03); web ve mobilde harici ödeme bağlantısı bulunmaz.
+
+## Edge Functions ve service_role sınırı
+
+- `service_role` anahtarı **yalnızca** Edge Function ortamındadır (Supabase otomatik sağlar). Web, mobil ve depo bu anahtarı görmez.
+- Fonksiyonlar çağıranı `auth.getUser()` ile doğrular; yetki kontrolünü çağıranın kendi istemcisiyle veritabanında yapar (`my_permissions`).
+- `invite-member`: service role yalnızca Auth kullanıcısı oluşturmak/aramak için kullanılır; **üyelik kayıtları çağıranın JWT'siyle yazılır**, böylece RLS, rol kuralları, plan ve davet sınırları ile audit log aynen uygulanır.
+- `delete-account`: önce `prepare_account_deletion()` kullanıcı olarak çalışır (son yönetici kontrolü + anonimleştirme), sonra Auth kullanıcısı soft-delete edilir.
+- Davet bağlantıları `/auth/callback` sayfasına döner; URL parçasındaki token'lar yalnızca oturum çerezine çevrilmek için tarayıcıda okunur ve adres çubuğundan hemen silinir.
+
 ## Audit log
 
 - `audit_logs` kritik tablolardaki her `INSERT/UPDATE/DELETE` için tetikleyiciyle yazılır: şirket, kullanıcı (`auth.uid()`), veritabanı rolü, tablo, kayıt ID, işlem, önceki/yeni değerler (UPDATE'te yalnızca değişen alanlar), değişen alan listesi, zaman.
@@ -86,7 +101,7 @@ Yetki matrisi `public.role_permissions` tablosundadır (kaynak gerçek). `packag
 
 ## Kimlik doğrulama yapılandırması
 
-- B2B: açık kayıt kapalı (`enable_signup: false`). Kullanıcılar yönetici tarafından oluşturulur/davet edilir.
+- Self-servis: açık kayıt açık (`enable_signup: true`), e-posta doğrulaması zorunlu. Personel, şirket yöneticisi tarafından davet edilir.
 - Şifre politikası: en az 10 karakter, harf + rakam (Supabase Auth ve `packages/validation` uyumlu).
 - **Cihazlar arası şifre sıfırlama** (ör. mobilde istenip masaüstünde açılan bağlantı) için *Reset Password* şablonundaki bağlantı şu olmalıdır:
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password`
@@ -107,6 +122,8 @@ Yetki matrisi `public.role_permissions` tablosundadır (kaynak gerçek). `packag
   4. Çoklu şirket üyeliği (şirket bazlı yetkiler, bileşik FK ile çapraz bağ engeli, kayıt taşıma engeli)
   5. Yetkisiz oluşturma/değiştirme (rol bazlı reddetme, rol yükseltme, son yönetici, şirket durumu, kalıcı silme, onay yetkisi)
   - Tesis kısıtı, müşteri görüntüleyici kapsamı, numune numaralandırma, olay geçmişi, sonuç revizyonları, EBİS kaydı, audit log.
+
+- `self-service.test.ts` (Milestone 02): kayıt/koşul sürümü, deneme başlangıcı, tek deneme şirketi, abonelik tablosunun salt okunurluğu, süresi biten denemede okuma açık/yazma kapalı, gecikmede ek süre, numaralandırmanın da durması, tesis/kullanıcı plan sınırları, tesis kodu değişmezliği, son aktif tesis, davetin kabul edilmeden erişim vermemesi, davetin yalnızca sahibince ve süresi içinde kabulü, ret, rol kuralları, başka şirketin tesisiyle kısıt engeli, günlük davet sınırı, ekip listesinin yalnızca personele görünmesi, hesap silme anonimleştirmesi, son yönetici engeli, şirket kapatma.
 
 ### Doğrulanamayanlar (bu ortamda)
 

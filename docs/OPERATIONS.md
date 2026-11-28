@@ -1,0 +1,91 @@
+# İşletim Rehberi
+
+BetonIQ self-servis çalışır: firmalar kendi kayıt olur, şirketini açar, personelini davet eder. Bu rehber, sahibinin **bir kez** yapacağı kurulumları ve nadir durumlarda kullanılacak teknik adımları içerir.
+
+> Komutlar proje kök klasöründen çalıştırılır. Windows PowerShell'de `npx`/`npm` yerine `npx.cmd`/`npm.cmd` kullanın.
+
+## 1. Supabase projesi
+
+- Test projesi: `rkzxrszudsgxxfmykyzo` (Frankfurt). Bağlantı: `npx supabase link --project-ref <ref>`.
+- **Migration yükleme:** `npm run db:push` (Supabase CLI 3.x varsayılan olarak yerel veritabanını hedefler; script `--remote` ekler).
+- **Auth ayarları** `supabase/config.jsonc` içindedir ve `npx supabase config push` ile yüklenir. Önce `npx supabase config diff` ile farkı kontrol edin; yerel geliştirme varsayılanları canlı ayarları ezmesin.
+- **Tipler:** `npm run db:types` (bulut projeden üretir).
+
+## 2. Edge Functions
+
+| Fonksiyon | Görev |
+| --- | --- |
+| `invite-member` | Personel daveti / daveti yeniden gönderme |
+| `delete-account` | Kullanıcının kendi hesabını silmesi (mağaza zorunluluğu) |
+
+Dağıtım (Docker gerekmez):
+
+```
+npx supabase functions deploy invite-member delete-account --use-api --no-verify-jwt
+```
+
+- `--no-verify-jwt`: fonksiyonlar çağıranı kendileri `auth.getUser()` ile doğrular (projenin JWT imzalama anahtarlarıyla uyumlu).
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` Supabase tarafından otomatik sağlanır; **depoya veya istemcilere hiçbir gizli anahtar konmaz.**
+- Loglar: Supabase Dashboard > Edge Functions > (fonksiyon) > Logs.
+
+## 3. E-posta (SMTP) - yapılacak
+
+Supabase'in hazır e-posta servisi yalnızca organizasyon ekip üyelerinin adreslerine ve saatte birkaç e-posta gönderir. Gerçek müşteriler için özel SMTP şarttır. Ücretsiz planda **e-posta şablonları da ancak SMTP tanımlanınca** değiştirilebilir.
+
+Önerilen: **Resend** (ücretsiz katman yeterli).
+
+1. resend.com'da hesap açın → Domains → `kuzeyfibart.com` ekleyin.
+2. Resend'in verdiği DNS kayıtlarını (SPF/TXT, DKIM/CNAME, isteğe bağlı DMARC) alan adı firmasının DNS panelinde oluşturun; Resend'de "Verified" olmasını bekleyin.
+3. Resend'de bir API anahtarı oluşturun (yalnızca "Sending access").
+4. Supabase Dashboard > Authentication > Emails > SMTP Settings:
+   - Host `smtp.resend.com`, Port `465`, Kullanıcı `resend`, Şifre = API anahtarı
+   - Gönderen: `bildirim@kuzeyfibart.com`, Gönderen adı: `BetonIQ`
+   (Alternatif: `config.jsonc` → `auth.email.smtp` bloğu, şifre `env(RESEND_API_KEY)` ile; anahtar asla depoya yazılmaz.)
+5. `config.jsonc` içindeki `auth.email.template.recovery` bloğunu açıp `npx supabase config push` → Türkçe ve cihazlar arası çalışan şifre sıfırlama e-postası.
+6. Davet ve kayıt doğrulama şablonları da aynı şekilde eklenebilir (`supabase/templates/`).
+
+## 4. Bot koruması (CAPTCHA) - yapılacak
+
+1. Cloudflare > Turnstile > site ekleyin (alan adları: `localhost`, `betoniq.kuzeyfibart.com`).
+2. Site anahtarını web paneline ortam değişkeni olarak verin: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+3. Gizli anahtarı Supabase Dashboard > Authentication > Attack Protection > CAPTCHA (Turnstile) alanına girin.
+4. Kayıt formu widget'ı otomatik gösterir; Supabase token'ı doğrular.
+
+> Sıra önemli: Supabase'de CAPTCHA'yı açmadan önce site anahtarını panele ekleyin, yoksa kayıt ve giriş reddedilir. (Mobil uygulama için CAPTCHA ayrıca ele alınmalıdır; açılmadan önce mobil kayıt akışı test edilmelidir.)
+
+## 5. Olağan dışı durumlar (SQL)
+
+Supabase Dashboard > SQL Editor. Her işlem audit log'a yazılır.
+
+**Bir firmanın deneme süresini uzatmak**
+
+```sql
+update public.company_subscriptions
+   set trial_ends_at = now() + interval '7 days', status = 'trialing'
+ where company_id = '<şirket-id>';
+```
+
+**Bir şirketin durumuna bakmak**
+
+```sql
+select c.name, c.status, s.plan, s.status as abonelik, s.trial_ends_at, s.current_period_end
+from public.companies c join public.company_subscriptions s on s.company_id = c.id
+where c.name ilike '%arama%';
+```
+
+**Şirketi askıya almak / yeniden açmak** (kötüye kullanım vb.)
+
+```sql
+update public.companies set status = 'suspended' where id = '<şirket-id>';  -- veya 'active'
+```
+
+Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engellidir).
+
+## 6. Yayına hazırlık kontrol listesi
+
+- [ ] SMTP (bölüm 3) ve şablonlar
+- [ ] Turnstile (bölüm 4)
+- [ ] Yasal sayfalardaki `[Veri sorumlusunun adı soyadı]` ve iletişim adresi (`apps/admin/src/app/(legal)/legal.ts`) + hukukçu incelemesi
+- [ ] `destek@kuzeyfibart.com` posta kutusu (veya yönlendirmesi)
+- [ ] Web panelinin `betoniq.kuzeyfibart.com` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
+- [ ] Ayrı canlı Supabase projesi + Supabase ücretli plan (yedekleme)

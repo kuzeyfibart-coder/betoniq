@@ -36,6 +36,28 @@
 7. `npm run db:types` ile tam tip dosyasını üretin.
 8. Docker varsa: `$env:TEST_DATABASE_URL=…; npm run test:db` ile testleri gerçek Supabase'e karşı da koşturun.
 
+## Milestone 02: Self-servis kayıt, deneme süresi ve ekip yönetimi
+
+**Durum: 🔨 Geliştirme tamamlandı, kullanıcı testleri ve dış kurulumlar bekliyor.** Kapsam: `docs/milestones/MILESTONE_02_TASLAK.md`.
+
+| # | Tamamlanma kriteri | Durum |
+| --- | --- | --- |
+| 1 | Web/mobil kayıt + e-posta doğrulama | ✅ Kodlandı. ⚠️ Gerçek e-postayla uçtan uca denenmedi (SMTP yok; Supabase'in hazır servisi yalnızca ekip üyelerine gönderir) |
+| 2 | Kurulum sihirbazı, deneme başlangıcı | ✅ Veritabanı testli; web ve mobil ekranlar hazır |
+| 3 | Deneme bitince salt okunur mod (DB seviyesinde) | ✅ Testli |
+| 4 | Personel daveti, şifre belirleme | ✅ Kodlandı, Edge Function bulutta. ⚠️ Gerçek davet e-postası SMTP sonrası denenecek |
+| 5 | Mevcut kullanıcının davet kabulü (web + mobil) | ✅ Testli (DB), ekranlar hazır |
+| 6 | Rol, devre dışı bırakma, tesis kısıtı | ✅ |
+| 7 | Tesis ekleme/düzenleme/arşivleme, plan sınırı | ✅ Testli |
+| 8 | Hesap silme (web + mobil), kayıtlar korunur | ✅ DB testli, Edge Function bulutta |
+| 9 | Gizlilik, koşullar, KVKK sayfaları (taslak) | ✅ Yayında değil: web paneli henüz internette barındırılmıyor |
+| 10 | E-postalar gerçek alan adından | ⏳ Resend + DNS kurulumu sahibin hesabıyla yapılacak (OPERATIONS.md §3) |
+| 11 | Testler | ✅ 70 DB + 10 doğrulama testi |
+| 12 | service_role istemcide yok; harici ödeme yönlendirmesi yok | ✅ |
+| 13 | Dokümantasyon | ✅ OPERATIONS.md eklendi |
+
+Ertelenenler: deneme bitiş hatırlatma e-postaları (SMTP sonrası, zamanlanmış Edge Function), CAPTCHA anahtarları (Cloudflare hesabı gerekli), logo yükleme mobilde (görüntüleme web'de).
+
 ## Sonraki milestone önerileri
 
 İş modeli: self-servis SaaS. Firmalar kendileri kayıt olur; şirket yöneticisi aboneliği mobil uygulamadan **Google Play / App Store uygulama içi abonelikle** satın alır. Abonelik şirkete bağlanır, tüm personel web ve mobilde kullanır.

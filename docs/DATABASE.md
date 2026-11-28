@@ -9,6 +9,7 @@ PostgreSQL 17 (Supabase). Tüm değişiklikler sürüm kontrollü migration dosy
 | `…0300_aggregate_field_quality_system.sql` | `aggregate_sources`, `aggregate_tests`, `field_inspections`, `nonconformities`, `corrective_actions`, `documents`, `report_templates`, `report_runs`, `ebis_records`, `notifications`, `audit_logs`, silme korumaları, audit tetikleyicileri |
 | `…0400_rls_policies_grants.sql` | Tüm tablolarda RLS politikaları, ayrıcalıklar, sütun bazlı yetkiler |
 | `…0500_storage_rpc.sql` | Özel storage bucket'ları ve politikaları, `create_company`, `my_companies`, `my_permissions` RPC'leri |
+| `…0700_self_service_subscriptions_team.sql` | Self-servis: `company_subscriptions` (deneme/abonelik), salt okunur mod, plan sınırları, tesis kuralları, davet kuralları ve RPC'leri, hesap silme, şirket kapatma |
 | `…0600_explicit_table_grants.sql` | Tablo yetkilerinin açıkça verilmesi (yeni Supabase projeleri tabloları varsayılan olarak Data API'ye açmaz) ve 0400 kısıtlarının yeniden uygulanması |
 
 Yeni migration: `npm run db:new-migration -- <ad>`. **Uygulanmış bir migration dosyası değiştirilmez**; düzeltmeler yeni migration ile yapılır.
@@ -82,10 +83,34 @@ samples (numune SETİ)
 - `notifications`: kullanıcıya özel bildirimler (yalnızca `read_at` güncellenebilir).
 - `audit_logs`: yalnızca eklemeli denetim kaydı (bkz. SECURITY.md).
 
+### Abonelik ve salt okunur mod (Milestone 02)
+
+- `company_subscriptions`: her şirket için bir satır; şirket açılınca **14 günlük deneme** başlar. Alanlar: `plan` (`trial`, `plant_1`, `plant_3`, `unlimited`), `status` (`trialing`, `active`, `past_due`, `canceled`, `expired`), `trial_ends_at`, `current_period_end`, `grace_ends_at`, `max_plants`, `max_members`, `ever_paid`, mağaza alanları. İstemciler **yalnızca okuyabilir**; değişiklikleri sunucu (M03'te mağaza webhook'u) yapar.
+- `private.is_company_writable(company)`: deneme süresi içinde, aktif/iptal edilmiş ama ödenmiş dönem içinde veya gecikmede ek süre içindeyse `true`.
+- `permissions.requires_subscription`: operasyonel yazma yetkileri (numune, laboratuvar, DÖF, doküman, rapor, EBİS …) abonelik gerektirir. `private.company_ids_with_permission()` bu kuralı uygular; bu yardımcıyı kullanan **tüm yazma politikaları, storage politikaları ve numaralandırma** tek noktadan salt okunur moda geçer. Okuma, ekip/tesis/ayar yönetimi ve audit okuma açık kalır.
+- Plan sınırları tetikleyicilerle: aktif tesis sayısı (`max_plants`), davetli+aktif kullanıcı sayısı (`max_members`).
+- Bir kullanıcı, ödeme yapılmış bir şirketi olmadan ikinci bir deneme şirketi açamaz.
+
+### Tesis ve üyelik kuralları
+
+- Tesis kodu oluşturulduktan sonra değiştirilemez; şirketin son aktif tesisi arşivlenemez.
+- Davet: `status = 'invited'`, 7 gün geçerli (`invitation_expires_at`), şirket başına 24 saatte en fazla 50 davet; davetli üyelik kabul edilene kadar erişim vermez.
+- `company_admin` rolünü yalnızca bir `company_admin` verebilir; kullanıcı kendi rolünü değiştiremez ve kendini devre dışı bırakamaz.
+
+### Hesap silme
+
+`prepare_account_deletion()` profili anonimleştirir (`full_name = 'Silinmiş kullanıcı'`, e-posta/telefon/unvan silinir, `deleted_at`) ve aktif şirketlerdeki üyelikleri kapatır; ardından `delete-account` Edge Function'ı Auth kullanıcısını soft-delete eder. Kalite kayıtları anonim profile bağlı kalır. Aktif bir şirketin tek yöneticisi hesabını silemez.
+
 ## RPC'ler
 
 | Fonksiyon | Açıklama |
 | --- | --- |
 | `create_company(name, type, plant_name?, plant_code?)` | Şirket + ayarlar + numaralandırma + (opsiyonel) ilk tesis; çağıran `company_admin` olur. |
 | `my_companies()` | Kullanıcının aktif üyelikleri (RLS altında). |
-| `my_permissions(company_id)` | Kullanıcının o şirketteki yetkileri (arayüz ipucu). |
+| `my_permissions(company_id)` | Kullanıcının o şirketteki yetkileri (arayüz ipucu; salt okunur modu yansıtır). |
+| `my_subscription(company_id)` | Plan, durum, deneme/dönem sonu, yazılabilirlik, sınırlar ve kullanım. |
+| `my_invitations()` | Kullanıcının bekleyen davetleri. |
+| `accept_invitation(membership_id)` / `decline_invitation(membership_id)` | Daveti kabul / ret (yalnızca davetin sahibi). |
+| `company_members(company_id)` | Ekip listesi (son giriş ve tesis kısıtı dahil; yalnızca şirket personeli). |
+| `prepare_account_deletion()` | Hesap silmenin veritabanı adımı. |
+| `close_company(company_id, reason)` | Şirketi kapatır (arşiv) ve aboneliği iptal eder; yalnızca `company.manage`. |
