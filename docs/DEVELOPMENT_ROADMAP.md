@@ -7,7 +7,7 @@
 | 1 | Depo yapısı oluşturuldu | ✅ npm workspaces monorepo |
 | 2 | Android projesi başlatıldı | ✅ Expo SDK 58; typecheck + lint temiz; `expo export --platform android` ile JS bundle (Hermes) üretildi. ⚠️ Emülatör/cihazda native build denenmedi. |
 | 3 | Web projesi başlatıldı | ✅ Next.js 16; typecheck + lint temiz; `next build` başarılı; `/login` render ve oturumsuz yönlendirme elle doğrulandı |
-| 4 | Uygulamalar Supabase projesine bağlanabiliyor | ✅ Web: gerçek Supabase projesinde giriş, şirket seçimi, şirket ayarları ve profil kaydı doğrulandı (audit log kayıtları oluştu). ⏳ Mobil: Expo Go ile test bekliyor. |
+| 4 | Uygulamalar Supabase projesine bağlanabiliyor | ✅ Web: gerçek Supabase projesinde giriş, şirket seçimi, şirket ayarları ve profil kaydı doğrulandı (audit log kayıtları oluştu). Mobil (Expo Go, Android): giriş, otomatik şirket seçimi ve profil güncelleme gerçek Supabase'te doğrulandı. |
 | 5 | Migration'lar oluşturuldu | ✅ 6 migration dosyası, bulut projeye `db push` ile uygulandı |
 | 6 | RLS politikaları uygulandı | ✅ Tüm tablolarda |
 | 7 | Tenant izolasyon testleri yazıldı ve çalıştırıldı | ✅ PGlite üzerinde çalıştırıldı (gerçek Supabase'te değil) |
