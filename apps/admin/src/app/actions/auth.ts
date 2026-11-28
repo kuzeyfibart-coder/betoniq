@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import { ACTIVE_COMPANY_COOKIE, getCurrentUser, safeNextPath } from '@/lib/auth';
 import { getSiteUrl } from '@/lib/env';
 import type { FormState } from '@/lib/form-state';
+import { createEmailLinkClient } from '@/lib/supabase/email-links';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -32,12 +33,12 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
 
   const captchaToken = formData.get('cf-turnstile-response');
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({
+  // Implicit-flow client: the confirmation link works in any browser (see email-links.ts).
+  const { data, error } = await createEmailLinkClient().auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${getSiteUrl()}/auth/confirm?next=/onboarding`,
+      emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/onboarding`,
       data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION },
       ...(typeof captchaToken === 'string' && captchaToken ? { captchaToken } : {}),
     },
@@ -46,8 +47,9 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
   // With email confirmation on, there is no session yet. (For an address that
   // already exists Supabase also answers without a session - same message, so
-  // the form never reveals which addresses are registered.)
-  if (data.session) redirect('/onboarding');
+  // the form never reveals which addresses are registered.) If confirmation is
+  // ever turned off, the user simply signs in.
+  if (data.session) redirect('/login');
   return {
     status: 'success',
     message: `${parsed.data.email} adresine bir doğrulama bağlantısı gönderdik. Hesabınızı etkinleştirmek için e-postanızdaki bağlantıya tıklayın.`,
@@ -65,9 +67,9 @@ export async function requestPasswordResetAction(_prev: FormState, formData: For
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get('email') });
   if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
 
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${getSiteUrl()}/auth/confirm?next=/update-password`,
+  // Implicit-flow client: the reset link works in any browser/device (see email-links.ts).
+  const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${getSiteUrl()}/auth/callback?next=/update-password`,
   });
   // Never reveal whether the address exists; surface only rate limiting.
   if (error && /rate|too many/i.test(error.message)) {

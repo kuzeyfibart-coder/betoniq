@@ -24,7 +24,8 @@ export default function ForgotPasswordScreen() {
     }
     setError(undefined);
     setSubmitting(true);
-    const redirectTo = envResult.ok ? (envResult.env.passwordResetUrl ?? undefined) : undefined;
+    // The link opens the web panel's /auth/callback (tokens in the URL fragment work in any browser).
+    const redirectTo = envResult.ok && envResult.env.webUrl ? `${envResult.env.webUrl}/auth/callback?next=/update-password` : undefined;
     const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(
       parsed.data.email,
       redirectTo ? { redirectTo } : undefined,

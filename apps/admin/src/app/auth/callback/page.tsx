@@ -26,7 +26,7 @@ export default function AuthCallbackPage() {
       const next = safeNext(query.get('next'));
 
       if (hash.get('error') || hash.get('error_description')) {
-        return 'Bağlantı geçersiz veya süresi dolmuş. Yöneticinizden yeni bir davet isteyin.';
+        return 'Bağlantı geçersiz veya süresi dolmuş (bağlantılar tek kullanımlıktır). Lütfen yeni bir bağlantı isteyin.';
       }
       if (query.get('code') || query.get('token_hash')) {
         window.location.replace(`/auth/confirm${window.location.search}`);
