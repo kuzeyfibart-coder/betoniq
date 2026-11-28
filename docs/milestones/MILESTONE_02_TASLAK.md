@@ -4,7 +4,9 @@
 
 > **Durum:** Taslak. Onaylanmadan uygulamaya geçilmez. "Karar bekleyenler" bölümündeki sorular yanıtlandıktan sonra kesinleşir.
 >
-> **Sürüm 2 notu:** İlk taslaktaki "platform yöneticisi paneli" çıkarıldı. BetonIQ, sahibinin elle müdahalesi olmadan çalışan self-servis bir SaaS olarak tasarlanıyor. Ödeme **web sitesinden** alınacak (karar: 2026-11-28).
+> **Sürüm 2 notu:** İlk taslaktaki "platform yöneticisi paneli" çıkarıldı. BetonIQ, sahibinin elle müdahalesi olmadan çalışan self-servis bir SaaS olarak tasarlanıyor.
+>
+> **Sürüm 2.1 notu (2026-11-28):** Şirket ve vergi numarası olmadığı için ödeme **Google Play ve App Store uygulama içi abonelikle** alınacak. Mağaza komisyonu kabul edildi. Web'de satış yapılmayacak.
 
 ---
 
@@ -13,13 +15,13 @@
 1. Bir firma BetonIQ'yu mağazada veya web'de bulur ve **kendisi kayıt olur.**
 2. Şirketini kendisi oluşturur ve **ücretsiz deneme süresi** başlar.
 3. Personelini kendisi davet eder, tesislerini kendisi ekler.
-4. Aboneliği **web panelinden** satın alır. Mobil uygulama ücretsizdir ve içinde satın alma yoktur.
+4. Şirket yöneticisi aboneliği **mobil uygulamadan, Google Play veya App Store üzerinden** satın alır. Abonelik satın alan kişiye değil **şirkete** bağlanır; şirketin tüm personeli web ve mobilde kullanır.
 5. Abonelik biterse sistem otomatik olarak **salt okunur** moda geçer. Veri silinmez, rehin tutulmaz.
 6. BetonIQ sahibinin günlük bir yönetim işi yoktur. Olağan dışı durumlar için yalnızca teknik bir işletim rehberi bulunur.
 
 **Bölünme:**
 - **Milestone 02** kayıt, deneme süresi, abonelik durumu altyapısı, ekip ve tesis yönetimi, e-posta, hesap silme ve yasal sayfaları kapsar.
-- **Milestone 03** ödeme entegrasyonunu (iyzico vb.) kapsar. Ödeme altyapısı için şirket kuruluşu ve üye işyeri başvurusu gerektiğinden bu iş ayrıldı. Başvuru M02 sürerken paralel yürütülebilir.
+- **Milestone 03** mağaza içi abonelik entegrasyonunu ve ilk mağaza yayınını kapsar. Uygulama içi satın alma Expo Go'da çalışmadığı için gerçek bir Android build gerektirir.
 
 ---
 
@@ -60,7 +62,7 @@ Kayıt olup ilk kez giriş yapan ve hiçbir şirkete üye olmayan kullanıcıyı
 | `grace_ends_at` | Ödeme gecikmesinde ek süre sonu |
 | `limits` | Plan sınırları (kullanıcı ve tesis sayısı), jsonb |
 
-- İstemcilerin bu tabloya **yazma yetkisi yoktur.** Yalnızca okuyabilirler. Değişiklikleri M03'te ödeme webhook'u (sunucu tarafı) yapar.
+- İstemcilerin bu tabloya **yazma yetkisi yoktur.** Yalnızca okuyabilirler. Değişiklikleri M03'te mağaza abonelik bildirimleri (sunucu tarafı webhook) yapar.
 - Değişiklik geçmişi audit log'a yazılır.
 
 **Erişim kuralı (RLS ile, veritabanında):**
@@ -69,11 +71,14 @@ Kayıt olup ilk kez giriş yapan ve hiçbir şirkete üye olmayan kullanıcıyı
 - Bunun için yeni bir yardımcı fonksiyon eklenir: `private.writable_company_ids()`. M01'deki tüm yazma politikaları bu fonksiyonu da şart koşacak şekilde güncellenir.
 - Deneme süresi ve plan sınırları (kullanıcı ve tesis sayısı) tetikleyicilerle uygulanır.
 
-**Web — Abonelik sayfası** (yalnızca şirket yöneticisi görür):
+**Mobil — Abonelik ekranı** (yalnızca şirket yöneticisi görür):
 - Mevcut plan, durum ve kalan deneme günü.
-- "Satın al" düğmesi M03'e kadar pasif kalır, yanında "yakında" notu bulunur.
+- "Abone ol" düğmesi M03'e kadar pasif kalır, yanında "yakında" notu bulunur. Satın alma M03'te bu ekrandan yapılacak.
+- Yönetici olmayan personele tarafsız bir mesaj gösterilir: "Aboneliğinizin süresi doldu. Verilerinizi görüntüleyebilirsiniz; yeni kayıt için şirket yöneticinizle iletişime geçin."
 
-**Mobil:** Abonelik bilgisi gösterilir ama **fiyat, satın alma düğmesi veya ödeme sitesine bağlantı bulunmaz.** Apple ve Google'ın yönlendirme kurallarına uyum için gerekli. Süre bittiğinde tarafsız bir mesaj gösterilir: "Aboneliğinizin süresi doldu. Verilerinizi görüntüleyebilirsiniz; yeni kayıt için şirket yöneticinizle iletişime geçin."
+**Web — Abonelik sayfası** (yalnızca şirket yöneticisi görür):
+- Plan, durum ve kalan gün bilgisi.
+- Web'de satış yapılmaz. Sayfada "Aboneliğinizi BetonIQ mobil uygulamasından yönetebilirsiniz" notu bulunur. Mağaza satın alımı, mağaza dışında da kullanılabilir.
 
 ### 2.4 Personel daveti
 
@@ -157,12 +162,12 @@ Metinlerin taslaklarını geliştirici hazırlar. **Yayından önce bir hukukçu
 
 ## 3. Kapsam dışı
 
-- **Ödeme alma**, fatura kesme, plan yükseltme ve iptal (M03).
+- **Mağaza içi abonelik satın alma**, plan yükseltme ve iptal (M03).
 - Tanıtım sitesi (landing page) ve pazarlama sayfaları.
 - `customer_viewer` daveti ve müşteri portalı.
 - Numaralandırma ayarları ekranı (numune modülüyle birlikte gelecek).
 - Numune, laboratuvar, agrega, saha kontrol, DÖF, raporlama ve EBİS ekranları.
-- Native Android build ve mağaza yayını (ayrı bir operasyon milestone'u önerilir).
+- Native Android build ve mağaza yayını (M03'te, satın alma ile birlikte).
 
 ---
 
@@ -174,7 +179,7 @@ Metinlerin taslaklarını geliştirici hazırlar. **Yayından önce bir hukukçu
 - Kayıt ve şifre sıfırlama CAPTCHA ile korunur. Davet ve şirket açma işlemlerine sınır konur.
 - Yeni tablolar migration içinde **açık GRANT** ile yetkilendirilir.
 - Abonelik, davet, rol, tesis ve hesap silme işlemleri audit log'a yazılır.
-- Mobil uygulamada fiyat, satın alma veya harici ödeme bağlantısı yoktur.
+- Satın alma yalnızca mağaza üzerinden yapılır. Uygulama ve web panelinde harici ödeme bağlantısı yoktur.
 
 ---
 
@@ -237,7 +242,7 @@ PGlite test paketi genişletilir:
 | 9 | Gizlilik, kullanım koşulları ve KVKK sayfaları yayında (taslak notuyla) |
 | 10 | Şifre sıfırlama ve diğer e-postalar gerçek alan adından gidiyor |
 | 11 | Yeni testler yazıldı ve geçiyor; mevcut testler bozulmadı |
-| 12 | `service_role` hiçbir istemci kodunda ve depoda yok; mobilde ödeme yönlendirmesi yok |
+| 12 | `service_role` hiçbir istemci kodunda ve depoda yok; harici ödeme yönlendirmesi yok |
 | 13 | Dokümantasyon güncel |
 
 ---
@@ -246,32 +251,57 @@ PGlite test paketi genişletilir:
 
 1. **Alan adı.** BetonIQ için bir alan adınız var mı (örneğin `betoniq.com.tr` veya `betoniq.app`)? E-posta gönderimi, yasal sayfalar ve mağaza listesi için gerekli. Yoksa alınması gerekiyor; yıllık maliyeti düşük.
 2. **Deneme süresi.** 14 gün mü, 30 gün mü? Öneri: **14 gün.** Kalite süreçleri yavaş ilerlediği için 30 gün de makul.
-3. **Fiyatlandırma modeli.** Plan sınırlarını belirler. Seçenekler:
-   - (a) Şirket başına sabit ücret
-   - (b) Tesis başına ücret
-   - (c) Kullanıcı sayısına göre kademeli planlar
+3. **Fiyatlandırma modeli.** Plan sınırlarını belirler. Mağaza aboneliklerinde her plan ayrı bir ürün olarak tanımlanır. Öneri, tesis sayısına göre kademeli planlar:
+   - "1 tesis"
+   - "2–3 tesis"
+   - "Sınırsız"
 
-   Öneri: **(b) tesis başına**, çünkü hazır beton firmalarının büyüklüğünü en iyi tesis sayısı yansıtır. Fiyat rakamları M03'e kadar belirlenebilir.
+   Her plan aylık ve yıllık seçenekli olur. Hazır beton firmalarının büyüklüğünü en iyi tesis sayısı yansıtır. Fiyat rakamları M03'e kadar belirlenebilir.
 4. **Süre bitince ne olsun?** Öneri: **süresiz salt okunur.** Veri her zaman görüntülenebilir ve dışa aktarılabilir. Firmanın verisini rehin tutmamak hem güven hem KVKK açısından doğru.
 5. **CAPTCHA.** Cloudflare Turnstile kullanılsın mı? Öneri: evet. Cloudflare'de ücretsiz hesap açmanız gerekir.
-6. **Ödeme altyapısı için şirket.** iyzico gibi altyapılar üye işyeri olarak bir şirket (şahıs şirketi yeterli olabilir) ve vergi numarası ister. Bir şirketiniz var mı? Yoksa başvuru zaman aldığı için M02 sürerken başlamanız önerilir. Bu bir mali müşavir konusudur.
+6. ~~Ödeme altyapısı için şirket~~ → **Karar verildi:** şirket kurulmayacak; satış Google Play ve App Store uygulama içi abonelikle yapılacak. Vergi tarafı için bkz. bölüm 9.
 7. **Test ve canlı ortam.** Mevcut Supabase projesi test ortamı olarak kalsın; ilk gerçek müşteriden önce ayrı bir canlı proje açılsın mı? Öneri: evet.
 
 ---
 
-## 9. Milestone 03 önizlemesi: ödeme
+## 9. Milestone 03 önizlemesi: mağaza içi abonelik ve yayın
 
-- Web panelinden abonelik satın alma (iyzico abonelik API'si veya PayTR tekrarlayan ödeme; Stripe Türkiye'deki şirketlere hizmet vermiyor).
-- Ödeme sağlayıcısının webhook'ları → Edge Function → `company_subscriptions` güncellemesi. İmza doğrulaması yapılır ve olaylar yalnızca eklenen bir kayıt tablosunda tutulur.
-- Plan değiştirme, iptal ve başarısız ödeme hatırlatmaları.
-- E-arşiv fatura: ödeme sağlayıcısının veya bir e-fatura entegratörünün otomatik faturalandırması.
-- **Ön koşullar:** şirket ve vergi numarası, onaylanmış üye işyeri hesabı, fiyat listesi.
+**Teknik**
+
+- **Satın alma:** Google Play Billing ve App Store abonelikleri. Öneri: **RevenueCat**.
+  - İki mağazayı tek bir arayüzle yönetir, satın alma doğrulamasını sunucu tarafında yapar.
+  - Aylık gelir belli bir eşiğe kadar ücretsizdir.
+- **Mağazadan veritabanına:** RevenueCat webhook'u → Edge Function → `company_subscriptions` güncellemesi.
+  - İmza doğrulaması yapılır.
+  - Gelen olaylar yalnızca eklenen bir kayıt tablosunda tutulur.
+- **Aboneliğin şirkete bağlanması:** Satın alma, yöneticinin seçili şirketine bağlanır (RevenueCat app user ID = şirket kimliği). Aynı mağaza aboneliği iki şirkete bağlanamaz.
+- **Uç durumlar:**
+  - Aboneliği satın alan yönetici şirketten ayrılırsa abonelik dönem sonuna kadar sürer; yeni yönetici dönem sonunda kendi hesabından abone olur.
+  - İade ve iptal mağaza bildirimiyle otomatik işlenir.
+- **Gerçek Android build:** Uygulama içi satın alma Expo Go'da çalışmaz. EAS Build veya yerel build ile development build ve mağaza sürümü hazırlanır.
+- **Mağaza listesi:** açıklamalar, ekran görüntüleri, gizlilik politikası adresi ve veri güvenliği formu.
+
+**Hesaplar ve ücretler** (sahibin yapacakları)
+
+- **Google Play Console** geliştirici hesabı (tek seferlik ücret) ve ödeme profili. Bireysel hesapla abonelik satışı yapılabilir.
+- İleride **Apple Developer Program** (yıllık ücret). Bireysel hesapla satış yapılabilir.
+- **Mağaza komisyonu:** Abonelikler ve küçük geliştirici programları için genellikle %15. Oranlar mağazaların güncel koşullarından kontrol edilmeli.
+
+**Vergi (bilgi amaçlı, mali müşavirle teyit edilmeli)**
+
+- Türkiye'de Gelir Vergisi Kanunu'nun **20/B maddesi**, mobil uygulama geliştiricilerinin uygulama mağazaları üzerinden elde ettiği kazanç için şirket kurmadan bir istisna öngörür.
+- Bu istisnada kazancın bu amaçla açılmış ve bankaya bildirilmiş bir hesaba gelmesi gerekir; banka belirli bir oranda stopaj keser.
+- İstisnanın yıllık bir tutar sınırı vardır. Sınır aşılırsa vergi mükellefiyeti gerekir.
+- Mağaza ödemeleri bu hesaba yönlendirilmelidir.
+- Koşullar ve sınırlar her yıl güncellendiğinden **başvurudan önce bir mali müşavirle teyit edilmelidir.**
 
 ---
 
 ## 10. Riskler
 
-- **Mağaza kuralları:** Kurumsal hizmetlerde web üzerinden ödeme genel olarak kabul ediliyor. Ancak Apple ve Google kuralları değişebilir; mağaza başvurusundan önce güncel kurallar kontrol edilmelidir.
+- **Mağaza kuralları:** Apple ve Google kuralları değişebilir. Mağaza başvurusundan önce abonelik, hesap silme ve veri güvenliği kuralları kontrol edilmelidir.
+- **Kurumsal müşterilerde fatura:** Mağaza satışlarında müşteriye fatura yerine mağazanın makbuzu gider. Bazı firmalar gider kaydı için resmi fatura isteyebilir; bu durum satışı zorlaştırabilir. Gelir büyürse şirket kurup web satışına (taslak sürüm 2) geçmek seçenek olarak kalır; abonelik altyapısı buna uygun tasarlanır.
+- **Abonelik kişiye bağlı:** Mağaza aboneliği teknik olarak satın alan kişinin Google veya Apple hesabındadır. Şirkete bağlama veritabanında yapılır; yönetici değişikliklerinde (bkz. bölüm 9) kullanıcıya açık talimat gösterilmelidir.
 - **E-posta teslimi:** SPF/DKIM kayıtları doğru yapılmazsa e-postalar spam klasörüne düşebilir.
 - **Edge Function geliştirme:** Docker olmadan yerelde çalıştırılamaz (`functions serve`). Dağıtım `--use-api` ile Docker'sız yapılabiliyor (doğrulandı); testler bulut test projesinde yapılacak.
 - **Yasal metinler:** Geliştiricinin hazırladığı taslaklar hukuki danışmanlığın yerini tutmaz.
