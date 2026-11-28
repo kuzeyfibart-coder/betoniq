@@ -38,7 +38,10 @@
 
 ## Sonraki milestone önerileri
 
-1. **Kullanıcı ve tesis yönetimi**: davet akışı (Edge Function, service role sunucu tarafında), üyelik/rol düzenleme ekranı, tesis CRUD, tesis kısıtı yönetimi.
+İş modeli: self-servis SaaS. Firmalar kendileri kayıt olur, aboneliği web'den öder; mobil uygulama ücretsiz indirilir ve içinde satın alma yoktur.
+
+1. **Self-servis kayıt, deneme süresi ve ekip yönetimi** (taslak: `docs/milestones/MILESTONE_02_TASLAK.md`): açık kayıt + kurulum sihirbazı, deneme süresi ve abonelik durumu (salt okunur mod), davet akışı, rol ve tesis yönetimi, gerçek e-posta, hesap silme, yasal sayfalar.
+1. **Ödeme** (M03): web'den abonelik satın alma (iyzico/PayTR), webhook ile abonelik güncelleme, e-arşiv fatura.
 2. **Numune modülü**: mobilde numune alma (irsaliye/proje seçimi, saha ölçümleri, specimen üretimi), numune listesi ve geçmiş, numaralandırma ayarları ekranı.
 3. **Laboratuvar modülü**: kırım planı (7/28 gün), sonuç girişi, sürümlü hesaplama kütüphanesi (`packages/calculations`, `compressive_strength@1.0.0` vb.), onay akışı, revizyon görüntüleme.
 4. **Cihaz ve kalibrasyon**: kalibrasyon takvimi, sertifika yükleme, bildirimler.
