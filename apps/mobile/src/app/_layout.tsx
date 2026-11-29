@@ -1,4 +1,7 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { semantic } from '@betoniq/shared';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -49,6 +52,16 @@ function ConfigErrorScreen({ message }: { message: string }) {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+  // Keep the splash screen until the brand fonts are ready (fall back to system fonts on error).
+  if (!fontsLoaded && !fontError) return null;
+
   if (!envResult.ok) {
     return <ConfigErrorScreen message={envResult.error} />;
   }

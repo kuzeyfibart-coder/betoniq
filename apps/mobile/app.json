@@ -7,16 +7,15 @@
     "icon": "./assets/images/icon.png",
     "scheme": "betoniq",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F3F4F6",
+    "backgroundColor": "#EEF4F8",
     "ios": {
       "bundleIdentifier": "com.betoniq.app",
-      "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true
     },
     "android": {
       "package": "com.betoniq.app",
       "adaptiveIcon": {
-        "backgroundColor": "#111827",
+        "backgroundColor": "#0D1B2A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,12 +32,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111827",
+          "backgroundColor": "#0D1B2A",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,33 +1,53 @@
 /**
- * BetonIQ design tokens - industrial design language:
- * graphite / concrete greys with a safety-amber accent.
- * Shared by the Android app (StyleSheet) and the web dashboard (CSS variables).
+ * BetonIQ design tokens - Yön C "Mühendislik Zekâsı":
+ * gece mavisi (navy) chrome, camgöbeği (cyan) interaction, limon (lime) for
+ * highlighted data, buz (ice) surfaces. Shared by the Android app
+ * (StyleSheet) and the web dashboard (CSS variables in globals.css).
+ * Legacy key names (graphite / concrete / amber) are kept so existing
+ * screens re-skin automatically; prefer navy / ice / cyan / lime in new code.
  */
 export const colors = {
-  graphite950: '#0B0F14',
-  graphite900: '#111827',
-  graphite800: '#1F2937',
-  graphite700: '#374151',
-  graphite600: '#4B5563',
-  concrete500: '#6B7280',
-  concrete400: '#9CA3AF',
-  concrete300: '#D1D5DB',
-  concrete200: '#E5E7EB',
-  concrete100: '#F3F4F6',
-  concrete50: '#F9FAFB',
+  graphite950: '#08121D',
+  graphite900: '#0D1B2A',
+  graphite800: '#13263A',
+  graphite700: '#1B3A5C',
+  graphite600: '#28507A',
+  concrete500: '#5F7487',
+  concrete400: '#8AA0B4',
+  concrete300: '#C4D2DD',
+  concrete200: '#DBE5EC',
+  concrete100: '#EEF4F8',
+  concrete50: '#F5F9FB',
   white: '#FFFFFF',
 
-  amber600: '#D97706',
-  amber500: '#F59E0B',
-  amber400: '#FBBF24',
-  amber100: '#FEF3C7',
+  // interaction (legacy name "amber"): 600 is AA-contrast text on white
+  amber600: '#0F7C80',
+  amber500: '#21C4C4',
+  amber400: '#3FD2D2',
+  amber100: '#E1F4F6',
 
-  success600: '#059669',
-  success100: '#D1FAE5',
-  danger600: '#DC2626',
-  danger100: '#FEE2E2',
-  info600: '#2563EB',
-  info100: '#DBEAFE',
+  // aliases for new code
+  navy900: '#0D1B2A',
+  navy700: '#1B3A5C',
+  cyan500: '#21C4C4',
+  cyan600: '#0F7C80',
+  lime400: '#C8F04A',
+
+  success600: '#17834F',
+  success100: '#E3F6EC',
+  danger600: '#C22F2F',
+  danger100: '#FDE7E7',
+  info600: '#28507A',
+  info100: '#E1EBF5',
+} as const;
+
+/** Font families loaded in the mobile app (expo-google-fonts). Web uses next/font. */
+export const fonts = {
+  display: 'SpaceGrotesk_700Bold',
+  displayMedium: 'SpaceGrotesk_500Medium',
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemibold: 'Inter_600SemiBold',
 } as const;
 
 export const semantic = {
@@ -38,7 +58,7 @@ export const semantic = {
   text: colors.graphite900,
   textMuted: colors.concrete500,
   primary: colors.amber500,
-  primaryPressed: colors.amber600,
+  primaryPressed: colors.amber400,
   onPrimary: colors.graphite950,
   chrome: colors.graphite900,
   onChrome: colors.concrete100,

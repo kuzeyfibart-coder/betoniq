@@ -33,7 +33,7 @@ export function PageHeader({ title, description, children }: { title: string; de
 }
 
 const buttonVariants = {
-  primary: 'bg-accent-500 text-graphite-950 hover:bg-accent-600 disabled:bg-accent-400',
+  primary: 'bg-accent-500 text-graphite-950 hover:bg-accent-400 disabled:bg-accent-400',
   secondary: 'border border-concrete-300 bg-white text-graphite-900 hover:bg-concrete-100',
   dark: 'bg-graphite-900 text-white hover:bg-graphite-800',
   ghost: 'text-graphite-700 hover:bg-concrete-100',
@@ -139,12 +139,26 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('animate-pulse rounded-md bg-concrete-200', className)} />;
 }
 
+/** BetonIQ app icon: cylinder specimen + rising strength line (brand/icon-rounded.svg). */
+export function BrandIcon({ size = 36, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden="true" className={className}>
+      <rect width="1024" height="1024" rx="230" fill="#0d1b2a" />
+      <g transform="translate(512 512) scale(1.1) translate(-512 -510)">
+        <path d="M292 300 V720 A220 80 0 0 0 732 720 V300 Z" fill="#1b3a5c" />
+        <ellipse cx="512" cy="300" rx="220" ry="80" fill="#21c4c4" />
+        <path d="M375 628 L471 523 L553 589 L663 444" fill="none" stroke="#c8f04a" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+}
+
 export function BrandMark({ inverted = false }: { inverted?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-500 text-lg font-extrabold text-graphite-950">B</div>
-      <span className={cx('text-xl font-extrabold tracking-wide', inverted ? 'text-white' : 'text-graphite-900')}>
-        Beton<span className="text-accent-500">IQ</span>
+      <BrandIcon size={36} className={inverted ? 'ring-1 ring-white/10 rounded-[8px]' : undefined} />
+      <span className={cx('font-display text-xl font-bold tracking-tight', inverted ? 'text-white' : 'text-graphite-900')}>
+        Beton<span className={inverted ? 'text-accent-500' : 'text-accent-600'}>IQ</span>
       </span>
     </div>
   );

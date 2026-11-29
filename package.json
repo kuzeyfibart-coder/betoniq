@@ -31,6 +31,7 @@
     "db:types:local": "supabase gen types typescript --local --schema public > packages/shared/src/database.types.ts"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "supabase": "^3.4.0",
     "typescript": "~6.0.3"
   }

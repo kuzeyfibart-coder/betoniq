@@ -5,6 +5,8 @@
   "dependencies": {
     "@betoniq/shared": "0.1.0",
     "@betoniq/validation": "0.1.0",
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo/ui": "~58.0.30",
     "@supabase/supabase-js": "^2.58.0",
     "eslint-config-expo": "~58.0.4",

@@ -1,7 +1,8 @@
-import { colors, fontSize, radius, semantic, spacing } from '@betoniq/shared';
+import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -31,14 +32,14 @@ export function Screen({ children, dark = false, center = false }: { children: R
   );
 }
 
-/** Word mark: graphite block with the amber accent bar. */
+const brandIcon = require('../../assets/images/icon.png') as number;
+
+/** Logo: app icon (cylinder specimen + strength line) and the BetonIQ word mark. */
 export function Brand({ subtitle }: { subtitle?: string }) {
   return (
     <View style={styles.brand}>
       <View style={styles.brandRow}>
-        <View style={styles.brandMark}>
-          <Text style={styles.brandMarkText}>B</Text>
-        </View>
+        <Image source={brandIcon} style={styles.brandMark} accessibilityIgnoresInvertColors />
         <Text style={styles.brandText}>
           Beton<Text style={styles.brandAccent}>IQ</Text>
         </Text>
@@ -146,18 +147,10 @@ const styles = StyleSheet.create({
 
   brand: { gap: spacing.xs, marginBottom: spacing.lg },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  brandMark: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.amber500,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandMarkText: { fontSize: fontSize.xl, fontWeight: '800', color: colors.graphite950 },
-  brandText: { fontSize: fontSize.xxl, fontWeight: '800', color: colors.white, letterSpacing: 0.5 },
+  brandMark: { width: 44, height: 44, borderRadius: 11 },
+  brandText: { fontSize: fontSize.xxl, fontFamily: fonts.display, color: colors.white, letterSpacing: -0.3 },
   brandAccent: { color: colors.amber500 },
-  brandSubtitle: { color: colors.concrete400, fontSize: fontSize.sm, letterSpacing: 1, textTransform: 'uppercase' },
+  brandSubtitle: { color: colors.concrete400, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium, letterSpacing: 1, textTransform: 'uppercase' },
 
   card: {
     backgroundColor: semantic.surface,
@@ -167,8 +160,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-  title: { fontSize: fontSize.xl, fontWeight: '700', color: semantic.text },
-  muted: { fontSize: fontSize.sm, color: semantic.textMuted, lineHeight: 20 },
+  title: { fontSize: fontSize.xl, fontFamily: fonts.display, color: semantic.text },
+  muted: { fontSize: fontSize.sm, fontFamily: fonts.body, color: semantic.textMuted, lineHeight: 20 },
 
   button: {
     minHeight: 48,
@@ -186,14 +179,14 @@ const styles = StyleSheet.create({
   button_danger: { backgroundColor: semantic.surface, borderWidth: 1, borderColor: colors.danger600 },
   button_danger_pressed: { backgroundColor: colors.danger100 },
   buttonDisabled: { opacity: 0.55 },
-  buttonText: { fontSize: fontSize.md, fontWeight: '700' },
+  buttonText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold },
   buttonText_primary: { color: semantic.onPrimary },
   buttonText_secondary: { color: semantic.text },
   buttonText_ghost: { color: colors.amber600 },
   buttonText_danger: { color: colors.danger600 },
 
   field: { gap: spacing.xs },
-  label: { fontSize: fontSize.sm, fontWeight: '600', color: semantic.text },
+  label: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: semantic.text },
   input: {
     minHeight: 48,
     borderWidth: 1,
@@ -201,6 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     fontSize: fontSize.md,
+    fontFamily: fonts.body,
     color: semantic.text,
     backgroundColor: semantic.surface,
   },
@@ -208,13 +202,13 @@ const styles = StyleSheet.create({
   fieldError: { fontSize: fontSize.xs, color: colors.danger600 },
 
   notice: { borderRadius: radius.md, padding: spacing.md, borderWidth: 1 },
-  notice_error: { backgroundColor: colors.danger100, borderColor: '#FCA5A5' },
-  notice_success: { backgroundColor: colors.success100, borderColor: '#6EE7B7' },
-  notice_info: { backgroundColor: colors.info100, borderColor: '#93C5FD' },
-  noticeText: { fontSize: fontSize.sm, lineHeight: 20 },
-  noticeText_error: { color: '#991B1B' },
-  noticeText_success: { color: '#065F46' },
-  noticeText_info: { color: '#1E40AF' },
+  notice_error: { backgroundColor: colors.danger100, borderColor: '#F3B5B5' },
+  notice_success: { backgroundColor: colors.success100, borderColor: '#A9DEC2' },
+  notice_info: { backgroundColor: colors.amber100, borderColor: '#A6E3E6' },
+  noticeText: { fontSize: fontSize.sm, fontFamily: fonts.body, lineHeight: 20 },
+  noticeText_error: { color: '#8F2020' },
+  noticeText_success: { color: '#0F6B3F' },
+  noticeText_info: { color: colors.cyan600 },
 
   badge: {
     alignSelf: 'flex-start',
@@ -223,7 +217,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
   },
-  badgeText: { fontSize: fontSize.xs, fontWeight: '700', color: colors.amber600 },
+  badgeText: { fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, color: colors.amber600 },
 
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: semantic.background },
 });
