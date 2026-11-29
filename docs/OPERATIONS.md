@@ -60,7 +60,15 @@ Yeniden kurulum gerekirse:
 
 > Sıra önemli: Supabase'de CAPTCHA'yı açmadan önce site anahtarını panele ekleyin, yoksa kayıt ve giriş reddedilir. (Mobil uygulama için CAPTCHA ayrıca ele alınmalıdır; açılmadan önce mobil kayıt akışı test edilmelidir.)
 
-## 5. Olağan dışı durumlar (SQL)
+## 5. Deneme bitiş hatırlatmaları
+
+- `pg_cron` işi `betoniq-trial-reminders`: her gün 06:00 UTC `select private.send_trial_notices()`.
+- Resend anahtarı Vault'ta: `resend_api_key`. Değiştirmek için SQL Editor: `select vault.update_secret((select id from vault.secrets where name = 'resend_api_key'), 'YENI_ANAHTAR');` (anahtarı çalıştırdıktan sonra editörden silin).
+- Gönderim geçmişi: `select * from private.subscription_notices order by created_at desc;`
+- Resend yanıtları: `select id, status_code, content from net._http_response order by created desc limit 20;`
+- Elle çalıştırma: `select private.send_trial_notices();` (yalnızca zamanı gelmiş ve daha önce gönderilmemiş bildirimleri yollar).
+
+## 6. Olağan dışı durumlar (SQL)
 
 Supabase Dashboard > SQL Editor. Her işlem audit log'a yazılır.
 
@@ -88,7 +96,7 @@ update public.companies set status = 'suspended' where id = '<şirket-id>';  -- 
 
 Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engellidir).
 
-## 6. Yayına hazırlık kontrol listesi
+## 7. Yayına hazırlık kontrol listesi
 
 - [x] SMTP (bölüm 3) ve şablonlar
 - [x] Turnstile (bölüm 4)

@@ -62,7 +62,9 @@
 
 **Bot koruması:** Cloudflare Turnstile web ve mobil giriş/kayıt/şifre sıfırlamada; Supabase CAPTCHA açık, token'sız istekler reddediliyor ✅ (Chrome ve telefonda elle doğrulandı).
 
-Ertelenenler: deneme bitiş hatırlatma e-postaları (SMTP sonrası, zamanlanmış Edge Function), logo yükleme mobilde (görüntüleme web'de).
+**Deneme bitiş hatırlatmaları:** pg_cron her gün 06:00 UTC; 7/3/1 gün kala ve bitişte yöneticilere Türkçe e-posta (Resend HTTP API, anahtar Vault'ta `resend_api_key`). Gerçek gönderim doğrulandı (2026-11-29, Resend 200) ✅.
+
+Ertelenenler: logo yükleme mobilde (görüntüleme web'de).
 
 ## Sonraki milestone önerileri
 
