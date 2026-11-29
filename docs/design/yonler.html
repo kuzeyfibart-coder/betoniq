@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetonIQ Tasarım Yönleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #f4f1ec; --ink: #1c1b19; --muted: #6b6760; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+  header.top { padding: 40px 24px 8px; max-width: 1240px; margin: 0 auto; }
+  header.top h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header.top p { margin: 0; color: var(--muted); max-width: 760px; line-height: 1.6; }
+  nav.jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  nav.jump a { text-decoration: none; color: var(--ink); background: #fff; border: 1px solid #ddd6cc; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  section.dir { max-width: 1240px; margin: 36px auto 64px; padding: 0 24px; }
+  .dir-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .dir-head .tag { font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; }
+  .dir-head h2 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
+  .dir-head p { margin: 0; color: var(--muted); flex-basis: 100%; line-height: 1.6; max-width: 900px; }
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #e6e0d6; }
+  .panel h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 18px; }
+  .sw { height: 52px; border-radius: 8px; position: relative; }
+  .sw span { position: absolute; left: 0; right: 0; bottom: -18px; font-size: 10px; color: var(--muted); text-align: center; }
+  .type-sample { margin-top: 30px; }
+  .icon-row { display: flex; gap: 14px; align-items: center; margin-top: 18px; }
+  .mocks { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+  @media (max-width: 960px) { .mocks { grid-template-columns: 1fr; } }
+  .frame { border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(28,27,25,.14); background: #fff; }
+  .caption { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+  .wide { grid-column: 1 / -1; }
+  img.photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .phone { width: 300px; max-width: 100%; margin: 0 auto; border-radius: 38px; padding: 10px; background: #111; box-shadow: 0 18px 50px rgba(28,27,25,.25); }
+  .phone .screen { border-radius: 30px; overflow: hidden; height: 600px; position: relative; }
+  .two { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+
+  /* ============ A: Şantiye ============ */
+  .A { --a-bg: #16181b; --a-orange: #ff6a13; --a-amber: #ffb000; --a-steel: #2a2e33; --a-sand: #f2ede6; font-family: Archivo, Inter, sans-serif; }
+  .A .tag { background: #ff6a13; color: #16181b; }
+  .A .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 430px; }
+  .A .login .hero { position: relative; }
+  .A .login .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,24,27,.1), rgba(22,24,27,.85)); }
+  .A .login .hero .copy { position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 26px; color: #fff; }
+  .A .login .hero .copy b { display: inline-block; background: var(--a-orange); color: #16181b; font-weight: 900; font-size: 11px; letter-spacing: .14em; padding: 4px 8px; text-transform: uppercase; }
+  .A .login .hero .copy h4 { font-size: 30px; line-height: 1.05; margin: 12px 0 0; font-weight: 900; text-transform: uppercase; }
+  .A .login .form { background: var(--a-bg); color: #fff; padding: 34px 30px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .A .field { background: var(--a-steel); border-radius: 4px; height: 42px; border-left: 3px solid var(--a-orange); padding: 12px; font-size: 13px; color: #9aa1a9; }
+  .A .btn { background: var(--a-orange); color: #16181b; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; text-align: center; padding: 12px; border-radius: 4px; }
+  .A .dash { display: grid; grid-template-columns: 170px 1fr; min-height: 380px; background: var(--a-sand); }
+  .A .dash aside { background: var(--a-bg); color: #c9ced4; padding: 18px 12px; font-size: 13px; }
+  .A .dash aside .item { padding: 9px 10px; border-radius: 4px; margin-bottom: 2px; }
+  .A .dash aside .on { background: var(--a-orange); color: #16181b; font-weight: 800; }
+  .A .dash main { padding: 16px; }
+  .A .banner { height: 120px; border-radius: 6px; overflow: hidden; position: relative; }
+  .A .banner .t { position: absolute; left: 16px; bottom: 12px; color: #fff; font-weight: 900; font-size: 20px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .A .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .A .kpi { background: #fff; border-radius: 6px; padding: 12px; border-top: 4px solid var(--a-orange); }
+  .A .kpi .v { font-size: 26px; font-weight: 900; }
+  .A .kpi .l { font-size: 11px; color: #6b6760; text-transform: uppercase; letter-spacing: .06em; }
+  .A .mobile { background: var(--a-sand); height: 100%; }
+  .A .mobile .top { height: 230px; position: relative; }
+  .A .mobile .top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,24,27,.2), rgba(22,24,27,.9)); }
+  .A .mobile .top .t { position: absolute; z-index: 1; left: 18px; bottom: 16px; color: #fff; }
+  .A .mobile .top .t small { color: var(--a-amber); font-weight: 800; letter-spacing: .12em; font-size: 10px; text-transform: uppercase; }
+  .A .mobile .top .t div { font-size: 22px; font-weight: 900; text-transform: uppercase; }
+  .A .mobile .list { padding: 14px; display: grid; gap: 10px; }
+  .A .mobile .row { background: #fff; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: center; border-left: 4px solid var(--a-orange); font-size: 13px; }
+  .A .mobile .row .th { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; flex: none; }
+
+  /* ============ B: Doğal Beton ============ */
+  .B { --b-cream: #f7f3ee; --b-stone: #d9d2c7; --b-concrete: #8d877e; --b-clay: #c4643a; --b-forest: #2f3b33; font-family: Inter, sans-serif; }
+  .B .tag { background: #c4643a; color: #fff; }
+  .B .serif { font-family: Fraunces, Georgia, serif; }
+  .B .login { display: grid; grid-template-columns: 1fr 1fr; min-height: 430px; background: var(--b-cream); }
+  .B .login .form { padding: 40px 34px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .B .login .form h4 { font-family: Fraunces, serif; font-size: 32px; margin: 0 0 6px; font-weight: 700; color: var(--b-forest); line-height: 1.1; }
+  .B .field { background: #fff; border: 1px solid var(--b-stone); border-radius: 12px; height: 44px; padding: 13px 14px; font-size: 13px; color: #a39d94; }
+  .B .btn { background: var(--b-forest); color: #fff; font-weight: 600; text-align: center; padding: 13px; border-radius: 12px; }
+  .B .login .hero { padding: 18px; }
+  .B .login .hero .ph { height: 100%; border-radius: 22px; overflow: hidden; position: relative; }
+  .B .login .hero .chip { position: absolute; left: 16px; bottom: 16px; background: rgba(247,243,238,.92); border-radius: 14px; padding: 10px 14px; font-size: 12px; color: var(--b-forest); }
+  .B .login .hero .chip b { color: var(--b-clay); }
+  .B .dash { display: grid; grid-template-columns: 180px 1fr; min-height: 380px; background: var(--b-cream); }
+  .B .dash aside { padding: 18px 12px; font-size: 13px; color: #5b5750; border-right: 1px solid var(--b-stone); }
+  .B .dash aside .item { padding: 9px 12px; border-radius: 10px; margin-bottom: 2px; }
+  .B .dash aside .on { background: #fff; color: var(--b-forest); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .B .dash main { padding: 18px; }
+  .B .hello { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  .B .hello .card { background: var(--b-forest); color: #f7f3ee; border-radius: 18px; padding: 18px; }
+  .B .hello .card h5 { font-family: Fraunces, serif; font-size: 22px; margin: 0 0 6px; font-weight: 500; }
+  .B .hello .ph { border-radius: 18px; overflow: hidden; min-height: 120px; }
+  .B .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .B .kpi { background: #fff; border-radius: 16px; padding: 14px; border: 1px solid var(--b-stone); }
+  .B .kpi .v { font-family: Fraunces, serif; font-size: 28px; color: var(--b-forest); }
+  .B .kpi .l { font-size: 11px; color: #8d877e; }
+  .B .kpi .d { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--b-clay); background: #f6e2d8; padding: 2px 8px; border-radius: 999px; }
+  .B .mobile { background: var(--b-cream); height: 100%; padding: 18px 14px; }
+  .B .mobile h6 { font-family: Fraunces, serif; font-size: 24px; margin: 6px 0 12px; color: var(--b-forest); font-weight: 700; }
+  .B .mobile .feature { border-radius: 20px; overflow: hidden; height: 190px; position: relative; }
+  .B .mobile .feature .lbl { position: absolute; left: 12px; bottom: 12px; background: rgba(247,243,238,.92); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: var(--b-forest); }
+  .B .mobile .chips { display: flex; gap: 8px; margin: 12px 0; }
+  .B .mobile .chips span { background: #fff; border: 1px solid var(--b-stone); border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+  .B .mobile .chips .on { background: var(--b-clay); color: #fff; border-color: var(--b-clay); }
+  .B .mobile .row { background: #fff; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; font-size: 13px; margin-bottom: 8px; border: 1px solid var(--b-stone); }
+  .B .mobile .row .th { width: 44px; height: 44px; border-radius: 12px; overflow: hidden; flex: none; }
+
+  /* ============ C: Mühendislik ============ */
+  .C { --c-navy: #0d1b2a; --c-blue: #1b3a5c; --c-cyan: #21c4c4; --c-ice: #eef4f8; --c-lime: #c8f04a; font-family: "Space Grotesk", Inter, sans-serif; }
+  .C .tag { background: #21c4c4; color: #0d1b2a; }
+  .C .login { position: relative; min-height: 430px; }
+  .C .login .bg { position: absolute; inset: 0; }
+  .C .login .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,27,42,.95) 0%, rgba(13,27,42,.75) 45%, rgba(13,27,42,.2) 100%); }
+  .C .login .content { position: relative; z-index: 1; padding: 36px 32px; max-width: 380px; color: #fff; display: flex; flex-direction: column; gap: 12px; }
+  .C .login h4 { font-size: 30px; margin: 0; font-weight: 700; line-height: 1.1; }
+  .C .login h4 em { font-style: normal; color: var(--c-cyan); }
+  .C .field { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; height: 42px; padding: 12px; font-size: 13px; color: #9fb3c8; backdrop-filter: blur(4px); }
+  .C .btn { background: var(--c-cyan); color: var(--c-navy); font-weight: 700; text-align: center; padding: 12px; border-radius: 10px; }
+  .C .dash { display: grid; grid-template-columns: 64px 1fr; min-height: 380px; background: var(--c-ice); }
+  .C .dash aside { background: var(--c-navy); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0; }
+  .C .dash aside i { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.08); display: block; }
+  .C .dash aside i.on { background: var(--c-cyan); }
+  .C .dash main { padding: 16px; }
+  .C .strip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .C .tile { border-radius: 14px; overflow: hidden; position: relative; height: 110px; }
+  .C .tile .o { position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(13,27,42,.85)); }
+  .C .tile .t { position: absolute; left: 12px; bottom: 10px; color: #fff; font-size: 13px; font-weight: 700; }
+  .C .tile .t span { display: block; color: var(--c-lime); font-size: 22px; }
+  .C .chart { margin-top: 12px; background: #fff; border-radius: 14px; padding: 14px; }
+  .C .chart .bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; margin-top: 8px; }
+  .C .chart .bars div { flex: 1; background: linear-gradient(180deg, var(--c-cyan), #1b8f9e); border-radius: 6px 6px 2px 2px; }
+  .C .chart .bars div.ref { background: var(--c-navy); }
+  .C .mobile { background: var(--c-navy); height: 100%; color: #fff; padding: 18px 14px; }
+  .C .mobile .ring { width: 150px; height: 150px; border-radius: 50%; margin: 6px auto 12px; background: conic-gradient(var(--c-cyan) 0 72%, rgba(255,255,255,.1) 72% 100%); display: grid; place-items: center; }
+  .C .mobile .ring div { width: 118px; height: 118px; border-radius: 50%; background: var(--c-navy); display: grid; place-items: center; text-align: center; font-size: 12px; color: #9fb3c8; }
+  .C .mobile .ring b { display: block; color: #fff; font-size: 28px; }
+  .C .mobile .card { border-radius: 16px; overflow: hidden; position: relative; height: 120px; margin-bottom: 10px; }
+  .C .mobile .card .o { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,27,42,.9), rgba(13,27,42,.1)); }
+  .C .mobile .card .t { position: absolute; left: 14px; top: 14px; font-size: 13px; }
+  .C .mobile .card .t b { display: block; font-size: 18px; color: var(--c-lime); }
+  footer { max-width: 1240px; margin: 0 auto 60px; padding: 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>BetonIQ · 3 tasarım yönü</h1>
+  <p>Her yön; renkler, yazı tipi, simge fikri ve üç örnek ekran (web giriş, web panel, mobil ana ekran) içerir. Fotoğraflar ücretsiz Unsplash görselleridir; zamanla kendi şantiye ve laboratuvar fotoğraflarınızla değiştirilecek. Ekranlardaki sayılar örnektir.</p>
+  <nav class="jump">
+    <a href="#A">A · Şantiye Gücü</a>
+    <a href="#B">B · Doğal Beton</a>
+    <a href="#C">C · Mühendislik Zekâsı</a>
+  </nav>
+</header>
+
+<!-- =============================== A =============================== -->
+<section class="dir A" id="A">
+  <div class="dir-head">
+    <span class="tag">Yön A</span>
+    <h2>Şantiye Gücü</h2>
+    <p>Sahadan gelen enerji: güvenlik turuncusu, koyu çelik, büyük ve kalın büyük harfli başlıklar. Tam ekran döküm ve mikser fotoğrafları. Güçlü, cesur, "işini bilen saha ekibi" hissi.</p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Renkler</h3>
+      <div class="swatches">
+        <div class="sw" style="background:#16181b"><span>Çelik</span></div>
+        <div class="sw" style="background:#2a2e33"><span>Kalıp</span></div>
+        <div class="sw" style="background:#ff6a13"><span>Turuncu</span></div>
+        <div class="sw" style="background:#ffb000"><span>Amber</span></div>
+        <div class="sw" style="background:#f2ede6"><span>Kum</span></div>
+      </div>
+      <h3 class="type-sample">Yazı tipi · Archivo</h3>
+      <div style="font-weight:900;font-size:30px;text-transform:uppercase;line-height:1">Numuneden<br>Rapora</div>
+      <div style="font-size:14px;margin-top:6px;color:#6b6760">Kalın, endüstriyel, okunaklı.</div>
+      <h3 style="margin-top:22px">Simge fikri</h3>
+      <div class="icon-row">
+        <svg width="76" height="76" viewBox="0 0 76 76" aria-label="Simge A"><rect width="76" height="76" rx="18" fill="#16181b"/><g transform="translate(38 40)"><path d="M-20 -6 L0 -17 L20 -6 L20 14 L0 25 L-20 14 Z" fill="#ff6a13"/><path d="M-20 -6 L0 5 L20 -6" fill="none" stroke="#16181b" stroke-width="3"/><path d="M0 5 L0 25" stroke="#16181b" stroke-width="3"/></g></svg>
+        <div style="font-size:13px;color:#6b6760;line-height:1.5">Turuncu beton küpü (numune). Uygulama simgesinde koyu zemin üzerinde.</div>
+      </div>
+    </div>
+    <div>
+      <div class="two">
+        <div>
+          <div class="frame"><div class="login">
+            <div class="hero"><img class="photo" src="img/dokum-elarabasi.jpg" alt="Beton dökümü"><div class="copy"><b>Beton kalite yönetimi</b><h4>Her döküm<br>kayıt altında.</h4></div></div>
+            <div class="form"><div style="font-weight:900;font-size:22px;text-transform:uppercase">Beton<span style="color:#ff6a13">IQ</span></div><div style="color:#9aa1a9;font-size:13px">Hesabınıza giriş yapın</div><div class="field">E-posta</div><div class="field">Şifre</div><div class="btn">Giriş yap</div><div style="font-size:12px;color:#9aa1a9;text-align:center">Hesabınız yok mu? <span style="color:#ff6a13">14 gün ücretsiz</span></div></div>
+          </div></div>
+          <p class="caption">Web · Giriş ekranı</p>
+          <div class="frame" style="margin-top:16px"><div class="dash">
+            <aside><div style="font-weight:900;color:#fff;margin:0 10px 14px">BETON<span style="color:#ff6a13">IQ</span></div><div class="item on">Panel</div><div class="item">Numuneler</div><div class="item">Laboratuvar</div><div class="item">Saha</div><div class="item">Ekip</div><div class="item">Tesisler</div></aside>
+            <main><div class="banner"><img class="photo" src="img/mikser-santiye.jpg" alt="Mikser"><div class="t">Günaydın, Tarsus İmar</div></div>
+              <div class="kpis"><div class="kpi"><div class="v">24</div><div class="l">Bugün alınan numune</div></div><div class="kpi"><div class="v">8</div><div class="l">Bu hafta kırım</div></div><div class="kpi"><div class="v">1</div><div class="l">Açık DÖF</div></div></div></main>
+          </div></div>
+          <p class="caption">Web · Panel</p>
+        </div>
+        <div><div class="phone"><div class="screen"><div class="mobile">
+          <div class="top"><img class="photo" src="img/pompa-turuncu.jpg" alt="Pompa"><div class="t"><small>Merkez tesis</small><div>Bugünkü dökümler</div></div></div>
+          <div class="list">
+            <div class="row"><div class="th"><img class="photo" src="img/dokum-makine.jpg" alt=""></div><div><b>C30/37 · 42 m³</b><br><span style="color:#6b6760">Deniz Konut · 09:40</span></div></div>
+            <div class="row"><div class="th"><img class="photo" src="img/mikser-sari.jpg" alt=""></div><div><b>C25/30 · 18 m³</b><br><span style="color:#6b6760">Liman Lojistik · 11:15</span></div></div>
+            <div class="row"><div class="th"><img class="photo" src="img/laboratuvar-cihaz.jpg" alt=""></div><div><b>7 günlük kırım · 6 küp</b><br><span style="color:#6b6760">Laboratuvar · 14:00</span></div></div>
+          </div>
+        </div></div></div><p class="caption" style="text-align:center">Mobil · Ana ekran</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== B =============================== -->
+<section class="dir B" id="B">
+  <div class="dir-head">
+    <span class="tag">Yön B</span>
+    <h2>Doğal Beton</h2>
+    <p>Sıcak ve sakin: krem, taş grisi, kil turuncusu ve koyu orman yeşili. Zarif bir serif başlık yazı tipi, yumuşak köşeler ve çerçeveli fotoğraflar. Premium, güven veren, "kaliteye önem veren uzman" hissi.</p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Renkler</h3>
+      <div class="swatches">
+        <div class="sw" style="background:#f7f3ee;border:1px solid #e6e0d6"><span>Krem</span></div>
+        <div class="sw" style="background:#d9d2c7"><span>Taş</span></div>
+        <div class="sw" style="background:#8d877e"><span>Beton</span></div>
+        <div class="sw" style="background:#c4643a"><span>Kil</span></div>
+        <div class="sw" style="background:#2f3b33"><span>Orman</span></div>
+      </div>
+      <h3 class="type-sample">Yazı tipi · Fraunces + Inter</h3>
+      <div class="serif" style="font-weight:700;font-size:30px;line-height:1.05;color:#2f3b33">Kalite, ölçülebilir olduğunda güven verir.</div>
+      <div style="font-size:14px;margin-top:6px;color:#6b6760">Başlıklarda serif, metinde sade Inter.</div>
+      <h3 style="margin-top:22px">Simge fikri</h3>
+      <div class="icon-row">
+        <svg width="76" height="76" viewBox="0 0 76 76" aria-label="Simge B"><rect width="76" height="76" rx="22" fill="#f7f3ee" stroke="#d9d2c7"/><rect x="18" y="16" width="40" height="44" rx="10" fill="#2f3b33"/><path d="M28 39 L35 46 L49 31" fill="none" stroke="#c4643a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div style="font-size:13px;color:#6b6760;line-height:1.5">Yumuşak köşeli beton blok ve "onaylandı" işareti: kalite kontrol.</div>
+      </div>
+    </div>
+    <div>
+      <div class="two">
+        <div>
+          <div class="frame"><div class="login">
+            <div class="form"><div class="serif" style="font-size:20px;color:#2f3b33;font-weight:700">BetonIQ</div><h4>Tekrar hoş geldiniz.</h4><div style="color:#8d877e;font-size:13px;margin-bottom:6px">Numunelerinizi, sonuçlarınızı ve ekibinizi tek yerden yönetin.</div><div class="field">E-posta</div><div class="field">Şifre</div><div class="btn">Giriş yap</div><div style="font-size:12px;color:#8d877e;text-align:center">Yeni misiniz? <span style="color:#c4643a;font-weight:600">14 gün ücretsiz deneyin</span></div></div>
+            <div class="hero"><div class="ph"><img class="photo" src="img/dokum-makine.jpg" alt="Beton yüzeyi"><div class="chip">28 günlük dayanım <b>34,2 MPa</b> · C30/37 uygun</div></div></div>
+          </div></div>
+          <p class="caption">Web · Giriş ekranı</p>
+          <div class="frame" style="margin-top:16px"><div class="dash">
+            <aside><div class="serif" style="font-weight:700;color:#2f3b33;margin:0 12px 14px;font-size:18px">BetonIQ</div><div class="item on">Panel</div><div class="item">Numuneler</div><div class="item">Laboratuvar</div><div class="item">Saha</div><div class="item">Ekip</div><div class="item">Tesisler</div></aside>
+            <main><div class="hello"><div class="card"><h5>Günaydın, Tolga</h5><div style="font-size:13px;opacity:.8">Bugün 3 dökümünüz ve 6 kırımınız var.</div></div><div class="ph"><img class="photo" src="img/laboratuvar-cihaz.jpg" alt="Laboratuvar"></div></div>
+              <div class="kpis"><div class="kpi"><div class="l">Bugün alınan numune</div><div class="v">24</div><span class="d">+6 düne göre</span></div><div class="kpi"><div class="l">Bu hafta kırım</div><div class="v">8</div><span class="d">2 bugün</span></div><div class="kpi"><div class="l">Uygunluk oranı</div><div class="v">%98</div><span class="d">son 30 gün</span></div></div></main>
+          </div></div>
+          <p class="caption">Web · Panel</p>
+        </div>
+        <div><div class="phone"><div class="screen"><div class="mobile">
+          <div style="font-size:12px;color:#8d877e">Tarsus İmar · Merkez</div>
+          <h6>Bugün</h6>
+          <div class="feature"><img class="photo" src="img/mikser-santiye.jpg" alt="Mikser"><div class="lbl"><b>3 döküm</b> planlandı</div></div>
+          <div class="chips"><span class="on">Dökümler</span><span>Kırımlar</span><span>DÖF</span></div>
+          <div class="row"><div class="th"><img class="photo" src="img/dokum-elarabasi.jpg" alt=""></div><div><b>C30/37 · 42 m³</b><br><span style="color:#8d877e">Deniz Konut · 09:40</span></div></div>
+          <div class="row"><div class="th"><img class="photo" src="img/pompa-turuncu.jpg" alt=""></div><div><b>C25/30 · 18 m³</b><br><span style="color:#8d877e">Liman Lojistik · 11:15</span></div></div>
+        </div></div></div><p class="caption" style="text-align:center">Mobil · Ana ekran</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== C =============================== -->
+<section class="dir C" id="C">
+  <div class="dir-head">
+    <span class="tag">Yön C</span>
+    <h2>Mühendislik Zekâsı</h2>
+    <p>Teknoloji ve veri: gece mavisi, camgöbeği ve canlı limon vurgular. Modern geometrik yazı tipi, fotoğrafların üzerinde canlı veriler, grafikler. Yenilikçi, global, "akıllı sistem" hissi; adındaki "IQ"yu öne çıkarır.</p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Renkler</h3>
+      <div class="swatches">
+        <div class="sw" style="background:#0d1b2a"><span>Gece</span></div>
+        <div class="sw" style="background:#1b3a5c"><span>Mavi</span></div>
+        <div class="sw" style="background:#21c4c4"><span>Camgöbeği</span></div>
+        <div class="sw" style="background:#c8f04a"><span>Limon</span></div>
+        <div class="sw" style="background:#eef4f8;border:1px solid #dbe5ec"><span>Buz</span></div>
+      </div>
+      <h3 class="type-sample">Yazı tipi · Space Grotesk</h3>
+      <div style="font-weight:700;font-size:30px;line-height:1.05;color:#0d1b2a">Betonunuzun<br><span style="color:#1b8f9e">zekâsı.</span></div>
+      <div style="font-size:14px;margin-top:6px;color:#6b6760">Geometrik, teknolojik, global.</div>
+      <h3 style="margin-top:22px">Simge fikri</h3>
+      <div class="icon-row">
+        <svg width="76" height="76" viewBox="0 0 76 76" aria-label="Simge C"><rect width="76" height="76" rx="18" fill="#0d1b2a"/><ellipse cx="38" cy="22" rx="16" ry="6" fill="#21c4c4"/><path d="M22 22 V54 A16 6 0 0 0 54 54 V22" fill="#1b3a5c"/><ellipse cx="38" cy="22" rx="16" ry="6" fill="#21c4c4"/><path d="M28 46 L35 38 L41 43 L49 33" fill="none" stroke="#c8f04a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div style="font-size:13px;color:#6b6760;line-height:1.5">Silindir numune ve yükselen dayanım çizgisi: veri ve laboratuvar.</div>
+      </div>
+    </div>
+    <div>
+      <div class="two">
+        <div>
+          <div class="frame"><div class="login">
+            <div class="bg"><img class="photo" src="img/santiye-mikser-ekskavator.jpg" alt="Şantiye"></div>
+            <div class="content"><div style="font-weight:700;font-size:20px">Beton<span style="color:#21c4c4">IQ</span></div><h4>Betonunuzun<br><em>zekâsı.</em></h4><div style="color:#9fb3c8;font-size:13px">Numuneden rapora tüm kalite verileriniz.</div><div class="field">E-posta</div><div class="field">Şifre</div><div class="btn">Giriş yap</div><div style="font-size:12px;color:#9fb3c8">Hesabınız yok mu? <span style="color:#c8f04a">14 gün ücretsiz</span></div></div>
+          </div></div>
+          <p class="caption">Web · Giriş ekranı</p>
+          <div class="frame" style="margin-top:16px"><div class="dash">
+            <aside><i class="on"></i><i></i><i></i><i></i><i></i></aside>
+            <main>
+              <div class="strip">
+                <div class="tile"><img class="photo" src="img/dokum-elarabasi.jpg" alt=""><div class="o"></div><div class="t"><span>24</span>Numune bugün</div></div>
+                <div class="tile"><img class="photo" src="img/laboratuvar-cihaz.jpg" alt=""><div class="o"></div><div class="t"><span>8</span>Kırım bu hafta</div></div>
+                <div class="tile"><img class="photo" src="img/mikser-sari.jpg" alt=""><div class="o"></div><div class="t"><span>%98</span>Uygunluk</div></div>
+              </div>
+              <div class="chart"><div style="font-weight:700;font-size:13px;color:#0d1b2a">28 günlük dayanım · C30/37 (MPa)</div><div class="bars"><div style="height:62%"></div><div style="height:70%"></div><div style="height:66%"></div><div class="ref" style="height:55%"></div><div style="height:78%"></div><div style="height:74%"></div><div style="height:81%"></div><div style="height:69%"></div></div></div>
+            </main>
+          </div></div>
+          <p class="caption">Web · Panel</p>
+        </div>
+        <div><div class="phone"><div class="screen"><div class="mobile">
+          <div style="font-size:12px;color:#9fb3c8">Tarsus İmar · Merkez</div>
+          <div style="font-size:20px;font-weight:700;margin-top:4px">Bu haftanın kalitesi</div>
+          <div class="ring"><div><b>%98</b>uygunluk</div></div>
+          <div class="card"><img class="photo" src="img/pompa-turuncu.jpg" alt=""><div class="o"></div><div class="t">Bugünkü döküm<b>42 m³</b>C30/37 · Deniz Konut</div></div>
+          <div class="card"><img class="photo" src="img/laboratuvar-cihaz.jpg" alt=""><div class="o"></div><div class="t">Bekleyen kırım<b>6 küp</b>7 günlük · 14:00</div></div>
+        </div></div></div><p class="caption" style="text-align:center">Mobil · Ana ekran</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Fotoğraflar: Unsplash (ücretsiz, ticari kullanıma açık). Kaynaklar ve fotoğrafçılar: <code>docs/design/KAYNAKLAR.md</code>. Bu sayfa yalnızca tasarım yönü seçimi içindir; seçilen yön ayrıntılandırılarak uygulamaya aktarılacak.
+</footer>
+</body>
+</html>
