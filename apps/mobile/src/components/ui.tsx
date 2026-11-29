@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
+  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,24 +12,87 @@ import {
   Text,
   TextInput,
   View,
+  type ImageSourcePropType,
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-/** Full-height screen with safe areas, keyboard handling and scrolling. */
-export function Screen({ children, dark = false, center = false }: { children: ReactNode; dark?: boolean; center?: boolean }) {
+/**
+ * Full-height screen with safe areas, keyboard handling and scrolling.
+ * `hero` renders edge-to-edge above the padded content (under the status bar).
+ */
+export function Screen({
+  children,
+  dark = false,
+  center = false,
+  hero,
+}: {
+  children: ReactNode;
+  dark?: boolean;
+  center?: boolean;
+  hero?: ReactNode;
+}) {
   return (
-    <SafeAreaView style={[styles.screen, dark && styles.screenDark]} edges={['top', 'bottom']}>
+    <SafeAreaView style={[styles.screen, dark && styles.screenDark]} edges={hero ? ['bottom'] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={[styles.scroll, center && styles.scrollCenter]}
+          contentContainerStyle={hero ? styles.scrollHero : [styles.scroll, center && styles.scrollCenter]}
           keyboardShouldPersistTaps="handled"
         >
-          {children}
+          {hero}
+          {hero ? <View style={[styles.heroBody, center && styles.scrollCenter]}>{children}</View> : children}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+const HERO_FADE = ['rgba(8,18,29,0.10)', 'rgba(8,18,29,0.55)', '#0D1B2A'] as const;
+
+/** Edge-to-edge concrete photo with a navy fade; children sit at the bottom. */
+export function PhotoHero({
+  source,
+  height = 260,
+  children,
+  fadeTo = '#0D1B2A',
+}: {
+  source: ImageSourcePropType;
+  height?: number;
+  children?: ReactNode;
+  /** Colour the photo fades into (match the screen background). */
+  fadeTo?: string;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <ImageBackground
+      source={source}
+      resizeMode="cover"
+      style={[styles.hero, { height: height + insets.top, paddingTop: insets.top }]}
+      accessibilityIgnoresInvertColors
+    >
+      <LinearGradient colors={[HERO_FADE[0], HERO_FADE[1], fadeTo]} style={StyleSheet.absoluteFill} />
+      <View style={styles.heroContent}>{children}</View>
+    </ImageBackground>
+  );
+}
+
+/** Photo card for the dashboard module list. */
+export function PhotoTile({ source, title, text, tag }: { source: ImageSourcePropType; title: string; text: string; tag?: string }) {
+  return (
+    <ImageBackground source={source} resizeMode="cover" style={styles.tile} imageStyle={styles.tileImage} accessibilityIgnoresInvertColors>
+      <LinearGradient colors={['rgba(8,18,29,0.05)', 'rgba(8,18,29,0.75)', 'rgba(8,18,29,0.97)']} style={[StyleSheet.absoluteFill, styles.tileImage]} />
+      {tag ? (
+        <View style={styles.tileTag}>
+          <Text style={styles.tileTagText}>{tag}</Text>
+        </View>
+      ) : null}
+      <View style={styles.tileBody}>
+        <Text style={styles.tileTitle}>{title}</Text>
+        <Text style={styles.tileText}>{text}</Text>
+      </View>
+    </ImageBackground>
   );
 }
 
@@ -144,6 +208,27 @@ const styles = StyleSheet.create({
   screenDark: { backgroundColor: semantic.chrome },
   scroll: { flexGrow: 1, padding: spacing.xl, gap: spacing.lg },
   scrollCenter: { justifyContent: 'center' },
+  scrollHero: { flexGrow: 1 },
+  heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
+
+  hero: { width: '100%', justifyContent: 'flex-end', overflow: 'hidden' },
+  heroContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
+
+  tile: { minHeight: 190, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.graphite900 },
+  tileImage: { borderRadius: radius.lg },
+  tileTag: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    backgroundColor: 'rgba(8,18,29,0.75)',
+    borderRadius: 999,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+  },
+  tileTagText: { color: colors.amber400, fontSize: fontSize.xs, fontFamily: fonts.bodySemibold },
+  tileBody: { padding: spacing.lg, gap: 4 },
+  tileTitle: { color: colors.white, fontSize: fontSize.lg, fontFamily: fonts.display },
+  tileText: { color: colors.concrete200, fontSize: fontSize.sm, fontFamily: fonts.body, lineHeight: 20 },
 
   brand: { gap: spacing.xs, marginBottom: spacing.lg },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

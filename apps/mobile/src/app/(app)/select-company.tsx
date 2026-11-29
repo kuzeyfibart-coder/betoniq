@@ -1,4 +1,4 @@
-import { colors, companyTypeLabel, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
+import { colors, companyTypeLabel, fonts, fontSize, radius, ROLE_LABELS, spacing } from '@betoniq/shared';
 import type { MyCompany, MyInvitation } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -107,7 +107,7 @@ export default function SelectCompanyScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
   list: { gap: spacing.sm, marginTop: spacing.sm },
   row: {
     flexDirection: 'row',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   rowPressed: { backgroundColor: colors.concrete100 },
   rowAccent: { width: 4, alignSelf: 'stretch', backgroundColor: colors.amber500 },
   rowBody: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, gap: 2 },
-  rowTitle: { fontSize: fontSize.md, fontWeight: '700', color: colors.graphite900 },
+  rowTitle: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
   rowMeta: { fontSize: fontSize.xs, color: colors.concrete500 },
   chevron: { fontSize: 28, color: colors.concrete400, paddingHorizontal: spacing.md },
 });

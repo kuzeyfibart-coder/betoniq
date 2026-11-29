@@ -78,7 +78,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
             <BrandMark inverted />
           </div>
           <SidebarNav />
-          <p className="px-6 py-4 text-[11px] text-concrete-500">BetonIQ · Milestone 01</p>
+          <p className="px-6 py-4 text-[11px] text-concrete-500">Betonunuzun zekâsı</p>
         </SidebarFrame>
       </aside>
 

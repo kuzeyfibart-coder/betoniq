@@ -1,11 +1,12 @@
-import { colors, fontSize, translateAuthError } from '@betoniq/shared';
+import { colors, fonts, fontSize, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, forgotPasswordSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Muted, Notice, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -49,8 +50,14 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen dark center>
-      <Brand subtitle="Şifre sıfırlama" />
+    <Screen
+      dark
+      hero={
+        <PhotoHero source={photos.bootsSlab} height={220}>
+          <Brand subtitle="Şifre sıfırlama" />
+        </PhotoHero>
+      }
+    >
       <Card>
         <Text style={styles.heading}>Şifremi Unuttum</Text>
         {sent ? (
@@ -86,5 +93,5 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
 });

@@ -1,11 +1,12 @@
-import { colors, fontSize, translateAuthError } from '@betoniq/shared';
+import { colors, fonts, fontSize, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, loginSchema } from '@betoniq/validation';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { requireSupabase } from '@/lib/supabase';
 
 export default function LoginScreen() {
@@ -43,8 +44,14 @@ export default function LoginScreen() {
   }
 
   return (
-    <Screen dark center>
-      <Brand subtitle="Beton Kalite Yönetimi" />
+    <Screen
+      dark
+      hero={
+        <PhotoHero source={photos.pumpSunset} height={300}>
+          <Brand subtitle="Betonunuzun zekâsı" />
+        </PhotoHero>
+      }
+    >
       <Card>
         <Text style={styles.heading}>Giriş Yap</Text>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
@@ -86,7 +93,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
   link: { color: colors.amber600, fontWeight: '600', textAlign: 'center', paddingVertical: 8 },
   signup: { color: colors.amber400, fontWeight: '700', textAlign: 'center', paddingVertical: 8, fontSize: fontSize.md },
   footnote: { color: colors.concrete400, fontSize: fontSize.xs, textAlign: 'center', lineHeight: 18 },

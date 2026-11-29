@@ -1,4 +1,4 @@
-import { colors, COMPANY_TYPE_LABELS, COMPANY_TYPES, fontSize, radius, spacing } from '@betoniq/shared';
+import { colors, COMPANY_TYPE_LABELS, COMPANY_TYPES, fonts, fontSize, radius, spacing } from '@betoniq/shared';
 import { fieldErrors, onboardingSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -89,7 +89,7 @@ export default function CreateCompanyScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
   label: { fontSize: fontSize.sm, fontWeight: '600', color: colors.graphite700 },
   types: { flexDirection: 'row', gap: spacing.sm },
   type: {

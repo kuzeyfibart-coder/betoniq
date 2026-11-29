@@ -8,6 +8,12 @@
       "port": 3000
     },
     {
+      "name": "mobile-web",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["run", "web", "-w", "@betoniq/mobile", "--", "--port", "8081"],
+      "port": 8081
+    },
+    {
       "name": "design",
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/serve-static.mjs", "docs/design", "4100"],

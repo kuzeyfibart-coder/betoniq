@@ -1,4 +1,4 @@
-import { colors, daysLeft, fontSize, PLAN_LABELS, spacing, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shared';
+import { colors, daysLeft, fonts, fontSize, PLAN_LABELS, spacing, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shared';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Muted, Notice, Screen } from '@/components/ui';
@@ -62,7 +62,7 @@ export default function SubscriptionScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.md, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
   row: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.concrete100 },
   label: { fontSize: fontSize.xs, color: colors.concrete500, textTransform: 'uppercase', letterSpacing: 0.5 },
   value: { fontSize: fontSize.md, color: colors.graphite900, fontWeight: '600' },

@@ -1,4 +1,4 @@
-import { colors, companyTypeLabel, fontSize, ROLE_LABELS, spacing, translateAuthError } from '@betoniq/shared';
+import { colors, companyTypeLabel, fonts, fontSize, ROLE_LABELS, spacing, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, profileUpdateSchema } from '@betoniq/validation';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -167,7 +167,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: fontSize.md, fontWeight: '700', color: colors.graphite900 },
+  section: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
   infoRow: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.concrete100 },
   infoLabel: { fontSize: fontSize.xs, color: colors.concrete500, textTransform: 'uppercase', letterSpacing: 0.5 },
   infoValue: { fontSize: fontSize.md, color: colors.graphite900, fontWeight: '600' },

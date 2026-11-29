@@ -1,11 +1,12 @@
-import { colors, fontSize, spacing, TERMS_VERSION, translateAuthError } from '@betoniq/shared';
+import { colors, fonts, fontSize, spacing, TERMS_VERSION, translateAuthError } from '@betoniq/shared';
 import { fieldErrors, signUpSchema } from '@betoniq/validation';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -58,8 +59,14 @@ export default function SignUpScreen() {
 
   if (done) {
     return (
-      <Screen dark center>
-        <Brand subtitle="Hesap oluşturuldu" />
+      <Screen
+        dark
+        hero={
+          <PhotoHero source={photos.bootsConcrete} height={260}>
+            <Brand subtitle="Hesap oluşturuldu" />
+          </PhotoHero>
+        }
+      >
         <Card>
           <Notice tone="success">{done}</Notice>
           <Link href="/login" style={styles.link}>
@@ -73,8 +80,14 @@ export default function SignUpScreen() {
   const open = (path: string) => webUrl && Linking.openURL(`${webUrl}${path}`);
 
   return (
-    <Screen dark>
-      <Brand subtitle="14 gün ücretsiz deneyin" />
+    <Screen
+      dark
+      hero={
+        <PhotoHero source={photos.pourChute} height={220}>
+          <Brand subtitle="14 gün ücretsiz deneyin" />
+        </PhotoHero>
+      }
+    >
       <Card>
         <Text style={styles.heading}>Hesap oluşturun</Text>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
@@ -145,7 +158,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontWeight: '700', color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   termsText: { flex: 1, color: colors.graphite700, fontSize: fontSize.sm, lineHeight: 20 },
   termsLink: { color: colors.amber600, fontWeight: '600' },
