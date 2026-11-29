@@ -51,7 +51,7 @@
 | 7 | Tesis ekleme/düzenleme/arşivleme, plan sınırı | ✅ Testli |
 | 8 | Hesap silme (web + mobil), kayıtlar korunur | ✅ DB testli, Edge Function bulutta |
 | 9 | Gizlilik, koşullar, KVKK sayfaları (taslak) | ✅ Yayında değil: web paneli henüz internette barındırılmıyor |
-| 10 | E-postalar gerçek alan adından | ✅ Resend + Natro DNS, alan adı doğrulandı, Türkçe şablonlar yüklendi (gerçek gönderim testi: aşağıda) |
+| 10 | E-postalar gerçek alan adından | ✅ Resend + Natro DNS, alan adı doğrulandı, Türkçe şablonlar yüklendi - gerçek şifre sıfırlama e-postası Türkçe olarak bildirim@kuzeyfibart.com adresinden geldi (2026-11-29) |
 | 11 | Testler | ✅ 70 DB + 10 doğrulama testi |
 | 12 | service_role istemcide yok; harici ödeme yönlendirmesi yok | ✅ |
 | 13 | Dokümantasyon | ✅ OPERATIONS.md eklendi |
