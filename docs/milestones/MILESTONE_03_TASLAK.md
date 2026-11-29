@@ -72,6 +72,11 @@ Sahip birini seçer veya karışım ister. Seçilen yön ayrıntılandırılarak
 
 ---
 
+### 2.5 Standartlara dayanma
+
+- Arayüzde ve sonuç kartlarında uygulanan standart (ör. TS EN 12390-3, TS EN 206) görünür.
+- Standart haritası ve doğrulama süreci: `docs/STANDARDS.md`. Standart metni kopyalanmaz; değerler sahibin nüshasından doğrulanır.
+
 ## 3. Kapsam dışı
 
 - Google Play abonelik satışı ve mağaza yayını (Milestone 04).
@@ -98,7 +103,7 @@ Sahip birini seçer veya karışım ister. Seçilen yön ayrıntılandırılarak
 
 ## 5. Karar bekleyenler
 
-1. **Tasarım yönü:** 3 seçenekten biri veya bir karışım.
+1. ~~Tasarım yönü~~ → **Karar verildi (2026-11-29): Yön C "Mühendislik Zekâsı"** (gece mavisi, camgöbeği, limon; Space Grotesk + Inter). Ayrıntılar: `docs/design/marka-c.html`.
 2. **Fotoğraf kaynağı:**
    - (a) Ücretsiz ve ticari kullanıma açık stok fotoğraflar (Unsplash, Pexels)
    - (b) Yapay zekâ ile üretilmiş görseller
