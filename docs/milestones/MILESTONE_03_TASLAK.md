@@ -74,8 +74,11 @@ Sahip birini seçer veya karışım ister. Seçilen yön ayrıntılandırılarak
 
 ### 2.5 Standartlara dayanma
 
-- Arayüzde ve sonuç kartlarında uygulanan standart (ör. TS EN 12390-3, TS EN 206) görünür.
+- Standartlar **işin dayanağıdır, süs değildir.** Hesaplar, sınır değerler, sınıflar ve kurallar standarda göre kurulur; tahmine dayalı değer yazılmaz.
+- Arayüzde kartların, fotoğrafların veya tanıtım metinlerinin altına standart kodu yazılmaz.
+- Standart adı yalnızca gerçekten gerektiği yerde geçer: deney raporu ve sonuç kaydı (hangi yöntem ve baskıyla hesaplandığı, izlenebilirlik için).
 - Standart haritası ve doğrulama süreci: `docs/STANDARDS.md`. Standart metni kopyalanmaz; değerler sahibin nüshasından doğrulanır.
+- **Karar bekliyor:** Ayrı bir "Standartlar" menüsü açılıp her standardın kısa açıklaması (kendi cümlelerimizle) gösterilsin mi?
 
 ## 3. Kapsam dışı
 

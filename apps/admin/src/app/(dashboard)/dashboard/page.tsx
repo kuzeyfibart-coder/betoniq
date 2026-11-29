@@ -20,28 +20,24 @@ const MODULES = [
   {
     title: 'Numuneler',
     text: 'Döküm anında numune alın, kür ve kırım takvimini otomatik izleyin.',
-    standard: 'TS EN 12350-1 · TS EN 12390-2',
     image: '/img/dokum-oluk.webp',
     position: 'object-center',
   },
   {
     title: 'Laboratuvar',
     text: 'Kırım sonuçları, cihaz kalibrasyonu ve değiştirilemez kayıtlar.',
-    standard: 'TS EN 12390-3 · ISO/IEC 17025',
     image: '/img/laboratuvar-cihaz.jpg',
     position: 'object-[30%_center]',
   },
   {
     title: 'Saha kontrol',
     text: 'Çökme, sıcaklık ve hava içeriği ölçümlerini sahada kaydedin.',
-    standard: 'TS EN 12350-2 · TS EN 12350-7',
     image: '/img/ayak-beton.webp',
     position: 'object-[center_70%]',
   },
   {
     title: 'Uygunluk ve DÖF',
     text: 'Dayanım uygunluğunu değerlendirin, sapmaları düzeltici faaliyete bağlayın.',
-    standard: 'TS EN 206 · ISO 9001',
     image: '/img/ayak-doseme.webp',
     position: 'object-center',
   },
@@ -141,7 +137,7 @@ export default function DashboardPage() {
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-graphite-900">Kalite modülleri</h2>
-          <p className="mt-1 text-sm text-concrete-500">Sıradaki sürümlerde açılacak. Her hesap ilgili TS EN standardına dayanır.</p>
+          <p className="mt-1 text-sm text-concrete-500">Sıradaki sürümlerde açılacak.</p>
         </div>
       </div>
 
@@ -163,7 +159,6 @@ export default function DashboardPage() {
               <div className="relative p-5">
                 <h3 className="text-lg font-bold">{m.title}</h3>
                 <p className="mt-1 text-sm leading-6 text-concrete-200">{m.text}</p>
-                <p className="mt-3 text-[11px] font-medium tracking-wide text-cyan-300">{m.standard}</p>
               </div>
             </article>
           ))}

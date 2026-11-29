@@ -5,8 +5,8 @@ import { BrandMark } from '@/components/ui';
 
 const HIGHLIGHTS = [
   { title: 'Numune takibi', note: 'Döküm anından kırıma' },
-  { title: 'Kırım sonuçları', note: 'TS EN 12390-3' },
-  { title: 'Uygunluk', note: 'TS EN 206' },
+  { title: 'Kırım sonuçları', note: 'Laboratuvar kayıtları' },
+  { title: 'Saha ve DÖF', note: 'Kontrol ve düzeltme' },
 ];
 
 /** Split layout: full-bleed concrete photo panel (desktop) + form column. */
@@ -30,7 +30,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-400">Betonunuzun zekâsı</p>
             <h1 className="text-4xl leading-tight font-bold xl:text-5xl">Numuneden rapora, tüm kalite süreciniz tek platformda.</h1>
             <p className="text-base leading-7 text-concrete-200">
-              Hazır beton tesisleri ve laboratuvarlar için numune, kırım, saha ve DÖF takibi. Her sonuç standardına dayanır.
+              Hazır beton tesisleri ve laboratuvarlar için numune, kırım, saha ve DÖF takibi.
             </p>
             <ul className="grid grid-cols-3 gap-3">
               {HIGHLIGHTS.map((h) => (

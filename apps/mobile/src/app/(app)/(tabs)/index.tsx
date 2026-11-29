@@ -18,9 +18,9 @@ const UPCOMING = [
 
 const MODULES = [
   { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.pourChute },
-  { title: 'Laboratuvar', text: 'Kırım sonuçları · TS EN 12390-3', source: photos.laboratory },
-  { title: 'Saha kontrol', text: 'Çökme, sıcaklık, hava içeriği · TS EN 12350', source: photos.bootsConcrete },
-  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu · TS EN 206', source: photos.bootsSlab },
+  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.laboratory },
+  { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.bootsConcrete },
+  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.bootsSlab },
 ];
 
 export default function DashboardScreen() {
@@ -70,7 +70,7 @@ export default function DashboardScreen() {
 
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>Kalite modülleri</Text>
-        <Text style={styles.sectionText}>Sıradaki sürümlerde açılacak. Her hesap TS EN standardına dayanır.</Text>
+        <Text style={styles.sectionText}>Sıradaki sürümlerde açılacak.</Text>
       </View>
       {MODULES.map((m) => (
         <PhotoTile key={m.title} source={m.source} title={m.title} text={m.text} tag="Yakında" />
