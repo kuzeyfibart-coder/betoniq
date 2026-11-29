@@ -71,7 +71,8 @@ Ertelenenler: logo yükleme mobilde (görüntüleme web'de).
 İş modeli: self-servis SaaS. Firmalar kendileri kayıt olur; şirket yöneticisi aboneliği mobil uygulamadan **Google Play / App Store uygulama içi abonelikle** satın alır. Abonelik şirkete bağlanır, tüm personel web ve mobilde kullanır.
 
 1. **Self-servis kayıt, deneme süresi ve ekip yönetimi** (taslak: `docs/milestones/MILESTONE_02_TASLAK.md`): açık kayıt + kurulum sihirbazı, deneme süresi ve abonelik durumu (salt okunur mod), davet akışı, rol ve tesis yönetimi, gerçek e-posta, hesap silme, yasal sayfalar.
-1. **Google Play'de satış** (M03, taslak: `docs/milestones/MILESTONE_03_TASLAK.md`): web panelinin barındırılması, EAS ile Android sürümü, RevenueCat ile Google Play abonelikleri ve webhook, Play Store kapalı test ve mağaza sayfası, canlı ortam hazırlığı.
+1. **Marka kimliği, yeni tasarım ve çok dil** (M03, taslak: `docs/milestones/MILESTONE_03_TASLAK.md`): simge/logo/renk/yazı tipi, beton dünyasından görsellerle yeniden tasarım (web + mobil), Türkçe + İngilizce.
+1. **Google Play'de satış** (M04, taslak: `docs/milestones/MILESTONE_04_TASLAK.md`): web panelinin barındırılması, EAS ile Android sürümü, RevenueCat ile Google Play abonelikleri ve webhook, kapalı test ve mağaza sayfası, canlı ortam hazırlığı.
 2. **Numune modülü**: mobilde numune alma (irsaliye/proje seçimi, saha ölçümleri, specimen üretimi), numune listesi ve geçmiş, numaralandırma ayarları ekranı.
 3. **Laboratuvar modülü**: kırım planı (7/28 gün), sonuç girişi, sürümlü hesaplama kütüphanesi (`packages/calculations`, `compressive_strength@1.0.0` vb.), onay akışı, revizyon görüntüleme.
 4. **Cihaz ve kalibrasyon**: kalibrasyon takvimi, sertifika yükleme, bildirimler.
