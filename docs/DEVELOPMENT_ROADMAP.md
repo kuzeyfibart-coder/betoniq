@@ -45,7 +45,7 @@
 | 1 | Web/mobil kayıt + e-posta doğrulama | ✅ Kodlandı. ⚠️ Gerçek e-postayla uçtan uca denenmedi (SMTP yok; Supabase'in hazır servisi yalnızca ekip üyelerine gönderir) |
 | 2 | Kurulum sihirbazı, deneme başlangıcı | ✅ Veritabanı testli; web ve mobil ekranlar hazır |
 | 3 | Deneme bitince salt okunur mod (DB seviyesinde) | ✅ Testli |
-| 4 | Personel daveti, şifre belirleme | ✅ Kodlandı, Edge Function bulutta. ⚠️ Gerçek davet e-postası SMTP sonrası denenecek |
+| 4 | Personel daveti, şifre belirleme | ✅ Gerçek e-postayla uçtan uca doğrulandı (2026-11-29): davet e-postası geldi, davetli şifre belirledi, üyelik otomatik kabul edildi (laboratuvar teknisyeni, aktif), audit kaydı oluştu |
 | 5 | Mevcut kullanıcının davet kabulü (web + mobil) | ✅ Testli (DB), ekranlar hazır |
 | 6 | Rol, devre dışı bırakma, tesis kısıtı | ✅ |
 | 7 | Tesis ekleme/düzenleme/arşivleme, plan sınırı | ✅ Testli |
