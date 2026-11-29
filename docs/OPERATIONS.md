@@ -28,11 +28,13 @@ npx supabase functions deploy invite-member delete-account --use-api --no-verify
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` Supabase tarafından otomatik sağlanır; **depoya veya istemcilere hiçbir gizli anahtar konmaz.**
 - Loglar: Supabase Dashboard > Edge Functions > (fonksiyon) > Logs.
 
-## 3. E-posta (SMTP) - yapılacak
+## 3. E-posta (SMTP) - ✅ kuruldu (2026-11-29)
 
 Supabase'in hazır e-posta servisi yalnızca organizasyon ekip üyelerinin adreslerine ve saatte birkaç e-posta gönderir. Gerçek müşteriler için özel SMTP şarttır. Ücretsiz planda **e-posta şablonları da ancak SMTP tanımlanınca** değiştirilebilir.
 
-Önerilen: **Resend** (ücretsiz katman yeterli).
+**Mevcut kurulum:** Resend (bölge Ireland), alan adı `kuzeyfibart.com` doğrulandı. DNS kayıtları Natro "Profesyonel DNS" hizmetinde (yıllık ücretli ek hizmet, 29.11.2027'ye kadar): `resend._domainkey` (TXT, DKIM), `rsend` ve `send` (CNAME), `_dmarc` (TXT). Supabase SMTP: `smtp.resend.com:465`, kullanıcı `resend`, gönderen `bildirim@kuzeyfibart.com` / "BetonIQ"; şifre = Resend API anahtarı ("Sending access", yalnızca bu alan adı) - **yalnızca Supabase panelinde**. Türkçe şablonlar: `supabase/templates/` (confirmation, invite, recovery, email_change), `config push` ile yüklenir; SMTP ve CAPTCHA `config.jsonc`'de tanımlı olmadığı için push onlara dokunmaz.
+
+Yeniden kurulum gerekirse:
 
 1. resend.com'da hesap açın → Domains → `kuzeyfibart.com` ekleyin.
 2. Resend'in verdiği DNS kayıtlarını (SPF/TXT, DKIM/CNAME, isteğe bağlı DMARC) alan adı firmasının DNS panelinde oluşturun; Resend'de "Verified" olmasını bekleyin.
@@ -88,7 +90,7 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 
 ## 6. Yayına hazırlık kontrol listesi
 
-- [ ] SMTP (bölüm 3) ve şablonlar
+- [x] SMTP (bölüm 3) ve şablonlar
 - [x] Turnstile (bölüm 4)
 - [x] Yasal sayfalarda veri sorumlusu adı (`apps/admin/src/app/(legal)/legal.ts`)
 - [ ] Yasal metinlerin hukukçu incelemesi (sayfalardaki "Taslak" notu inceleme sonrası kaldırılır)

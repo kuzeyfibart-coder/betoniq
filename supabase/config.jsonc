@@ -292,16 +292,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Şifre sıfırlama: token_hash akışı (cihazlar arası çalışır; bkz. docs/SECURITY.md).
-      // Supabase ücretsiz planında, özel SMTP tanımlanmadan e-posta şablonu
-      // değiştirilemez (entitlement_required). SMTP eklenince bu bloğu açıp
-      // `npx supabase config push` çalıştırın.
-      // "template": {
-      //   "recovery": {
-      //     "subject": "BetonIQ şifre sıfırlama",
-      //     "content_path": "./supabase/templates/recovery.html"
-      //   }
-      // },
+      // Türkçe Auth e-posta şablonları (supabase/templates/). Özel SMTP (Resend,
+      // bildirim@kuzeyfibart.com) Supabase panelinde tanımlı; SMTP ayarları bu
+      // dosyada bilerek YOK, config push onlara dokunmaz. Bağlantılar
+      // {{ .ConfirmationURL }} kullanır ve uygulamanın verdiği redirect_to
+      // adresine (/auth/callback) döner; her tarayıcıda çalışır.
+      "template": {
+        "confirmation": { "subject": "BetonIQ - E-posta adresinizi doğrulayın", "content_path": "./supabase/templates/confirmation.html" },
+        "invite": { "subject": "BetonIQ'ya davet edildiniz", "content_path": "./supabase/templates/invite.html" },
+        "recovery": { "subject": "BetonIQ - Şifre sıfırlama", "content_path": "./supabase/templates/recovery.html" },
+        "email_change": { "subject": "BetonIQ - E-posta değişikliğini onaylayın", "content_path": "./supabase/templates/email_change.html" }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
