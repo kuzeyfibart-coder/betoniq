@@ -40,22 +40,40 @@ Belirteçlerin kaynağı: web `apps/admin/src/app/globals.css` (`@theme`) ve mob
 
 ## Uygulamada kullanılan fotoğraflar
 
-Tamamı **Unsplash Lisansı** ile yayımlanmış ücretsiz fotoğraflardır (Unsplash+ değil). Lisans ticari kullanıma izin verir; atıf zorunlu değildir ama takdir edilir. Yasak olanlar:
-- fotoğrafı değiştirmeden tek başına satmak,
-- rakip bir görsel hizmeti kurmak.
+### A. Unsplash fotoğrafları (lisansı belli)
 
-Lisans metni: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
+**Unsplash Lisansı** ile yayımlanmış ücretsiz fotoğraflar (Unsplash+ değil).
+- **İzin verilen:** ticari kullanım. Atıf zorunlu değildir ama takdir edilir.
+- **Yasak olan:** fotoğrafı değiştirmeden tek başına satmak, rakip bir görsel hizmeti kurmak.
 
-| Dosya | Konu | Fotoğrafçı | Kaynak |
+Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
+
+| Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
+| --- | --- | --- | --- | --- |
+| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
+| `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
+| `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
+| `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | Mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
+| `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | Mobil şifre sıfırlama ekranı | d c | https://unsplash.com/photos/rnqRdfYyywM |
+
+### B. Sahibin sağladığı fotoğraflar (⚠️ lisans doğrulanmalı)
+
+2026-11-29'da sahip tarafından verildi. Kaynakları ve kullanım hakları henüz belgelenmedi. Düşük çözünürlüklüdür (500–750 px), bu yüzden yalnızca kart boyutunda kullanılır.
+
+> ⚠️ **Mağazaya çıkmadan önce (Milestone 04):** her biri için şunlardan biri belgelenmeli. Aksi halde lisanslı bir fotoğrafla değiştirilmeli.
+> - Sahibin kendi çekimi,
+> - satın alınmış stok lisansı,
+> - ticari kullanıma açık ücretsiz bir kaynak.
+>
+> İnternetten bulunan görseller genellikle telif hakkı altındadır.
+
+| Dosya | Konu | Nerede | Kaynak / lisans |
 | --- | --- | --- | --- |
-| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
-| `pompa-gokyuzu` | Gökyüzüne uzanan kırmızı pompa bomu | Lee Soo hyun | https://unsplash.com/photos/rtE9YFUdrnw |
-| `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
-| `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | d c | https://unsplash.com/photos/jOqPbUzv-PY |
-| `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | d c | https://unsplash.com/photos/YbWBs64I0cI |
-| `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | d c | https://unsplash.com/photos/rnqRdfYyywM |
-| `laboratuvar-cihaz` | Pres ve çekme cihazlarının bulunduğu laboratuvar | xing bowen | https://unsplash.com/photos/lD_jCagLrys |
+| `numune-kupler` | Küp beton numuneleri | "Numuneler" kartı (web + mobil) | ⚠️ belirtilecek |
+| `lab-kup-eldiven` | Eldivenle küp numunenin cihaza yerleştirilmesi | "Laboratuvar" kartı (web + mobil) | ⚠️ belirtilecek |
+| `saha-botlar` | Mikser oluğundan döküm, ustanın botları | "Saha kontrol" kartı (web + mobil) | ⚠️ belirtilecek |
+| `dokum-oluk-yakin` | Oluktan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı (web + mobil) | ⚠️ belirtilecek |
 
 Tasarım sunumunda kullanılan diğer fotoğraflar: `docs/design/KAYNAKLAR.md`.
 
-**Plan:** zamanla bu fotoğrafların yerine sahibin kendi şantiye, pompa ve laboratuvar fotoğrafları konacak. Yeni fotoğraf eklenince bu tabloya satır eklenir.
+**Plan:** zamanla bütün fotoğrafların yerine sahibin kendi şantiye, pompa ve laboratuvar fotoğrafları konacak. Yeni fotoğraf eklenince bu tablolara satır eklenir.
