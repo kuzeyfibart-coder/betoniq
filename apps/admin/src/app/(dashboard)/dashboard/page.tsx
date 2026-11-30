@@ -20,25 +20,25 @@ const MODULES = [
   {
     title: 'Numuneler',
     text: 'Döküm anında numune alın, kür ve kırım takvimini otomatik izleyin.',
-    image: '/img/numune-kupler.jpg',
-    position: 'object-center',
+    image: '/img/kupler.jpg',
+    position: 'object-[70%_60%]',
   },
   {
     title: 'Laboratuvar',
     text: 'Kırım sonuçları, cihaz kalibrasyonu ve değiştirilemez kayıtlar.',
-    image: '/img/lab-kup-eldiven.jpg',
+    image: '/img/lab-test-makinesi.jpg',
     position: 'object-center',
   },
   {
     title: 'Saha kontrol',
     text: 'Çökme, sıcaklık ve hava içeriği ölçümlerini sahada kaydedin.',
-    image: '/img/saha-botlar.png',
-    position: 'object-[30%_center]',
+    image: '/img/saha-cizme.jpg',
+    position: 'object-[60%_center]',
   },
   {
     title: 'Uygunluk ve DÖF',
     text: 'Dayanım uygunluğunu değerlendirin, sapmaları düzeltici faaliyete bağlayın.',
-    image: '/img/dokum-oluk-yakin.jpg',
+    image: '/img/dokum-oluk.webp',
     position: 'object-center',
   },
 ];

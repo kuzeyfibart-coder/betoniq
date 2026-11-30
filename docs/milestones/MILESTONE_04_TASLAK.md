@@ -91,7 +91,7 @@ iOS (App Store) ve iş modülleri (numune, laboratuvar, DÖF vb.) bu milestone'u
   - Uygulama adı, kısa ve uzun açıklama
   - Ekran görüntüleri, öne çıkan görsel ve simge
   - Kategori: İş / Verimlilik
-  - **Fotoğraf lisans kontrolü:** uygulamadaki her fotoğrafın kaynağı `docs/BRAND.md`'de belgelenmiş olmalı. ⚠️ işaretli olanlar yayından önce ya belgelenir ya da değiştirilir.
+  - **Fotoğraf lisans kontrolü:** uygulamadaki her fotoğrafın kaynağı `docs/BRAND.md`'de belgelenmiş olmalı. Belgesi olmayan görsel yayına giremez.
 - **Zorunlu formlar:**
   - Veri güvenliği formu (hangi veriler toplanıyor)
   - İçerik derecelendirmesi

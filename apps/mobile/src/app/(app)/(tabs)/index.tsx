@@ -17,10 +17,10 @@ const UPCOMING = [
 ];
 
 const MODULES = [
-  { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.specimenCubes },
-  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.labCube },
+  { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.cubes },
+  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.testMachine },
   { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.fieldBoots },
-  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.chuteClose },
+  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.pourChute },
 ];
 
 export default function DashboardScreen() {

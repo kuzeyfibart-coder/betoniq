@@ -52,27 +52,29 @@ Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
 | --- | --- | --- | --- | --- |
 | `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
 | `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
-| `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
+| `dokum-oluk` | Oluktan akan taze beton, ustanın botları | "Uygunluk ve DÖF" kartı (web + mobil), mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
+| `lab-test-makinesi` | Yükleme cihazında deney (üstteki marka logosu kırpıldı) | "Laboratuvar" kartı (web + mobil) | Renan da Silva Guedes | https://unsplash.com/photos/VsEBqJ7NNtM |
 | `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | Mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
 | `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | Mobil şifre sıfırlama ekranı | d c | https://unsplash.com/photos/rnqRdfYyywM |
 
-### B. Sahibin sağladığı fotoğraflar (⚠️ lisans doğrulanmalı)
+### B. Pexels fotoğrafları (lisansı belli)
 
-2026-11-29'da sahip tarafından verildi. Kaynakları ve kullanım hakları henüz belgelenmedi. Düşük çözünürlüklüdür (500–750 px), bu yüzden yalnızca kart boyutunda kullanılır.
+**Pexels Lisansı** ile yayımlanmış ücretsiz fotoğraflar.
+- **İzin verilen:** ticari kullanım ve düzenleme. Atıf zorunlu değildir.
+- **Yasak olan:** fotoğrafı değiştirmeden satmak, kişileri kötü gösterecek şekilde kullanmak, ürün/hizmet onayı izlenimi vermek.
 
-> ⚠️ **Mağazaya çıkmadan önce (Milestone 04):** her biri için şunlardan biri belgelenmeli. Aksi halde lisanslı bir fotoğrafla değiştirilmeli.
-> - Sahibin kendi çekimi,
-> - satın alınmış stok lisansı,
-> - ticari kullanıma açık ücretsiz bir kaynak.
->
-> İnternetten bulunan görseller genellikle telif hakkı altındadır.
+Lisans: https://www.pexels.com/license/. İndirme tarihi: 2026-11-30.
 
-| Dosya | Konu | Nerede | Kaynak / lisans |
-| --- | --- | --- | --- |
-| `numune-kupler` | Küp beton numuneleri | "Numuneler" kartı (web + mobil) | ⚠️ belirtilecek |
-| `lab-kup-eldiven` | Eldivenle küp numunenin cihaza yerleştirilmesi | "Laboratuvar" kartı (web + mobil) | ⚠️ belirtilecek |
-| `saha-botlar` | Mikser oluğundan döküm, ustanın botları | "Saha kontrol" kartı (web + mobil) | ⚠️ belirtilecek |
-| `dokum-oluk-yakin` | Oluktan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı (web + mobil) | ⚠️ belirtilecek |
+| Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
+| --- | --- | --- | --- | --- |
+| `kupler` | Üst üste yığılmış beton küp bloklar | "Numuneler" kartı (web + mobil) | Juan García | https://www.pexels.com/photo/40188545/ |
+| `saha-cizme` | Taze beton yüzeyde çizmeli usta (yüz görünmüyor) | "Saha kontrol" kartı (web + mobil) | Nothing Ahead | https://www.pexels.com/photo/5777354/ |
+
+### Kaldırılan fotoğraflar
+
+2026-11-29'da sahibin internetten bulduğu 4 fotoğraf geçici olarak kullanıldı. Kaynakları ve lisansları belli olmadığı için 2026-11-30'da kaldırıldı; yerlerine yukarıdaki lisansı belli benzerleri kondu.
+
+**Kural:** kaynağı ve lisansı bu belgede yazılı olmayan hiçbir görsel uygulamaya girmez.
 
 Tasarım sunumunda kullanılan diğer fotoğraflar: `docs/design/KAYNAKLAR.md`.
 
