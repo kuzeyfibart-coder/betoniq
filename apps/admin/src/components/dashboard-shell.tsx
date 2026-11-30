@@ -20,7 +20,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <ul className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = Icons[item.icon];
-              const active = item.href === '/dashboard' ? pathname === item.href : pathname.startsWith(item.href);
+              const active =
+                item.href === '/dashboard'
+                  ? pathname === item.href
+                  : item.exact
+                    ? pathname === item.href ||
+                      (pathname.startsWith(`${item.href}/`) &&
+                        !section.items.some((other) => other !== item && pathname.startsWith(other.href)))
+                    : pathname.startsWith(item.href);
               if (item.soon) {
                 return (
                   <li key={item.href}>

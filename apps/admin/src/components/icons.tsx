@@ -174,6 +174,27 @@ export const Icons = {
       <path d="M5 12h14M13 6l6 6-6 6" />
     </Base>
   ),
+  /** Stacked test sieves */
+  sieve: (p: IconProps) => (
+    <Base {...p}>
+      <Fill d="M4 15h16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+      <path d="M4 5h16v4H4zM4 10h16v4H4zM4 15h16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+      <path d="M8 7h.01M12 7h.01M16 7h.01M10 12h.01M14 12h.01" strokeWidth={2.2} />
+    </Base>
+  ),
+  /** Dye drop (methylene blue) */
+  drop: (p: IconProps) => (
+    <Base {...p}>
+      <Fill d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3Z" />
+      <path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3Z" />
+      <path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" />
+    </Base>
+  ),
+  plus: (p: IconProps) => (
+    <Base {...p}>
+      <path d="M12 5v14M5 12h14" />
+    </Base>
+  ),
 } as const;
 
 export type IconName = keyof typeof Icons;

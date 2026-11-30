@@ -25,6 +25,8 @@ export type Database = {
           is_active: boolean
           material_type: string
           name: string
+          limits: Json
+          test_interval_days: number | null
           notes: string | null
           plant_id: string | null
           quarry_location: string | null
@@ -43,6 +45,8 @@ export type Database = {
           is_active?: boolean
           material_type: string
           name: string
+          limits?: Json
+          test_interval_days?: number | null
           notes?: string | null
           plant_id?: string | null
           quarry_location?: string | null
@@ -61,6 +65,8 @@ export type Database = {
           is_active?: boolean
           material_type?: string
           name?: string
+          limits?: Json
+          test_interval_days?: number | null
           notes?: string | null
           plant_id?: string | null
           quarry_location?: string | null
@@ -122,6 +128,7 @@ export type Database = {
           deleted_by: string | null
           device_id: string | null
           id: string
+          invalidation_reason: string | null
           notes: string | null
           plant_id: string | null
           raw_measurements: Json
@@ -148,6 +155,7 @@ export type Database = {
           deleted_by?: string | null
           device_id?: string | null
           id?: string
+          invalidation_reason?: string | null
           notes?: string | null
           plant_id?: string | null
           raw_measurements?: Json
@@ -174,6 +182,7 @@ export type Database = {
           deleted_by?: string | null
           device_id?: string | null
           id?: string
+          invalidation_reason?: string | null
           notes?: string | null
           plant_id?: string | null
           raw_measurements?: Json

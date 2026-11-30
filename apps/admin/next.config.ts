@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // Hide the floating Next.js "N" dev indicator (development only; never shown in production).
   devIndicators: false,
   // Workspace packages are shipped as TypeScript source.
-  transpilePackages: ['@betoniq/shared', '@betoniq/validation'],
+  transpilePackages: ['@betoniq/calculations', '@betoniq/shared', '@betoniq/validation'],
   turbopack: {
     root: path.join(process.cwd(), '..', '..'),
     rules: {

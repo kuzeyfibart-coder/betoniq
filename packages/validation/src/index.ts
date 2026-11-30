@@ -2,6 +2,7 @@ export * from './env';
 export * from './auth';
 export * from './company';
 export * from './team';
+export * from './aggregate';
 export * from './messages';
 
 /** Flattens zod issues to { field: firstMessage } for form display. */

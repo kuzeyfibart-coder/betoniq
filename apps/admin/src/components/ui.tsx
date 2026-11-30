@@ -128,6 +128,7 @@ const badgeTones = {
   success: { pill: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
   warning: { pill: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
   neutral: { pill: 'bg-concrete-100 text-concrete-500', dot: 'bg-concrete-400' },
+  danger: { pill: 'bg-red-50 text-red-700', dot: 'bg-red-500' },
 } as const;
 
 export function Badge({ children, tone = 'accent' }: { children: ReactNode; tone?: keyof typeof badgeTones }) {
