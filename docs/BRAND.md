@@ -66,7 +66,7 @@ Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
 
 | Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
 | --- | --- | --- | --- | --- |
-| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı, Abonelik bandı (web + mobil) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
+| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Abonelik bandı (web + mobil) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
 | `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama ve Profil bandı, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
 | `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
 | `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | "Saha kontrol" kartı (web + mobil), mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
@@ -87,6 +87,16 @@ Lisans: https://www.pexels.com/license/. İndirme tarihi: 2026-11-30.
 | `kupler` | Üst üste yığılmış beton küp bloklar | "Numuneler" kartı, şirket seçimi ekranı (web + mobil) | Juan García | https://www.pexels.com/photo/40188545/ |
 | `mikser-oluk` | Transmikser oluğundan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı, şirket kurulumu ekranı (web + mobil) | Life Of Pix | https://www.pexels.com/photo/2469/ |
 | `lab-sicaklik` | Taze betonun sıcaklığının dijital termometreyle ölçülmesi (yalnızca eller) | "Laboratuvar" kartı (web + mobil) | SÀI GÒN CÔNG TY CP SẢN XUẤT - THƯƠNG MẠI | https://www.pexels.com/photo/31945566/ |
+
+### C. Sahibin yapay zekâyla ürettiği görseller
+
+Sahip tarafından Google Gemini ile üretildi (2026-11-30). Google, kullanıcının ürettiği görseller üzerinde sahiplik iddia etmez; kullanım Google'ın üretken yapay zekâ kullanım koşullarına tabidir. Görselde gerçek bir marka logosu yoktur.
+
+| Dosya | Konu | Nerede |
+| --- | --- | --- |
+| `giris-pompa` | Gün batımında ayakları açık sarı beton pompası, şantiye | Web ve mobil giriş, kayıt, şifre ekranları |
+
+Not: 975 × 1104 px, dikey. Geniş ekranda büyütülerek gösterilir; daha net görüntü için aynı görselin yatay (16:9) ve en az 2560 px genişlikte bir sürümü üretilip değiştirilebilir.
 
 ### Kaldırılan fotoğraflar
 

@@ -5,6 +5,7 @@ import type { ImageSourcePropType } from 'react-native';
  * Replace with the owner's own photos over time.
  */
 export const photos = {
+  loginPump: require('../../assets/images/photos/giris-pompa.jpg'),
   pumpSunset: require('../../assets/images/photos/pompa-gunbatimi.jpg'),
   pourChute: require('../../assets/images/photos/dokum-oluk.jpg'),
   pourRebar: require('../../assets/images/photos/dokum-donati.jpg'),

@@ -47,7 +47,7 @@ export default function LoginScreen() {
     <Screen
       dark
       hero={
-        <PhotoHero source={photos.pumpSunset} height={300}>
+        <PhotoHero source={photos.loginPump} height={300}>
           <Brand subtitle="Betonunuzun zekâsı" />
         </PhotoHero>
       }
