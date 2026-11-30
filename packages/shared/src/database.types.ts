@@ -2336,6 +2336,7 @@ export type Database = {
         Row: {
           company_id: string
           concrete_class: string | null
+          consistency_class: string | null
           created_at: string
           created_by: string | null
           customer_id: string | null
@@ -2349,8 +2350,6 @@ export type Database = {
           external_source_name: string | null
           field_measurements: Json
           id: string
-          consistency_class: string | null
-          truck_arrival_time: string | null
           notes: string | null
           plant_id: string | null
           project_id: string | null
@@ -2363,14 +2362,16 @@ export type Database = {
           source_type: string
           status: string
           structural_element: string | null
-          truck_plate: string | null
+          truck_arrival_time: string | null
           truck_departure_time: string | null
+          truck_plate: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
           company_id: string
           concrete_class?: string | null
+          consistency_class?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
@@ -2384,8 +2385,6 @@ export type Database = {
           external_source_name?: string | null
           field_measurements?: Json
           id?: string
-          consistency_class?: string | null
-          truck_arrival_time?: string | null
           notes?: string | null
           plant_id?: string | null
           project_id?: string | null
@@ -2398,14 +2397,16 @@ export type Database = {
           source_type?: string
           status?: string
           structural_element?: string | null
-          truck_plate?: string | null
+          truck_arrival_time?: string | null
           truck_departure_time?: string | null
+          truck_plate?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           company_id?: string
           concrete_class?: string | null
+          consistency_class?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
@@ -2419,8 +2420,6 @@ export type Database = {
           external_source_name?: string | null
           field_measurements?: Json
           id?: string
-          consistency_class?: string | null
-          truck_arrival_time?: string | null
           notes?: string | null
           plant_id?: string | null
           project_id?: string | null
@@ -2433,8 +2432,9 @@ export type Database = {
           source_type?: string
           status?: string
           structural_element?: string | null
-          truck_plate?: string | null
+          truck_arrival_time?: string | null
           truck_departure_time?: string | null
+          truck_plate?: string | null
           updated_at?: string
           updated_by?: string | null
         }
