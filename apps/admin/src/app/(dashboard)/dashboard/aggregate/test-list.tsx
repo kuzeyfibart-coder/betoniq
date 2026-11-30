@@ -13,6 +13,24 @@ import { SubmitButton } from '@/components/submit-button';
 import { Alert, Badge, Input } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
 
+import { CheckBadge } from './sieve/sieve-form';
+
+type Check = { conformity: ClientTest['conformity']; failures: { kind: string; sizeMm?: number }[] };
+
+function checks(test: ClientTest): { standard: Check; own: Check } | null {
+  const c = test.calc as { standard?: Check; own?: Check } | null;
+  return c?.standard && c?.own ? { standard: c.standard, own: c.own } : null;
+}
+
+function LimitsLink({ test }: { test: ClientTest }) {
+  const t = useT();
+  return (
+    <Link href={`/dashboard/aggregate/${test.aggregate_source_id}#sinirlar`} className="font-semibold text-accent-700 hover:text-accent-600">
+      {t('aggregate.enterLimits')}
+    </Link>
+  );
+}
+
 export type ClientTest = {
   id: string;
   code: 'AGG_SIEVE' | 'AGG_METHYLENE_BLUE';
@@ -89,7 +107,10 @@ function SieveDetail({ test }: { test: ClientTest }) {
   const locale = useLocale();
   const calc = test.calc as (SieveResult & { failures?: { kind: string; sizeMm?: number }[] }) | null;
   if (!calc) return null;
-  const bad = new Set((calc.failures ?? []).filter((f) => f.kind === 'sieve').map((f) => f.sizeMm));
+  const both = checks(test);
+  const failures = both ? [...both.standard.failures, ...both.own.failures] : (calc.failures ?? []);
+  const bad = new Set(failures.filter((f) => f.kind === 'sieve').map((f) => f.sizeMm));
+  const noLimits = both ? both.standard.conformity === 'no_limits' && both.own.conformity === 'no_limits' : test.conformity === 'no_limits';
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="w-full min-w-[420px] text-sm">
@@ -116,6 +137,11 @@ function SieveDetail({ test }: { test: ClientTest }) {
         {t('aggregate.massBalance')}: %{formatNumber(calc.massBalancePct, locale, 2)}
         {calc.massBalanceWarning ? ` · ${t('aggregate.massBalanceWarning')}` : ''}
       </p>
+      {noLimits ? (
+        <p className="mt-2 text-xs text-concrete-600">
+          {t('aggregate.noLimitsAtTest')} <LimitsLink test={test} />
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -136,7 +162,16 @@ function MbDetail({ test }: { test: ClientTest }) {
       <div>
         <dt className="text-xs text-concrete-500">{t('aggregate.limitUsed')}</dt>
         <dd className="tabular font-semibold">
-          {test.calc?.limit != null ? `≤ ${formatNumber(test.calc.limit as number, locale, 2)} g/kg` : t('aggregate.noLimitShort')}
+          {test.calc?.limit != null ? (
+            `≤ ${formatNumber(test.calc.limit as number, locale, 2)} g/kg`
+          ) : (
+            <>
+              {t('aggregate.noLimitShort')}
+              <span className="mt-1 block text-xs font-normal">
+                <LimitsLink test={test} />
+              </span>
+            </>
+          )}
         </dd>
       </div>
     </dl>
@@ -169,7 +204,14 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
                 </span>
               </span>
               <span className="flex flex-wrap gap-2">
-                {test.status !== 'invalidated' ? <ConformityBadge value={test.conformity} /> : null}
+                {test.status === 'invalidated' ? null : checks(test) ? (
+                  <>
+                    <CheckBadge label={t('aggregate.legendStd')} value={checks(test)!.standard.conformity} />
+                    <CheckBadge label={t('aggregate.legendOwn')} value={checks(test)!.own.conformity} />
+                  </>
+                ) : (
+                  <ConformityBadge value={test.conformity} />
+                )}
                 <StatusBadge value={test.status} />
               </span>
             </summary>

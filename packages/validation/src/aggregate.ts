@@ -98,7 +98,13 @@ export const sieveLimitRowSchema = z
     error: msg('aggregate.v.minAboveMax'),
   });
 
+const GRADING = ['GF85', 'GC85/20', 'GC80/20', 'GC90/15', 'GNG90', 'GA90', 'GA85', 'TS802_PUMP_SAND'] as const;
+const FINES = ['f1.5', 'f4', 'f3', 'f10', 'f16'] as const;
+const emptyToNull = (v: unknown) => (v === '' || v === undefined ? null : v);
+
 export const limitsSchema = z.object({
+  standardGrading: z.preprocess(emptyToNull, z.enum(GRADING).nullable()),
+  standardFines: z.preprocess(emptyToNull, z.enum(FINES).nullable()),
   sieve: z.array(sieveLimitRowSchema).max(30),
   maxFinesPct: pct('aggregate.f.maxFines'),
   maxMbValue: optionalDecimal('aggregate.f.maxMb', { min: 0, max: 100 }),

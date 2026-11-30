@@ -92,3 +92,40 @@ Baskı bilgileri sahibin lisanslı nüshalarından alınmıştır (yerel klasör
 2. Sahip, elindeki standart nüshasından değerleri kontrol eder. Farklı olanları kendi cümleleriyle düzeltir; standart metni yapıştırılmaz.
 3. Onaylanan değerler ✅ yapılır ve hesaplama kütüphanesine (`packages/calculations`, M06) sürüm numarasıyla girer.
 4. Her hesap yöntemi için standarttaki örneklere dayalı otomatik testler yazılır.
+
+## Agrega sınır eğrileri (M04) — sahibin kontrolü bekleniyor
+
+> Uygulamada "Standart" (mavi bant) olarak gösterilir. Kullanıcı yalnızca kategoriyi seçer; kendi sınırları (yeşil bant) ayrıdır.
+> Kod: `packages/calculations/src/standard-limits.ts`. Metin kopyalanmadı; yalnızca sayılar ve çizelge numaraları.
+
+### TS 706 EN 12620+A1 (Nisan 2009), Çizelge 2 — geçen % (2D / 1,4D / D / d / d/2) ⚠️
+
+| Kategori | Uygulandığı agrega | 2D | 1,4D | D | d | d/2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| GF85 | İnce, d = 0, D ≤ 4 | 100 | 95–100 | 85–99* | – | – |
+| GC85/20, GC80/20 | İri, D/d ≤ 2 veya D ≤ 11,2 | 100 | 98–100 | 85–99* / 80–99* | 0–20 | 0–5 |
+| GC90/15 | İri, D/d > 2 ve D > 11,2 | 100 | 98–100 | 90–99* | 0–15 | 0–5 |
+| GNG90 | Doğal 0/8 | 100 | 98–100 | 90–99* | – | – |
+| GA90, GA85 | Karışık, d = 0, D ≤ 45 | 100 | 98–100 | 90–99* / 85–99* | – | – |
+
+\* Çizelge 2 dipnot c: D'de %99'un üstü olabilir (üretici dağılımı belgeler). Uygulama bu yüzden D için üst sınırı **100** alıyor. ⚠️ Onay gerekli.
+
+- 1,4D, 2D, d/2 gibi hesaplanan elekler ISO 565 R 20 serisinde **en yakın** eleğe yuvarlanıyor (ör. 1,4 × 11,2 = 15,68 → 16). Dipnot a "bir sonraki en yakın elek" diyor. ⚠️ Yuvarlama yönü onaylanmalı.
+
+### TS 706 EN 12620+A1, Çizelge 3 — orta elek ⚠️
+- D > 11,2 ve D/d > 2, veya D ≤ 11,2 ve D/d > 4 olan iri agregada: orta elek D/1,4 (D/d < 4) veya D/2 (D/d ≥ 4); genel sınır **%25–70**.
+
+### TS 706 EN 12620+A1, Çizelge 11 — ince madde (0,063 mm altı) ⚠️
+- İnce agrega: f3 ≤ 3, f10 ≤ 10, f16 ≤ 16
+- İri agrega: f1.5 ≤ 1,5, f4 ≤ 4
+
+### TS 802 (Mart 2016), Çizelge 4 — pompa betonu kumu (önerilen) ⚠️
+| Elek (mm) | 8 | 5,6 | 4 | 2 | 1 | 0,5 | 0,25 | 0,15 | 0,063 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Geçen % | 100 | 95–100 | 85–98 | 69–90 | 44–74 | 20–50 | 8–25 | 3–10 | 0–3 |
+
+### Metilen mavisi
+- TS 706 EN 12620+A1 Ek D sabit MB sınırı vermiyor; sınır yerel deneyime / mevzuata bırakılmış. Bu yüzden uygulamada **standart MB sınırı yok**, kullanıcı kendi sınırını girer.
+
+### Sonraki milestone için not
+- TS 802 Şekil 2–5 (en büyük tane 8 / 16 / 32 / 63 mm, bölge 1–5) ve Çizelge 5 (pompa karışımı) **karışım agregası** içindir; reçete modülünde (M05) kullanılacak.

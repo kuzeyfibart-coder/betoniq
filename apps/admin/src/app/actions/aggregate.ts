@@ -6,8 +6,12 @@ import {
   SIEVE_ANALYSIS,
   calculateMethyleneBlue,
   calculateSieveAnalysis,
+  combineConformity,
   evaluateMethyleneBlue,
   evaluateSieve,
+  evaluateSieveStandard,
+  finesCategoriesFor,
+  gradingCategoriesFor,
   type AggregateLimits,
 } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
@@ -16,6 +20,7 @@ import {
   invalidateTestSchema,
   limitsSchema,
   methyleneBlueTestSchema,
+  parseSizeFraction,
   sieveTestSchema,
   uuidSchema,
 } from '@betoniq/validation';
@@ -128,6 +133,8 @@ export async function saveLimitsAction(_prev: FormState, formData: FormData): Pr
   const mins = texts(formData, 'limit_min');
   const maxs = texts(formData, 'limit_max');
   const parsed = limitsSchema.safeParse({
+    standardGrading: text(formData, 'standard_grading'),
+    standardFines: text(formData, 'standard_fines'),
     sieve: sizes.map((size, i) => ({ sizeMm: Number(size), minPassingPct: mins[i] ?? '', maxPassingPct: maxs[i] ?? '' })),
     maxFinesPct: text(formData, 'max_fines'),
     maxMbValue: text(formData, 'max_mb'),
@@ -137,7 +144,26 @@ export async function saveLimitsAction(_prev: FormState, formData: FormData): Pr
     return { status: 'error', message: Object.values(errors)[0], fieldErrors: errors };
   }
 
+  // The chosen standard categories must fit the aggregate's d/D fraction.
+  const supabaseRead = await createSupabaseServerClient();
+  const { data: card } = await supabaseRead
+    .from('aggregate_sources')
+    .select('size_fraction')
+    .eq('id', id.data)
+    .eq('company_id', ctx.company.company_id)
+    .maybeSingle();
+  const fraction = parseSizeFraction(card?.size_fraction);
+  const t = await getT();
+  if (parsed.data.standardGrading && (!fraction || !gradingCategoriesFor(fraction.lower, fraction.upper).includes(parsed.data.standardGrading))) {
+    return { status: 'error', message: t('aggregate.v.standardNotForFraction') };
+  }
+  if (parsed.data.standardFines && (!fraction || !finesCategoriesFor(fraction.lower).includes(parsed.data.standardFines))) {
+    return { status: 'error', message: t('aggregate.v.standardNotForFraction') };
+  }
+
   const limits: AggregateLimits = {
+    standardGrading: parsed.data.standardGrading,
+    standardFines: parsed.data.standardFines,
     sieve: parsed.data.sieve.filter((r) => r.minPassingPct !== null || r.maxPassingPct !== null),
     maxFinesPct: parsed.data.maxFinesPct,
     maxMbValue: parsed.data.maxMbValue,
@@ -162,12 +188,12 @@ async function loadAggregate(companyId: string, aggregateId: string) {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from('aggregate_sources')
-    .select('id, plant_id, limits')
+    .select('id, plant_id, limits, size_fraction')
     .eq('id', aggregateId)
     .eq('company_id', companyId)
     .is('deleted_at', null)
     .maybeSingle();
-  return data ? { ...data, limits: (data.limits ?? {}) as AggregateLimits } : null;
+  return data ? { ...data, limits: (data.limits ?? {}) as AggregateLimits, fraction: parseSizeFraction(data.size_fraction) } : null;
 }
 
 async function methodId(code: string): Promise<string | null> {
@@ -211,7 +237,9 @@ export async function saveSieveTestAction(_prev: FormState, formData: FormData):
   } catch (error) {
     return calcError(error);
   }
-  const conformity = evaluateSieve(result, aggregate.limits);
+  const own = evaluateSieve(result, aggregate.limits);
+  const standard = evaluateSieveStandard(result, aggregate.limits, aggregate.fraction?.lower ?? null, aggregate.fraction?.upper ?? null);
+  const conformity = { conformity: combineConformity(standard, own) };
 
   const method = await methodId('AGG_SIEVE');
   if (!method) return { status: 'error', message: (await getT())('serverErrors.unavailable') };
@@ -230,7 +258,8 @@ export async function saveSieveTestAction(_prev: FormState, formData: FormData):
       pan_mass_g: input.pan_mass_g,
       retained: input.retained,
     },
-    calc_results: { ...result, limits: aggregate.limits, failures: conformity.failures },
+    // Both checks are frozen with the result, together with the limits used.
+    calc_results: { ...result, limits: aggregate.limits, fraction: aggregate.fraction, own, standard },
     calculation_method: SIEVE_ANALYSIS.method,
     calculation_version: SIEVE_ANALYSIS.version,
     calculated_at: new Date().toISOString(),

@@ -8,6 +8,12 @@ import {
   evaluateMethyleneBlue,
   evaluateSieve,
   round,
+  nearestR20,
+  gradingCategoriesFor,
+  finesCategoriesFor,
+  standardEnvelope,
+  evaluateSieveStandard,
+  combineConformity,
 } from './index';
 
 // Hand-calculated example (0/4 sand):
@@ -119,5 +125,71 @@ describe('round', () => {
   it('rounds half away from zero', () => {
     expect(round(1.005, 2)).toBe(1.01);
     expect(round(-2.5, 0)).toBe(-3);
+  });
+});
+
+describe('standard reference limits (owner to verify, docs/STANDARDS.md)', () => {
+  it('rounds to the nearest R 20 sieve', () => {
+    expect(nearestR20(5.6)).toBe(5.6);
+    expect(nearestR20(15.68)).toBe(16); // 1.4 × 11.2
+    expect(nearestR20(44.8)).toBe(45); // 2 × 22.4
+    expect(nearestR20(31.36)).toBe(31.5); // 1.4 × 22.4
+  });
+
+  it('offers the categories that apply to the fraction', () => {
+    expect(gradingCategoriesFor(0, 4)).toEqual(['GF85', 'TS802_PUMP_SAND']);
+    expect(gradingCategoriesFor(4, 11.2)).toEqual(['GC85/20', 'GC80/20']);
+    expect(gradingCategoriesFor(11.2, 22.4)).toEqual(['GC85/20', 'GC80/20']);
+    expect(gradingCategoriesFor(4, 22.4)).toEqual(['GC90/15']);
+    expect(gradingCategoriesFor(0, 8)).toContain('GNG90');
+    expect(finesCategoriesFor(0)).toEqual(['f3', 'f10', 'f16']);
+    expect(finesCategoriesFor(4)).toEqual(['f1.5', 'f4']);
+  });
+
+  it('builds the 0/4 GF85 envelope at 2D, 1.4D and D', () => {
+    expect(standardEnvelope('GF85', 0, 4)).toEqual([
+      { sizeMm: 8, min: 100, max: 100 },
+      { sizeMm: 5.6, min: 95, max: 100 },
+      { sizeMm: 4, min: 85, max: 100 },
+    ]);
+  });
+
+  it('builds a coarse envelope with d and d/2', () => {
+    expect(standardEnvelope('GC85/20', 11.2, 22.4)).toEqual([
+      { sizeMm: 45, min: 100, max: 100 },
+      { sizeMm: 31.5, min: 98, max: 100 },
+      { sizeMm: 22.4, min: 85, max: 100 },
+      { sizeMm: 11.2, min: 0, max: 20 },
+      { sizeMm: 5.6, min: 0, max: 5 },
+    ]);
+  });
+
+  it('adds the mid-size sieve for wide coarse fractions', () => {
+    const env = standardEnvelope('GC90/15', 4, 22.4);
+    expect(env).toContainEqual({ sizeMm: 11.2, min: 25, max: 70 }); // D/d ≥ 4 → D/2
+  });
+
+  it('returns nothing for a category that does not fit the fraction', () => {
+    expect(standardEnvelope('GF85', 4, 11.2)).toEqual([]);
+  });
+
+  it('evaluates the standard and own envelopes separately', () => {
+    const r = calculateSieveAnalysis({
+      ...SAND,
+      retained: [...SAND.retained, { sizeMm: 5.6, massG: 0 }],
+    });
+    const limits = { standardGrading: 'GF85' as const, standardFines: 'f10' as const, sieve: [{ sizeMm: 1, minPassingPct: 60, maxPassingPct: 80 }] };
+    const std = evaluateSieveStandard(r, limits, 0, 4);
+    expect(std.conformity).toBe('nonconforming'); // fines 10.8 > f10
+    expect(std.failures).toEqual([{ kind: 'fines', value: 10.8, max: 10 }]);
+    const own = evaluateSieve(r, limits);
+    expect(own.failures).toEqual([{ kind: 'sieve', sizeMm: 1, value: 55, min: 60, max: 80 }]);
+    expect(combineConformity(std, own)).toBe('nonconforming');
+    expect(combineConformity({ conformity: 'no_limits', failures: [] }, { conformity: 'conforming', failures: [] })).toBe('conforming');
+  });
+
+  it('reports limit sieves missing from the test', () => {
+    const r = calculateSieveAnalysis(SAND); // no 5.6 sieve
+    expect(evaluateSieveStandard(r, { standardGrading: 'GF85' }, 0, 4).unchecked).toEqual([5.6]);
   });
 });

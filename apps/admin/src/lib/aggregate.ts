@@ -134,10 +134,12 @@ export function toClientTest(test: TestView) {
 export function toAggregateOption(a: AggregateView) {
   const fraction = fractionLabel(a.size_fraction);
   const upper = a.size_fraction ? Number(a.size_fraction.split('-')[1]) : null;
+  const lower = a.size_fraction ? Number(a.size_fraction.split('-')[0]) : null;
   return {
     id: a.id,
     label: fraction ? `${a.name} (${fraction})` : a.name,
     upper: upper !== null && Number.isFinite(upper) ? upper : null,
+    lower: lower !== null && Number.isFinite(lower) ? lower : null,
     limits: a.limits,
   };
 }
@@ -151,4 +153,10 @@ export async function listPlantOptions(companyId: string): Promise<{ id: string;
 /** Request time for "overdue" checks (server components render once per request). */
 export function requestTime(): number {
   return Date.now();
+}
+
+/** "0-4" -> { d: 0, D: 4 } */
+export function parseFraction(value: string | null | undefined): { d: number; D: number } | null {
+  const m = value ? /^([0-9.]+)-([0-9.]+)$/.exec(value) : null;
+  return m ? { d: Number(m[1]), D: Number(m[2]) } : null;
 }

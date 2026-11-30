@@ -1,4 +1,4 @@
-import type { SieveResult } from '@betoniq/calculations';
+import { referenceEnvelope, type SieveResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -9,11 +9,12 @@ import { Suspense } from 'react';
 import { GradingChart, TrendChart } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
-import { fractionLabel, getAggregate, listPlantOptions, listTests, toClientTest } from '@/lib/aggregate';
+import { fractionLabel, getAggregate, parseFraction, listPlantOptions, listTests, toClientTest } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 
-import { EditAggregateForm, LimitsForm } from '../aggregate-forms';
+import { EditAggregateForm } from '../aggregate-forms';
+import { LimitsForm } from '../limits-form';
 import { TestList } from '../test-list';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,6 +41,9 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
     .slice(0, 20)
     .reverse();
   const envelope = (aggregate.limits.sieve ?? []).map((l) => ({ sizeMm: l.sizeMm, min: l.minPassingPct ?? null, max: l.maxPassingPct ?? null }));
+  const fr = parseFraction(aggregate.size_fraction);
+  const reference = referenceEnvelope(aggregate.limits, fr?.d ?? null, fr?.D ?? null);
+  const hasOwn = envelope.length > 0 || aggregate.limits.maxFinesPct != null || aggregate.limits.maxMbValue != null;
   const sieves = [...new Set(sieveTests.flatMap((x) => (x.calc as SieveResult).rows.map((r) => r.sizeMm)))];
 
   return (
@@ -60,6 +64,9 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
         actions={
           canWrite && aggregate.is_active ? (
             <>
+              <a href="#sinirlar" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">
+                {t('aggregate.editLimits')}
+              </a>
               <Link href={`/dashboard/aggregate/sieve?a=${aggregate.id}`} className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-graphite-950 hover:bg-accent-400">
                 <Icons.sieve width={18} height={18} /> {t('aggregate.newSieve')}
               </Link>
@@ -71,14 +78,26 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
         }
       />
 
+      {!hasOwn && !aggregate.limits.standardGrading ? (
+        <div className="mb-6">
+          <Alert tone="warning">
+            {t('aggregate.noLimitsYet')}{' '}
+            <a href="#sinirlar" className="font-semibold underline">
+              {t('aggregate.enterLimits')}
+            </a>
+          </Alert>
+        </div>
+      ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-5">
-        <div className="space-y-6 xl:col-span-3">
+        <div className="order-2 space-y-6 xl:order-1 xl:col-span-3">
           <Card>
             <CardHeader title={t('aggregate.gradingCurve')} description={t('aggregate.gradingHistoryIntro')} />
             {sieveTests.length > 0 && sieves.length >= 2 ? (
               <GradingChart
                 sieves={sieves}
                 envelope={envelope}
+                reference={reference}
+                legend={{ own: t('aggregate.legendOwn'), reference: t('aggregate.legendStd'), latest: t('aggregate.legendLatest'), earlier: t('aggregate.legendEarlier') }}
                 locale={locale}
                 title={t('aggregate.gradingCurve')}
                 series={sieveTests.map((x, i) => ({
@@ -91,7 +110,6 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
             ) : (
               <p className="text-sm text-concrete-500">{t('aggregate.noSieveYet')}</p>
             )}
-            {sieveTests.length > 1 ? <p className="mt-2 text-xs text-concrete-500">{t('aggregate.chartLegend')}</p> : null}
           </Card>
           <Card>
             <CardHeader title={t('aggregate.mbTrend')} />
@@ -121,8 +139,8 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
             )}
           </Card>
         </div>
-        <div className="space-y-6 xl:col-span-2">
-          <Card>
+        <div className="order-1 space-y-6 xl:order-2 xl:col-span-2">
+          <Card className="scroll-mt-24" id="sinirlar">
             <CardHeader title={t('aggregate.limitsTitle')} />
             <LimitsForm value={aggregate} readOnly={!canWrite} />
           </Card>

@@ -1,14 +1,13 @@
 'use client';
 
-import { defaultSieveSet, type AggregateLimits } from '@betoniq/calculations';
+import type { AggregateLimits } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
 import { useActionState } from 'react';
 
-import { createAggregateAction, saveLimitsAction, setAggregateActiveAction, updateAggregateAction } from '@/app/actions/aggregate';
-import { formatNumber, formatSize } from '@/components/aggregate-charts';
-import { useLocale, useMessage, useT } from '@/components/i18n-provider';
+import { createAggregateAction, setAggregateActiveAction, updateAggregateAction } from '@/app/actions/aggregate';
+import { useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
-import { Alert, Field, Input, Textarea, cx } from '@/components/ui';
+import { Alert, Field, Input, Textarea } from '@/components/ui';
 import { initialFormState, type FormState } from '@/lib/form-state';
 import { keepValuesOnSubmit } from '@/lib/form-submit';
 
@@ -142,84 +141,5 @@ export function EditAggregateForm({ value, plants }: { value: AggregateFormValue
         </SubmitButton>
       </form>
     </div>
-  );
-}
-
-/** Limits from the supplier declaration / own specification, per sieve. */
-export function LimitsForm({ value, readOnly }: { value: AggregateFormValue; readOnly: boolean }) {
-  const [state, formAction, pending] = useActionState(saveLimitsAction, initialFormState);
-  const t = useT();
-  const locale = useLocale();
-  const upper = fraction(value.size_fraction).upper;
-  const existing = new Map((value.limits.sieve ?? []).map((l) => [l.sizeMm, l]));
-  const sizes = [...new Set([...defaultSieveSet(upper ? Number(upper) : null), ...existing.keys()])].sort((a, b) => b - a);
-  const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : formatNumber(v, locale, 2));
-
-  return (
-    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate>
-      {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
-      {state.status === 'success' ? <Alert tone="success">{state.message}</Alert> : null}
-      <input type="hidden" name="id" value={value.id} />
-      <p className="text-sm text-concrete-500">{t('aggregate.limitsIntro')}</p>
-      <div className="overflow-hidden rounded-xl border border-concrete-200">
-        <table className="w-full text-sm">
-          <thead className="bg-concrete-50 text-left text-xs text-concrete-500">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t('aggregate.sieveMm')}</th>
-              <th className="px-3 py-2 font-medium">{t('aggregate.minPassing')}</th>
-              <th className="px-3 py-2 font-medium">{t('aggregate.maxPassing')}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-concrete-200">
-            {sizes.map((size) => {
-              const l = existing.get(size);
-              return (
-                <tr key={size}>
-                  <td className="font-display tabular px-3 py-1.5 font-semibold text-graphite-800">
-                    {formatSize(size, locale)}
-                    <input type="hidden" name="limit_size" value={size} />
-                  </td>
-                  <td className="px-3 py-1.5">
-                    <Input
-                      name="limit_min"
-                      id={`limit_min_${size}`}
-                      aria-label={`${formatSize(size, locale)} mm ${t('aggregate.minPassing')}`}
-                      inputMode="decimal"
-                      defaultValue={num(l?.minPassingPct)}
-                      disabled={readOnly}
-                      className="h-8"
-                    />
-                  </td>
-                  <td className="px-3 py-1.5">
-                    <Input
-                      name="limit_max"
-                      id={`limit_max_${size}`}
-                      aria-label={`${formatSize(size, locale)} mm ${t('aggregate.maxPassing')}`}
-                      inputMode="decimal"
-                      defaultValue={num(l?.maxPassingPct)}
-                      disabled={readOnly}
-                      className="h-8"
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('aggregate.f.maxFines')} name="max_fines">
-          <Input name="max_fines" inputMode="decimal" defaultValue={num(value.limits.maxFinesPct)} disabled={readOnly} />
-        </Field>
-        <Field label={t('aggregate.f.maxMb')} name="max_mb">
-          <Input name="max_mb" inputMode="decimal" defaultValue={num(value.limits.maxMbValue)} disabled={readOnly} />
-        </Field>
-      </div>
-      {readOnly ? null : (
-        <SubmitButton pending={pending} pendingLabel={t('common.saving')} className={cx('w-full sm:w-auto')}>
-          {t('aggregate.saveLimits')}
-        </SubmitButton>
-      )}
-    </form>
   );
 }

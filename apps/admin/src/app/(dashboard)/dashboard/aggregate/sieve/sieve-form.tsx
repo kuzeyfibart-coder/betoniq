@@ -3,8 +3,11 @@
 import {
   STANDARD_SIEVES_MM,
   calculateSieveAnalysis,
+  combineConformity,
   defaultSieveSet,
   evaluateSieve,
+  evaluateSieveStandard,
+  referenceEnvelope,
   type AggregateLimits,
   type SieveResult,
 } from '@betoniq/calculations';
@@ -22,7 +25,12 @@ import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 import { selectClass } from '../aggregate-forms';
 
-export type AggregateOption = { id: string; label: string; upper: number | null; limits: AggregateLimits };
+export type AggregateOption = { id: string; label: string; upper: number | null; lower: number | null; limits: AggregateLimits };
+
+function sieveSetFor(a: AggregateOption | null | undefined): number[] {
+  const extra = [...(a?.limits.sieve ?? []).map((l) => l.sizeMm), ...referenceEnvelope(a?.limits, a?.lower ?? null, a?.upper ?? null).map((r) => r.sizeMm)];
+  return [...new Set([...defaultSieveSet(a?.upper), ...extra])].sort((x, y) => y - x);
+}
 
 const toNum = (v: string): number | null => {
   const s = v.trim().replace(',', '.');
@@ -64,7 +72,7 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
 
   const [aggregateId, setAggregateId] = useState(initialAggregate);
   const aggregate = aggregates.find((a) => a.id === aggregateId) ?? null;
-  const [sieves, setSieves] = useState<number[]>(() => [...defaultSieveSet(aggregate?.upper)].sort((a, b) => b - a));
+  const [sieves, setSieves] = useState<number[]>(() => sieveSetFor(aggregate));
   const [masses, setMasses] = useState<Record<string, string>>({});
   const [dry, setDry] = useState('');
   const [washed, setWashed] = useState('');
@@ -72,9 +80,7 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
 
   function chooseAggregate(id: string) {
     setAggregateId(id);
-    const next = aggregates.find((a) => a.id === id);
-    const limitSizes = (next?.limits.sieve ?? []).map((l) => l.sizeMm);
-    setSieves([...new Set([...defaultSieveSet(next?.upper), ...limitSizes])].sort((a, b) => b - a));
+    setSieves(sieveSetFor(aggregates.find((a) => a.id === id)));
   }
 
   const { result, problem } = useMemo((): { result: SieveResult | null; problem: string | null } => {
@@ -96,9 +102,12 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
     }
   }, [dry, washed, pan, sieves, masses]);
 
-  const conformity = result && aggregate ? evaluateSieve(result, aggregate.limits) : null;
+  const own = result && aggregate ? evaluateSieve(result, aggregate.limits) : null;
+  const standard = result && aggregate ? evaluateSieveStandard(result, aggregate.limits, aggregate.lower, aggregate.upper) : null;
+  const conformity = own && standard ? { conformity: combineConformity(standard, own), failures: [...standard.failures, ...own.failures] } : null;
   const failing = new Set((conformity?.failures ?? []).flatMap((f) => (f.kind === 'sieve' ? [f.sizeMm] : [])));
   const envelope = (aggregate?.limits.sieve ?? []).map((l) => ({ sizeMm: l.sizeMm, min: l.minPassingPct ?? null, max: l.maxPassingPct ?? null }));
+  const reference = referenceEnvelope(aggregate?.limits, aggregate?.lower ?? null, aggregate?.upper ?? null);
   const addable = STANDARD_SIEVES_MM.filter((s) => !sieves.includes(s));
 
   return (
@@ -228,16 +237,19 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
         <div className="rounded-2xl border border-concrete-200 bg-white p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <p className="font-semibold text-graphite-900">{t('aggregate.gradingCurve')}</p>
-            {conformity ? (
-              <Badge tone={conformity.conformity === 'conforming' ? 'success' : conformity.conformity === 'nonconforming' ? 'danger' : 'neutral'}>
-                {t(`aggregate.conformity.${conformity.conformity}` as MessageKey)}
-              </Badge>
+            {own && standard ? (
+              <span className="flex flex-wrap gap-2">
+                <CheckBadge label={t('aggregate.legendStd')} value={standard.conformity} />
+                <CheckBadge label={t('aggregate.legendOwn')} value={own.conformity} />
+              </span>
             ) : null}
           </div>
           {result ? (
             <GradingChart
               sieves={sieves}
               envelope={envelope}
+              reference={reference}
+              legend={{ own: t('aggregate.legendOwn'), reference: t('aggregate.legendStd'), latest: t('aggregate.legendThisTest') }}
               series={[{ id: 'now', label: '', points: result.rows, highlight: true }]}
               locale={locale}
               title={t('aggregate.gradingCurve')}
@@ -248,7 +260,12 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
               {problem ? t(`aggregate.calc.${problem}` as MessageKey) : t('aggregate.chartEmpty')}
             </div>
           )}
-          {aggregate && envelope.length === 0 ? (
+          {standard?.unchecked?.length ? (
+            <p className="mt-2 text-xs text-amber-700">
+              {t('aggregate.uncheckedSieves', { sieves: standard.unchecked.map((s) => formatSize(s, locale)).join(', ') })}
+            </p>
+          ) : null}
+          {aggregate && envelope.length === 0 && reference.length === 0 ? (
             <p className="mt-3 text-xs text-concrete-500">
               {t('aggregate.noEnvelope')}{' '}
               <Link href={`/dashboard/aggregate/${aggregate.id}`} className="font-semibold text-accent-700 hover:text-accent-600">
@@ -281,6 +298,17 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
         {result?.massBalanceWarning ? <Alert tone="warning">{t('aggregate.massBalanceWarning')}</Alert> : null}
       </div>
     </form>
+  );
+}
+
+/** "Standart: Uygun" style chip. */
+export function CheckBadge({ label, value }: { label: string; value: 'conforming' | 'nonconforming' | 'no_limits' | 'pending' }) {
+  const t = useT();
+  const tone = value === 'conforming' ? 'success' : value === 'nonconforming' ? 'danger' : 'neutral';
+  return (
+    <Badge tone={tone}>
+      {label}: {t(`aggregate.conformity.${value}` as MessageKey)}
+    </Badge>
   );
 }
 

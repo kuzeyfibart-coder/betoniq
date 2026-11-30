@@ -25,40 +25,54 @@ export function GradingChart({
   sieves,
   series,
   envelope,
+  reference = [],
+  legend,
   locale,
   title,
   className,
 }: {
   sieves: number[];
   series: GradingSeries[];
+  /** The user's own limits (green band). */
   envelope: EnvelopePoint[];
+  /** Standard reference limits (blue band). */
+  reference?: EnvelopePoint[];
+  legend?: { own: string; reference: string; latest: string; earlier?: string };
   locale: string;
   title: string;
   className?: string;
 }) {
-  const sizes = [...new Set([...sieves, ...envelope.map((e) => e.sizeMm)])].filter((s) => s > 0).sort((a, b) => a - b);
+  const sizes = [...new Set([...sieves, ...envelope.map((e) => e.sizeMm), ...reference.map((e) => e.sizeMm)])].filter((s) => s > 0).sort((a, b) => a - b);
   if (sizes.length < 2) return null;
   const lo = Math.log10(sizes[0]!);
   const hi = Math.log10(sizes[sizes.length - 1]!);
   const x = (s: number) => PAD.left + ((Math.log10(s) - lo) / (hi - lo || 1)) * (W - PAD.left - PAD.right);
   const y = (p: number) => PAD.top + (1 - p / 100) * (H - PAD.top - PAD.bottom);
 
-  const env = envelope.filter((e) => e.min !== null || e.max !== null).sort((a, b) => a.sizeMm - b.sizeMm);
-  const band = env.filter((e) => e.min !== null && e.max !== null);
-  const bandPath =
-    band.length >= 2
-      ? `M ${band.map((e) => `${x(e.sizeMm)},${y(e.max!)}`).join(' L ')} L ${[...band]
-          .reverse()
-          .map((e) => `${x(e.sizeMm)},${y(e.min!)}`)
-          .join(' L ')} Z`
-      : null;
   const line = (pts: { sizeMm: number; v: number }[]) =>
     pts
       .sort((a, b) => a.sizeMm - b.sizeMm)
       .map((p, i) => `${i ? 'L' : 'M'} ${x(p.sizeMm)},${y(p.v)}`)
       .join(' ');
-  const minLine = line(env.filter((e) => e.min !== null).map((e) => ({ sizeMm: e.sizeMm, v: e.min! })));
-  const maxLine = line(env.filter((e) => e.max !== null).map((e) => ({ sizeMm: e.sizeMm, v: e.max! })));
+  const shape = (rows: EnvelopePoint[]) => {
+    const env = rows.filter((e) => e.min !== null || e.max !== null).sort((a, b) => a.sizeMm - b.sizeMm);
+    const band = env.filter((e) => e.min !== null && e.max !== null);
+    return {
+      env,
+      band:
+        band.length >= 2
+          ? `M ${band.map((e) => `${x(e.sizeMm)},${y(e.max!)}`).join(' L ')} L ${[...band]
+              .reverse()
+              .map((e) => `${x(e.sizeMm)},${y(e.min!)}`)
+              .join(' L ')} Z`
+          : null,
+      min: line(env.filter((e) => e.min !== null).map((e) => ({ sizeMm: e.sizeMm, v: e.min! }))),
+      max: line(env.filter((e) => e.max !== null).map((e) => ({ sizeMm: e.sizeMm, v: e.max! }))),
+    };
+  };
+  const ownShape = shape(envelope);
+  const refShape = shape(reference);
+  const env = [...ownShape.env, ...refShape.env];
   const ordered = [...series].sort((a, b) => Number(Boolean(a.highlight)) - Number(Boolean(b.highlight)));
 
   return (
@@ -87,9 +101,12 @@ export function GradingChart({
           %
         </text>
 
-        {bandPath ? <path d={bandPath} className="fill-lime-400/20" /> : null}
-        {minLine ? <path d={minLine} fill="none" className="stroke-lime-600" strokeWidth={1.5} strokeDasharray="5 4" /> : null}
-        {maxLine ? <path d={maxLine} fill="none" className="stroke-lime-600" strokeWidth={1.5} strokeDasharray="5 4" /> : null}
+        {refShape.band ? <path d={refShape.band} className="fill-sky-400/15" /> : null}
+        {refShape.min ? <path d={refShape.min} fill="none" className="stroke-sky-600" strokeWidth={1.5} strokeDasharray="2 3" /> : null}
+        {refShape.max ? <path d={refShape.max} fill="none" className="stroke-sky-600" strokeWidth={1.5} strokeDasharray="2 3" /> : null}
+        {ownShape.band ? <path d={ownShape.band} className="fill-lime-400/20" /> : null}
+        {ownShape.min ? <path d={ownShape.min} fill="none" className="stroke-lime-600" strokeWidth={1.5} strokeDasharray="6 4" /> : null}
+        {ownShape.max ? <path d={ownShape.max} fill="none" className="stroke-lime-600" strokeWidth={1.5} strokeDasharray="6 4" /> : null}
 
         {ordered.map((s) => {
           const d = line(s.points.map((p) => ({ sizeMm: p.sizeMm, v: p.passingPct })));
@@ -104,8 +121,9 @@ export function GradingChart({
               />
               {s.highlight
                 ? s.points.map((p) => {
-                    const e = env.find((v) => v.sizeMm === p.sizeMm);
-                    const out = e && ((e.min !== null && p.passingPct < e.min) || (e.max !== null && p.passingPct > e.max));
+                    const out = env.some(
+                      (e) => e.sizeMm === p.sizeMm && ((e.min !== null && p.passingPct < e.min) || (e.max !== null && p.passingPct > e.max)),
+                    );
                     return (
                       <circle
                         key={p.sizeMm}
@@ -124,6 +142,28 @@ export function GradingChart({
           );
         })}
       </svg>
+      {legend ? (
+        <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-concrete-600">
+          <span className="flex items-center gap-1.5">
+            <span className="h-0.5 w-5 rounded bg-accent-500" aria-hidden="true" /> {legend.latest}
+          </span>
+          {legend.earlier && series.length > 1 ? (
+            <span className="flex items-center gap-1.5">
+              <span className="h-0.5 w-5 rounded bg-graphite-400/50" aria-hidden="true" /> {legend.earlier}
+            </span>
+          ) : null}
+          {refShape.env.length ? (
+            <span className="flex items-center gap-1.5">
+              <span className="h-3 w-5 rounded-sm border border-dashed border-sky-600 bg-sky-400/15" aria-hidden="true" /> {legend.reference}
+            </span>
+          ) : null}
+          {ownShape.env.length ? (
+            <span className="flex items-center gap-1.5">
+              <span className="h-3 w-5 rounded-sm border border-dashed border-lime-600 bg-lime-400/20" aria-hidden="true" /> {legend.own}
+            </span>
+          ) : null}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
