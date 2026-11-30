@@ -35,7 +35,7 @@ function TermsTr() {
 
       <h2>3. Deneme süresi ve abonelik</h2>
       <ul>
-        <li>Yeni şirketler 14 gün ücretsiz deneme süresiyle başlar. Her kullanıcı yalnızca bir deneme şirketi açabilir.</li>
+        <li>Yeni şirketler 7 gün ücretsiz deneme süresiyle başlar. Her kullanıcı yalnızca bir deneme şirketi açabilir.</li>
         <li>Abonelik Google Play veya App Store üzerinden alınır; ödeme, yenileme, iptal ve iade bu mağazaların koşullarına tabidir.</li>
         <li>
           Abonelik sona erdiğinde şirket <strong>salt okunur</strong> moda geçer: veriler silinmez, görüntülenebilir ve dışa aktarılabilir;

@@ -85,7 +85,7 @@ samples (numune SETİ)
 
 ### Abonelik ve salt okunur mod (Milestone 02)
 
-- `company_subscriptions`: her şirket için bir satır; şirket açılınca **14 günlük deneme** başlar. Alanlar: `plan` (`trial`, `plant_1`, `plant_3`, `unlimited`), `status` (`trialing`, `active`, `past_due`, `canceled`, `expired`), `trial_ends_at`, `current_period_end`, `grace_ends_at`, `max_plants`, `max_members`, `ever_paid`, mağaza alanları. İstemciler **yalnızca okuyabilir**; değişiklikleri sunucu (M03'te mağaza webhook'u) yapar.
+- `company_subscriptions`: her şirket için bir satır; şirket açılınca **7 günlük deneme** başlar. Alanlar: `plan` (`trial`, `plant_1`, `plant_3`, `unlimited`), `status` (`trialing`, `active`, `past_due`, `canceled`, `expired`), `trial_ends_at`, `current_period_end`, `grace_ends_at`, `max_plants`, `max_members`, `ever_paid`, mağaza alanları. İstemciler **yalnızca okuyabilir**; değişiklikleri sunucu (M03'te mağaza webhook'u) yapar.
 - `private.is_company_writable(company)`: deneme süresi içinde, aktif/iptal edilmiş ama ödenmiş dönem içinde veya gecikmede ek süre içindeyse `true`.
 - `permissions.requires_subscription`: operasyonel yazma yetkileri (numune, laboratuvar, DÖF, doküman, rapor, EBİS …) abonelik gerektirir. `private.company_ids_with_permission()` bu kuralı uygular; bu yardımcıyı kullanan **tüm yazma politikaları, storage politikaları ve numaralandırma** tek noktadan salt okunur moda geçer. Okuma, ekip/tesis/ayar yönetimi ve audit okuma açık kalır.
 - Plan sınırları tetikleyicilerle: aktif tesis sayısı (`max_plants`), davetli+aktif kullanıcı sayısı (`max_members`).

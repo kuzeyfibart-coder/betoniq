@@ -29,7 +29,7 @@ Hiçbir istemci `service_role` anahtarı kullanmaz. Auth yönetici işlemleri ge
 Kayıt (/kayit veya mobil "Hesap oluştur")
   → e-posta doğrulama → /auth/confirm (veya /auth/callback)
   → şirket yok + davet yok → kurulum sihirbazı (/onboarding, mobil create-company)
-  → create_company(): şirket + ilk tesis + 14 gün deneme, kullanıcı company_admin
+  → create_company(): şirket + ilk tesis + 7 gün deneme, kullanıcı company_admin
   → Ekip → Davet et → invite-member → davet e-postası
        yeni kullanıcı: /auth/callback → /set-password (şifre + ad, davet otomatik kabul)
        mevcut kullanıcı: şirket seçiminde "Daveti kabul et"

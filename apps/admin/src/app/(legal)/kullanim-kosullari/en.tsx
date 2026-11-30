@@ -25,7 +25,7 @@ export function TermsEn() {
 
       <h2>3. Trial and subscription</h2>
       <ul>
-        <li>New companies start with a 14-day free trial. Each user can open only one trial company.</li>
+        <li>New companies start with a 7-day free trial. Each user can open only one trial company.</li>
         <li>Subscriptions are purchased through Google Play or the App Store; payment, renewal, cancellation and refunds follow those stores&apos; terms.</li>
         <li>
           When a subscription ends, the company switches to <strong>read-only</strong> mode: data is not deleted and can be viewed and

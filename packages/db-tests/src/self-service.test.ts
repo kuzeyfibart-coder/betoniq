@@ -64,7 +64,7 @@ describe('self-service sign-up and company creation', () => {
     expect(p?.terms_accepted_at).not.toBeNull();
   });
 
-  it('a new company starts a 14-day trial and its creator becomes admin', async () => {
+  it('a new company starts a 7-day trial and its creator becomes admin', async () => {
     const owner = await newUser('owner1');
     const company = await createCompany(owner, 'Deneme Beton');
     const [s] = await db.as<{ plan: string; status: string; writable: boolean; days: number }>(
@@ -74,7 +74,7 @@ describe('self-service sign-up and company creation', () => {
       [company],
     );
     expect(s).toMatchObject({ plan: 'trial', status: 'trialing', writable: true });
-    expect(Number(s?.days)).toBe(14);
+    expect(Number(s?.days)).toBe(7);
     const [m] = await db.as<{ role: string }>(owner, `select role from public.my_companies() where company_id = $1`, [company]);
     expect(m?.role).toBe('company_admin');
   });
