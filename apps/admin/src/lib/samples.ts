@@ -25,6 +25,7 @@ export type SampleRow = {
   truck_plate: string | null;
   truck_departure_time: string | null;
   truck_arrival_time: string | null;
+  consistency_class: string | null;
   structural_element: string | null;
   sampling_location: string | null;
   status: 'registered' | 'curing' | 'in_testing' | 'completed' | 'cancelled';
@@ -44,6 +45,7 @@ export type SpecimenRow = {
 
 export type ResultRow = {
   id: string;
+  invalidation_reason?: string | null;
   sample_specimen_id: string | null;
   calc_value: number | null;
   raw_measurements: Record<string, unknown>;
@@ -62,7 +64,7 @@ export type SessionRow = {
 };
 
 const SAMPLE_COLUMNS =
-  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, structural_element, sampling_location, status, field_measurements, notes';
+  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, consistency_class, structural_element, sampling_location, status, field_measurements, notes';
 
 export async function listSamples(companyId: string, limit = 100): Promise<SampleRow[] | null> {
   const supabase = await createSupabaseServerClient();
@@ -90,7 +92,7 @@ export async function getSample(companyId: string, id: string) {
       .order('specimen_no'),
     supabase
       .from('test_sessions')
-      .select('id, test_age_days, tested_at, status, approved_at, notes, test_results(id, sample_specimen_id, calc_value, raw_measurements, calc_details, status)')
+      .select('id, test_age_days, tested_at, status, approved_at, notes, test_results(id, sample_specimen_id, calc_value, raw_measurements, calc_details, status, invalidation_reason)')
       .eq('company_id', companyId)
       .eq('sample_id', id)
       .is('deleted_at', null)
@@ -170,3 +172,40 @@ export function dueOn(sampledAt: string, ageDays: number): string {
 }
 
 export const STATUS_TONE = { registered: 'neutral', curing: 'accent', in_testing: 'warning', completed: 'success', cancelled: 'neutral' } as const;
+
+/** Company rule: maximum plant -> site minutes (null = no warning). */
+export async function getMaxTruckMinutes(companyId: string): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from('company_settings').select('max_truck_minutes').eq('company_id', companyId).maybeSingle();
+  return (data as { max_truck_minutes?: number | null } | null)?.max_truck_minutes ?? null;
+}
+
+/**
+ * Samples of the same concrete volume for Çizelge B1.3: same company, concrete
+ * class, site and sampling day (Türkiye time). Returns each sample's
+ * specimens and results so set results can be evaluated by the caller.
+ */
+export async function listSameVolume(companyId: string, sample: SampleRow) {
+  if (!sample.concrete_class) return [];
+  const day = new Date(Date.parse(sample.sampled_at) + 3 * 3600_000).toISOString().slice(0, 10);
+  const from = new Date(Date.parse(`${day}T00:00:00+03:00`)).toISOString();
+  const to = new Date(Date.parse(`${day}T00:00:00+03:00`) + 86_400_000).toISOString();
+  const supabase = await createSupabaseServerClient();
+  let q = supabase
+    .from('samples')
+    .select('id, sample_no, sample_specimens(id, specimen_type, planned_test_age_days, status), test_sessions(test_age_days, test_results(sample_specimen_id, calc_value, status))')
+    .eq('company_id', companyId)
+    .eq('concrete_class', sample.concrete_class)
+    .is('deleted_at', null)
+    .neq('status', 'cancelled')
+    .gte('sampled_at', from)
+    .lt('sampled_at', to);
+  q = sample.site_name ? q.eq('site_name', sample.site_name) : q.is('site_name', null);
+  const { data } = await q;
+  return (data ?? []) as unknown as {
+    id: string;
+    sample_no: string;
+    sample_specimens: { id: string; specimen_type: string; planned_test_age_days: number | null; status: string }[];
+    test_sessions: { test_age_days: number | null; test_results: { sample_specimen_id: string | null; calc_value: number | string | null; status: string }[] }[];
+  }[];
+}

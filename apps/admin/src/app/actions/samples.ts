@@ -8,7 +8,7 @@ import {
   type SpecimenType,
 } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
-import { compressiveTestSchema, fieldInspectionSchema, sampleSchema, uuidSchema } from '@betoniq/validation';
+import { compressiveTestSchema, excludeResultSchema, fieldInspectionSchema, sampleSchema, uuidSchema } from '@betoniq/validation';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -64,6 +64,7 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
     truck_plate: text(formData, 'truck_plate'),
     truck_departure_time: text(formData, 'truck_departure_time'),
     truck_arrival_time: text(formData, 'truck_arrival_time'),
+    consistency_class: text(formData, 'consistency_class'),
     structural_element: text(formData, 'structural_element'),
     sampling_location: text(formData, 'sampling_location'),
     notes: text(formData, 'notes'),
@@ -95,6 +96,7 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
       truck_plate: d.truck_plate,
       truck_departure_time: d.truck_departure_time,
       truck_arrival_time: d.truck_arrival_time,
+      consistency_class: d.consistency_class,
       notes: d.notes,
       field_measurements: freshMeasurements(d),
     },
@@ -220,6 +222,7 @@ export async function createFieldInspectionAction(_prev: FormState, formData: Fo
     plant_id: text(formData, 'plant_id'),
     site_name: text(formData, 'site_name'),
     delivery_note_no: text(formData, 'delivery_note_no'),
+    consistency_class: text(formData, 'consistency_class'),
     concrete_class: text(formData, 'concrete_class'),
     slump_mm: text(formData, 'slump_mm'),
     concrete_temp_c: text(formData, 'concrete_temp_c'),
@@ -238,6 +241,7 @@ export async function createFieldInspectionAction(_prev: FormState, formData: Fo
     ...(d.site_name ? { site_name: d.site_name } : {}),
     ...(d.delivery_note_no ? { delivery_note_no: d.delivery_note_no } : {}),
     ...(d.concrete_class ? { concrete_class: d.concrete_class } : {}),
+    ...(d.consistency_class ? { consistency_class: d.consistency_class } : {}),
   };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from('field_inspections').insert({
@@ -253,4 +257,28 @@ export async function createFieldInspectionAction(_prev: FormState, formData: Fo
   if (error) return { status: 'error', message: await dbErrorMessage(error) };
   refresh();
   return { status: 'success', message: t('samples.fieldSaved') };
+}
+
+/** Leave one specimen out of the set result, with the reason (TS 13515 Ek B1, B1.2 (6)). */
+export async function excludeResultAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { company, permissions } = await requireActiveCompany();
+  const t = await getT();
+  if (!permissions.has('lab.write')) return { status: 'error', message: t('authErrors.forbidden') };
+  const parsed = excludeResultSchema.safeParse({ id: formData.get('id'), reason: text(formData, 'reason') });
+  if (!parsed.success) {
+    const errors = await formFieldErrors(parsed.error.issues);
+    return { status: 'error', message: Object.values(errors)[0], fieldErrors: errors };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('test_results')
+    .update({ status: 'invalidated', invalidation_reason: parsed.data.reason, change_reason: parsed.data.reason })
+    .eq('id', parsed.data.id)
+    .eq('company_id', company.company_id)
+    .neq('status', 'invalidated')
+    .select('id');
+  if (error) return { status: 'error', message: await dbErrorMessage(error) };
+  if (!data?.length) return { status: 'error', message: t('authErrors.forbidden') };
+  refresh();
+  return { status: 'success', message: t('samples.excluded') };
 }

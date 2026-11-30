@@ -374,6 +374,7 @@ export type Database = {
           email: string | null
           id: string
           logo_path: string | null
+          max_truck_minutes: number | null
           phone: string | null
           postal_code: string | null
           report_footer: string | null
@@ -397,6 +398,7 @@ export type Database = {
           email?: string | null
           id?: string
           logo_path?: string | null
+          max_truck_minutes?: number | null
           phone?: string | null
           postal_code?: string | null
           report_footer?: string | null
@@ -420,6 +422,7 @@ export type Database = {
           email?: string | null
           id?: string
           logo_path?: string | null
+          max_truck_minutes?: number | null
           phone?: string | null
           postal_code?: string | null
           report_footer?: string | null
@@ -2346,6 +2349,8 @@ export type Database = {
           external_source_name: string | null
           field_measurements: Json
           id: string
+          consistency_class: string | null
+          truck_arrival_time: string | null
           notes: string | null
           plant_id: string | null
           project_id: string | null
@@ -2359,7 +2364,7 @@ export type Database = {
           status: string
           structural_element: string | null
           truck_plate: string | null
-          truck_time: string | null
+          truck_departure_time: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -2379,6 +2384,8 @@ export type Database = {
           external_source_name?: string | null
           field_measurements?: Json
           id?: string
+          consistency_class?: string | null
+          truck_arrival_time?: string | null
           notes?: string | null
           plant_id?: string | null
           project_id?: string | null
@@ -2392,7 +2399,7 @@ export type Database = {
           status?: string
           structural_element?: string | null
           truck_plate?: string | null
-          truck_time?: string | null
+          truck_departure_time?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -2412,6 +2419,8 @@ export type Database = {
           external_source_name?: string | null
           field_measurements?: Json
           id?: string
+          consistency_class?: string | null
+          truck_arrival_time?: string | null
           notes?: string | null
           plant_id?: string | null
           project_id?: string | null
@@ -2425,7 +2434,7 @@ export type Database = {
           status?: string
           structural_element?: string | null
           truck_plate?: string | null
-          truck_time?: string | null
+          truck_departure_time?: string | null
           updated_at?: string
           updated_by?: string | null
         }

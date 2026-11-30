@@ -48,6 +48,12 @@ export const companySettingsSchema = z.object({
     .optional(),
   brand_primary_color: hexColor.optional(),
   brand_secondary_color: hexColor.optional(),
+  max_truck_minutes: z
+    .string()
+    .trim()
+    .transform((v) => (v === '' ? null : Number(v)))
+    .refine((v) => v === null || (Number.isInteger(v) && v >= 10 && v <= 600), { error: msg('settings.maxTruckMinutesInvalid') })
+    .optional(),
 });
 export type CompanySettingsInput = z.infer<typeof companySettingsSchema>;
 

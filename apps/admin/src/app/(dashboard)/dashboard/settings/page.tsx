@@ -19,7 +19,7 @@ async function SettingsContent() {
   const { data: settings, error } = await supabase
     .from('company_settings')
     .select(
-      'display_name, logo_path, address, city, district, postal_code, phone, email, website, report_title, report_footer, signatory_labels, brand_primary_color, brand_secondary_color',
+      'display_name, logo_path, address, city, district, postal_code, phone, email, website, report_title, report_footer, signatory_labels, brand_primary_color, brand_secondary_color, max_truck_minutes',
     )
     .eq('company_id', company.company_id)
     .single();
@@ -41,6 +41,7 @@ async function SettingsContent() {
     website: settings.website ?? '',
     report_title: settings.report_title ?? '',
     report_footer: settings.report_footer ?? '',
+    max_truck_minutes: settings.max_truck_minutes != null ? String(settings.max_truck_minutes) : '',
     signatory_labels: Array.isArray(settings.signatory_labels) ? settings.signatory_labels.map(String).join('\n') : '',
     brand_primary_color: settings.brand_primary_color,
     brand_secondary_color: settings.brand_secondary_color,

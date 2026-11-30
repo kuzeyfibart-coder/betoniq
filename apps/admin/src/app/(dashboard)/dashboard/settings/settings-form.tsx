@@ -22,6 +22,7 @@ export type SettingsValues = {
   signatory_labels: string;
   brand_primary_color: string;
   brand_secondary_color: string;
+  max_truck_minutes: string;
 };
 
 export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsValues; canEdit: boolean }) {
@@ -34,6 +35,15 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
     <form action={formAction} noValidate>
       <fieldset disabled={!canEdit} className="space-y-6">
         {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'error'}>{state.message}</Alert> : null}
+
+        <Card>
+          <CardHeader title={t('settings.siteRulesTitle')} description={t('settings.siteRulesIntro')} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('settings.maxTruckMinutes')} name="max_truck_minutes" error={m(err.max_truck_minutes)} hint={t('settings.maxTruckMinutesHint')}>
+              <Input name="max_truck_minutes" inputMode="numeric" defaultValue={initial.max_truck_minutes} placeholder="90" invalid={Boolean(err.max_truck_minutes)} />
+            </Field>
+          </div>
+        </Card>
 
         <Card>
           <CardHeader title={t('settings.generalTitle')} description={t('settings.generalIntro')} />

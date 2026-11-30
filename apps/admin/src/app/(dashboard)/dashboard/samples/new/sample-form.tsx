@@ -16,6 +16,13 @@ import { selectClass } from '../../aggregate/aggregate-forms';
 export const CONCRETE_CLASS_OPTIONS = [
   'C8/10', 'C12/15', 'C16/20', 'C20/25', 'C25/30', 'C30/37', 'C35/45', 'C40/50', 'C45/55', 'C50/60', 'C55/67', 'C60/75',
 ];
+export const CONSISTENCY_OPTIONS = [
+  { value: 'S1', label: 'S1 (10–40 mm)' },
+  { value: 'S2', label: 'S2 (50–90 mm)' },
+  { value: 'S3', label: 'S3 (100–150 mm)' },
+  { value: 'S4', label: 'S4 (160–210 mm)' },
+  { value: 'S5', label: 'S5 (≥ 220 mm)' },
+];
 export const SPECIMEN_TYPES = ['cube_150', 'cube_100', 'cylinder_150x300', 'cylinder_100x200'] as const;
 const CURING = ['water_tank', 'moist_room', 'field', 'other'] as const;
 
@@ -77,6 +84,16 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
               {CONCRETE_CLASS_OPTIONS.map((c) => (
                 <option key={c} value={c}>
                   {c}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('samples.f.consistency')} name="consistency_class" error={m(e.consistency_class)} hint={t('samples.consistencyHint')}>
+            <select id="consistency_class" name="consistency_class" defaultValue="S4" className={selectClass}>
+              <option value="">—</option>
+              {CONSISTENCY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
             </select>

@@ -55,6 +55,10 @@ export const sampleSchema = z.object({
     .string()
     .transform((v) => (v === '' ? null : v))
     .pipe(z.string().regex(/^d{2}:d{2}$/, { error: msg('samples.v.time') }).nullable()),
+  consistency_class: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.enum(['S1', 'S2', 'S3', 'S4', 'S5'], { error: msg('samples.v.consistency') }).nullable()),
   structural_element: optionalText(200, 'samples.f.element'),
   sampling_location: optionalText(300, 'samples.f.location'),
   notes: optionalText(2000, 'aggregate.f.notes'),
@@ -77,6 +81,15 @@ export const compressiveEntrySchema = z.object({
   failure_ok: z.boolean(),
 });
 
+export const excludeResultSchema = z.object({
+  id: z.uuid({ error: msg('validation.invalidId') }),
+  reason: z
+    .string()
+    .trim()
+    .min(3, { error: msg('validation.textMin', { field: 'fields.reason', min: 3 }) })
+    .max(500, { error: msg('validation.textMax', { field: 'fields.reason', max: 500 }) }),
+});
+
 export const compressiveTestSchema = z.object({
   sample_id: z.uuid({ error: msg('validation.invalidId') }),
   age_days: z.number().int().min(0).max(365),
@@ -94,6 +107,10 @@ export const fieldInspectionSchema = z.object({
     .pipe(z.uuid({ error: msg('validation.invalidId') }).nullable()),
   site_name: optionalText(300, 'samples.f.site'),
   delivery_note_no: optionalText(60, 'samples.f.deliveryNote'),
+  consistency_class: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.enum(['S1', 'S2', 'S3', 'S4', 'S5'], { error: msg('samples.v.consistency') }).nullable()),
   concrete_class: z
     .string()
     .transform((v) => (v === '' ? null : v))

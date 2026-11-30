@@ -129,3 +129,22 @@ Baskı bilgileri sahibin lisanslı nüshalarından alınmıştır (yerel klasör
 
 ### Sonraki milestone için not
 - TS 802 Şekil 2–5 (en büyük tane 8 / 16 / 32 / 63 mm, bölge 1–5) ve Çizelge 5 (pompa karışımı) **karışım agregası** içindir; reçete modülünde (M05) kullanılacak.
+
+## Numune, kırım ve uygunluk (M06–M07) — sahibin kontrolü bekleniyor
+
+Kod: `packages/calculations/src/concrete.ts`, `conformity.ts`.
+
+| Konu | Dayanak | Uygulamadaki kural | |
+| --- | --- | --- | --- |
+| Basınç dayanımı | TS EN 12390-3 (Eylül 2019), madde 8 | fc = F / Ac; 0,1 MPa'ya yuvarlanır; Ac 1 mm²'ye yuvarlanır (Ek B); ölçü girilmezse nominal ölçü | ⚠️ |
+| Numune birim hacim | TS EN 12390-3, madde 9 n | en yakın 10 kg/m³ | ⚠️ |
+| Taze birim hacim | TS EN 12350-6, madde 8 | (m2 − m1) / V, en yakın 10 kg/m³ | ⚠️ |
+| Çökme | TS EN 12350-2 | en yakın 10 mm | ⚠️ |
+| Hava içeriği | TS EN 12350-7 | en yakın %0,1 | ⚠️ |
+| Deney sonucu (fci) | TS 13515 (Mart 2025) Ek B1, B1.2 (6) | ≥ 3 küpün ortalaması; aralık > ortalamanın %15'i → geçersiz; gerekçeyle hariç tutulan küp ortalamaya girmez; 2 küp kalırsa ikisinin ortalaması | ⚠️ |
+| 7/28 gün | TS 13515 Ek B1, B1.2 (7) NOT 2 | 28 gün sonucu < 7 gün sonucu → dikkate alınmaz; tek bir 28 günlük küp 7 günlük sonucun altındaysa (≥ 3 küpte) o küp çıkarılır | ⚠️ |
+| Kabul kriterleri | TS 13515 Çizelge B1.3 | n = 1: fci ≥ fck; n = 2–4: fcm ≥ fck + 1, her fci ≥ fck − 4; n ≥ 5: fcm ≥ fck + 2, her fci ≥ fck − 4 | ⚠️ |
+| fck seçimi | (TS EN 206 — elimizde yok) | Küp numunede beton sınıfının küp değeri (C30/37 → 37), silindirde silindir değeri (→ 30); küp 100 mm de küp değeriyle karşılaştırılır | ⚠️ |
+| "Belirli hacim" | TS 13515 Ek B1 | Aynı gün + aynı şantiye + aynı beton sınıfındaki numuneler bir grup sayılır | ⚠️ Onay gerekli |
+| Kıvam sınıfları | TS EN 206 Çizelge 3 (elimizde yok) | S1 10–40, S2 50–90, S3 100–150, S4 160–210, S5 ≥ 220 mm; Çizelge 21 sapmaları **uygulanmıyor** | ⚠️ Onay gerekli |
+| Yolda geçen süre | Şirket kuralı | Ayarlar → Saha kuralları; sınır sistemce verilmez | — |

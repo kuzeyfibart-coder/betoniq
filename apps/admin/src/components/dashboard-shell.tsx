@@ -82,7 +82,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen shrink-0 lg:block">
+      <aside className="sticky top-0 hidden h-screen shrink-0 lg:block print:hidden">
         <SidebarFrame>
           <div className="flex h-16 items-center px-6">
             <BrandMark inverted />
@@ -115,7 +115,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-concrete-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-concrete-200 bg-white/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
             aria-label={t('nav.openMenu')}
@@ -126,7 +126,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
           </button>
           <div className="min-w-0 flex-1">{topbar}</div>
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>
   );

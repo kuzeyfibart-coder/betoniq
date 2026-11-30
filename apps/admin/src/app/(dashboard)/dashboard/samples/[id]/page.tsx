@@ -1,4 +1,4 @@
-import { meanStrength } from '@betoniq/calculations';
+import { checkSlump, evaluateGroup, evaluateSet, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -8,15 +8,40 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
-import { STATUS_TONE, dueOn, getSample, todayTr } from '@/lib/samples';
+import { STATUS_TONE, dueOn, getMaxTruckMinutes, getSample, listSameVolume, todayTr } from '@/lib/samples';
 
 import { ApproveButton } from './approve-button';
+import { ExcludeButton } from './exclude-button';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('samples.detailTitle') };
+}
+
+type Res = { sample_specimen_id: string | null; calc_value: number | string | null; status: string };
+
+/** Set results per age for one sample (the 7-day result feeds the 28-day rule). */
+function setResults(
+  specimens: { id: string; planned_test_age_days: number | null }[],
+  sessions: { test_age_days: number | null; results?: Res[]; test_results?: Res[] }[],
+): Map<number, SetResult> {
+  const valueOf = new Map<string, number>();
+  for (const s of sessions) {
+    for (const r of s.results ?? s.test_results ?? []) {
+      if (r.sample_specimen_id && r.status !== 'invalidated' && r.calc_value !== null) valueOf.set(r.sample_specimen_id, Number(r.calc_value));
+    }
+  }
+  const ages = [...new Set(specimens.map((s) => s.planned_test_age_days).filter((a): a is number => a !== null))].sort((a, b) => a - b);
+  const out = new Map<number, SetResult>();
+  for (const age of ages) {
+    const values = specimens.filter((s) => s.planned_test_age_days === age && valueOf.has(s.id)).map((s) => valueOf.get(s.id)!);
+    if (!values.length) continue;
+    const seven = age === 28 && out.get(7)?.valid ? out.get(7)!.fci : null;
+    out.set(age, evaluateSet(values, seven));
+  }
+  return out;
 }
 
 async function SampleDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; tested?: string }> }) {
@@ -25,16 +50,22 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
   const data = await getSample(company.company_id, id);
   if (!data) notFound();
   const { sample, specimens, sessions } = data;
+  const [maxTruck, sameVolume] = await Promise.all([getMaxTruckMinutes(company.company_id), listSameVolume(company.company_id, sample)]);
   const { today } = todayTr();
   const fm = sample.field_measurements;
   const ages = [...new Set(specimens.map((s) => s.planned_test_age_days).filter((a): a is number => a !== null))].sort((a, b) => a - b);
   const resultBySpecimen = new Map(sessions.flatMap((s) => s.results.map((r) => [r.sample_specimen_id, { r, s }] as const)));
   const canTest = permissions.has('lab.write');
-  const toMin = (v: string | null) => (v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null);
-  const dep = toMin(sample.truck_departure_time);
-  const arr = toMin(sample.truck_arrival_time);
-  const travel = dep !== null && arr !== null ? t('samples.minutes', { min: (arr - dep + 1440) % 1440 }) : null;
   const canApprove = permissions.has('lab.approve');
+
+  const slump = checkSlump(fm.slump_mm, sample.consistency_class);
+  const travel = travelMinutes(sample.truck_departure_time, sample.truck_arrival_time);
+  const travelLate = travel !== null && maxTruck !== null && travel > maxTruck;
+  const sets = setResults(specimens, sessions);
+  const fck = fckFor(sample.concrete_class, specimens[0]?.specimen_type ?? 'cube_150');
+  const groupRows = sameVolume.map((s) => ({ id: s.id, no: s.sample_no, result: setResults(s.sample_specimens, s.test_sessions).get(28) ?? null }));
+  const validGroup = groupRows.filter((g) => g.result?.valid && g.result.fci !== null).map((g) => g.result!.fci!);
+  const group = fck !== null ? evaluateGroup(validGroup, fck) : null;
 
   const fresh: { label: MessageKey; value: number | undefined; unit: string; digits: number }[] = [
     { label: 'samples.f.slump', value: fm.slump_mm, unit: 'mm', digits: 0 },
@@ -43,12 +74,27 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
     { label: 'samples.f.air', value: fm.air_content_pct, unit: '%', digits: 1 },
     { label: 'samples.f.freshDensity', value: fm.fresh_density_kg_m3, unit: 'kg/m³', digits: 0 },
   ];
+  const reasonKey: Record<SetResult['reason'], MessageKey> = {
+    ok: 'samples.setOk',
+    too_few: 'samples.setTooFew',
+    range: 'samples.setRange',
+    below_7_day: 'samples.setBelow7',
+  };
+  const result28 = sets.get(28)?.fci;
 
   return (
     <>
-      <Link href="/dashboard/samples" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
-        <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('samples.title')}
-      </Link>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/dashboard/samples" className="inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+          <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('samples.title')}
+        </Link>
+        <Link
+          href={`/dashboard/samples/${sample.id}/report`}
+          className="press inline-flex h-9 items-center gap-2 rounded-lg border border-concrete-300 bg-white px-3 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
+        >
+          <Icons.report width={16} height={16} /> {t('samples.report')}
+        </Link>
+      </div>
       {sp.created ? (
         <div className="mb-4">
           <Alert tone="success">{t('samples.created', { no: sample.sample_no })}</Alert>
@@ -59,19 +105,93 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
           <Alert tone="success">{t('samples.testedSaved', { age: sp.tested })}</Alert>
         </div>
       ) : null}
+      {slump === 'low' || slump === 'high' ? (
+        <div className="mb-4">
+          <Alert tone="error">{t(slump === 'low' ? 'samples.slumpLow' : 'samples.slumpHigh', { slump: fm.slump_mm ?? 0, cls: sample.consistency_class ?? '' })}</Alert>
+        </div>
+      ) : null}
+      {travelLate ? (
+        <div className="mb-4">
+          <Alert tone="warning">{t('samples.travelLate', { min: travel ?? 0, max: maxTruck ?? 0 })}</Alert>
+        </div>
+      ) : null}
+
       <PageBand
         image="/img/kupler.jpg"
         imagePosition="object-[70%_60%]"
         title={sample.sample_no}
-        description={[sample.concrete_class, sample.customer_name, sample.site_name, sample.structural_element].filter(Boolean).join(' · ')}
+        description={[sample.concrete_class, sample.consistency_class, sample.customer_name, sample.site_name, sample.structural_element].filter(Boolean).join(' · ')}
         stats={[
           { label: t('samples.f.sampledAt'), value: formatDate(locale, sample.sampled_at, 'short') },
           { label: t('samples.specimenCount'), value: specimens.length },
+          ...(result28 != null ? [{ label: t('samples.result28'), value: formatNumber(result28, locale, 1), suffix: 'MPa' }] : []),
         ]}
       />
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
+          <Card>
+            <CardHeader
+              title={t('samples.conformityTitle')}
+              description={t('samples.conformityIntro')}
+              action={
+                group && group.conformity !== 'no_data' ? (
+                  <Badge tone={group.conformity === 'conforming' ? 'success' : 'danger'}>{t(`samples.conf.${group.conformity}` as MessageKey)}</Badge>
+                ) : (
+                  <Badge tone="neutral">{t('samples.conf.no_data')}</Badge>
+                )
+              }
+            />
+            {fck === null ? (
+              <p className="text-sm text-concrete-500">{t('samples.noClass')}</p>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-sm text-graphite-700">{t('samples.fckLine', { cls: sample.concrete_class ?? '', fck })}</p>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[480px] text-sm">
+                    <thead className="text-left text-xs text-concrete-500">
+                      <tr className="border-b border-concrete-200">
+                        <th className="py-2 pr-3 font-medium">{t('samples.f.sampleNo')}</th>
+                        <th className="py-2 pr-3 font-medium">{t('samples.setResult28')}</th>
+                        <th className="py-2 pr-3 font-medium">{t('samples.setValidity')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="tabular divide-y divide-concrete-100">
+                      {groupRows.map((g) => (
+                        <tr key={g.id} className={g.id === sample.id ? 'bg-accent-50/50' : undefined}>
+                          <td className="py-2 pr-3">
+                            <Link href={`/dashboard/samples/${g.id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+                              {g.no}
+                            </Link>
+                          </td>
+                          <td className="py-2 pr-3 font-semibold text-graphite-900">{g.result?.fci != null ? `${formatNumber(g.result.fci, locale, 1)} MPa` : '—'}</td>
+                          <td className="py-2 pr-3 text-graphite-700">{g.result ? t(reasonKey[g.result.reason]) : t('samples.waiting28')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {group && group.n > 0 ? (
+                  <ul className="space-y-1 text-sm">
+                    {group.meanCriterion ? (
+                      <li className={group.meanCriterion.ok ? 'text-emerald-700' : 'text-red-700'}>
+                        {group.meanCriterion.ok ? '✓' : '✗'}{' '}
+                        {t('samples.crit1', { n: group.n, fcm: formatNumber(group.fcm ?? 0, locale, 1), req: formatNumber(group.meanCriterion.required, locale, 1) })}
+                      </li>
+                    ) : null}
+                    {group.minCriterion ? (
+                      <li className={group.minCriterion.ok ? 'text-emerald-700' : 'text-red-700'}>
+                        {group.minCriterion.ok ? '✓' : '✗'}{' '}
+                        {t('samples.crit2', { low: formatNumber(group.minCriterion.lowest, locale, 1), req: formatNumber(group.minCriterion.required, locale, 1) })}
+                      </li>
+                    ) : null}
+                  </ul>
+                ) : null}
+                <p className="text-xs text-concrete-500">{t('samples.volumeNote')}</p>
+              </div>
+            )}
+          </Card>
+
           <Card>
             <CardHeader
               title={t('samples.scheduleTitle')}
@@ -80,11 +200,10 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
             />
             <div className="space-y-5">
               {ages.map((age) => {
-                const group = specimens.filter((s) => s.planned_test_age_days === age);
+                const groupSpec = specimens.filter((s) => s.planned_test_age_days === age);
                 const due = dueOn(sample.sampled_at, age);
-                const values = group.map((g) => resultBySpecimen.get(g.id)?.r.calc_value).filter((v): v is number => v != null);
-                const mean = meanStrength(values);
-                const waiting = group.filter((g) => g.status === 'curing' || g.status === 'ready');
+                const set = sets.get(age);
+                const waiting = groupSpec.filter((g) => g.status === 'curing' || g.status === 'ready');
                 const session = sessions.find((s) => s.test_age_days === age);
                 const late = waiting.length > 0 && due < today;
                 return (
@@ -99,10 +218,13 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
-                        {mean !== null ? (
+                        {set?.fci != null ? (
                           <span className="text-right">
-                            <span className="block text-[11px] text-concrete-500">{t('samples.mean')}</span>
-                            <span className="font-display tabular text-2xl font-bold text-graphite-900">{formatNumber(mean, locale, 1)} MPa</span>
+                            <span className="block text-[11px] text-concrete-500">{t('samples.setResultShort')}</span>
+                            <span className={cx('font-display tabular text-2xl font-bold', set.valid ? 'text-graphite-900' : 'text-red-600')}>
+                              {formatNumber(set.fci, locale, 1)} MPa
+                            </span>
+                            {!set.valid ? <span className="block text-[11px] font-semibold text-red-600">{t(reasonKey[set.reason])}</span> : null}
                           </span>
                         ) : null}
                         {canTest && waiting.length > 0 ? (
@@ -129,21 +251,31 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                         </tr>
                       </thead>
                       <tbody className="tabular divide-y divide-concrete-100">
-                        {group.map((g) => {
+                        {groupSpec.map((g) => {
                           const hit = resultBySpecimen.get(g.id);
                           const raw = hit?.r.raw_measurements as { max_load_kn?: number } | undefined;
                           const det = hit?.r.calc_details as { densityKgM3?: number | null } | null | undefined;
+                          const out = hit?.r.status === 'invalidated';
                           return (
-                            <tr key={g.id}>
-                              <td className="px-4 py-2 font-semibold text-graphite-800">{g.specimen_no}</td>
-                              <td className="px-4 py-2 text-graphite-700">{t(`samples.types.${g.specimen_type}` as MessageKey)}</td>
-                              <td className="px-4 py-2 text-graphite-700">{raw?.max_load_kn != null ? `${formatNumber(raw.max_load_kn, locale, 1)} kN` : '—'}</td>
-                              <td className="px-4 py-2 font-semibold text-graphite-900">
+                            <tr key={g.id} className={out ? 'text-concrete-400' : undefined}>
+                              <td className="px-4 py-2 font-semibold">{g.specimen_no}</td>
+                              <td className="px-4 py-2">{t(`samples.types.${g.specimen_type}` as MessageKey)}</td>
+                              <td className="px-4 py-2">{raw?.max_load_kn != null ? `${formatNumber(raw.max_load_kn, locale, 1)} kN` : '—'}</td>
+                              <td className={cx('px-4 py-2 font-semibold', out ? 'line-through' : 'text-graphite-900')}>
                                 {hit?.r.calc_value != null ? `${formatNumber(hit.r.calc_value, locale, 1)} MPa` : '—'}
                               </td>
-                              <td className="px-4 py-2 text-graphite-700">{det?.densityKgM3 ? `${det.densityKgM3} kg/m³` : '—'}</td>
+                              <td className="px-4 py-2">{det?.densityKgM3 ? `${det.densityKgM3} kg/m³` : '—'}</td>
                               <td className="px-4 py-2">
-                                <Badge tone={g.status === 'tested' ? 'success' : 'neutral'}>{t(`samples.specimenStatus.${g.status}` as MessageKey)}</Badge>
+                                {out ? (
+                                  <span className="text-xs">
+                                    {t('samples.excludedBadge')}: {hit?.r.invalidation_reason}
+                                  </span>
+                                ) : (
+                                  <span className="flex flex-wrap items-center gap-2">
+                                    <Badge tone={g.status === 'tested' ? 'success' : 'neutral'}>{t(`samples.specimenStatus.${g.status}` as MessageKey)}</Badge>
+                                    {hit && canTest && session?.status !== 'approved' ? <ExcludeButton id={hit.r.id} /> : null}
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           );
@@ -154,7 +286,6 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                 );
               })}
             </div>
-            <p className="mt-4 text-xs text-concrete-500">{t('samples.conformityLater')}</p>
           </Card>
         </div>
 
@@ -165,12 +296,23 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
               {fresh.map((f) => (
                 <div key={f.label}>
                   <dt className="text-xs text-concrete-500">{t(f.label)}</dt>
-                  <dd className="font-display tabular text-xl font-bold text-graphite-900">
+                  <dd
+                    className={cx(
+                      'font-display tabular text-xl font-bold',
+                      f.label === 'samples.f.slump' && (slump === 'low' || slump === 'high') ? 'text-red-600' : 'text-graphite-900',
+                    )}
+                  >
                     {f.value != null ? `${formatNumber(f.value, locale, f.digits)} ${f.unit}` : '—'}
                   </dd>
                 </div>
               ))}
             </dl>
+            {sample.consistency_class ? (
+              <p className="mt-3 text-xs text-concrete-500">
+                {t('samples.f.consistency')}: {sample.consistency_class}
+                {slump === 'ok' ? ` · ${t('samples.slumpOk')}` : ''}
+              </p>
+            ) : null}
           </Card>
           <Card>
             <CardHeader title={t('samples.sectionSample')} />
@@ -183,7 +325,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                   ['samples.f.truckPlate', sample.truck_plate],
                   ['samples.f.truckTime', sample.truck_departure_time?.slice(0, 5) ?? null],
                   ['samples.f.truckArrival', sample.truck_arrival_time?.slice(0, 5) ?? null],
-                  ['samples.travelTime', travel],
+                  ['samples.travelTime', travel !== null ? t('samples.minutes', { min: travel }) : null],
                   ['samples.f.element', sample.structural_element],
                   ['samples.f.location', sample.sampling_location],
                   ['aggregate.f.notes', sample.notes],
@@ -191,7 +333,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
               ).map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 border-b border-concrete-100 pb-2 last:border-0">
                   <dt className="text-concrete-500">{t(label)}</dt>
-                  <dd className="text-right font-medium text-graphite-900">{value ?? '—'}</dd>
+                  <dd className={cx('text-right font-medium', label === 'samples.travelTime' && travelLate ? 'text-amber-700' : 'text-graphite-900')}>{value ?? '—'}</dd>
                 </div>
               ))}
             </dl>

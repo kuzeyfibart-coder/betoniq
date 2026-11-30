@@ -10,7 +10,7 @@ import { initialFormState } from '@/lib/form-state';
 import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 import { selectClass } from '../aggregate/aggregate-forms';
-import { CONCRETE_CLASS_OPTIONS, FreshFields } from '../samples/new/sample-form';
+import { CONCRETE_CLASS_OPTIONS, CONSISTENCY_OPTIONS, FreshFields } from '../samples/new/sample-form';
 
 export function FieldForm({ plants, now }: { plants: { id: string; name: string }[]; now: string }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -51,6 +51,16 @@ export function FieldForm({ plants, now }: { plants: { id: string; name: string 
             {CONCRETE_CLASS_OPTIONS.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('samples.f.consistency')} name="consistency_class" error={m(e.consistency_class)} hint={t('samples.consistencyHint')}>
+          <select id="consistency_class" name="consistency_class" defaultValue="" className={selectClass}>
+            <option value="">—</option>
+            {CONSISTENCY_OPTIONS.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
               </option>
             ))}
           </select>
