@@ -9,6 +9,7 @@ import { signOutAction } from '@/app/actions/auth';
 import { selectCompanyAction } from '@/app/actions/company';
 import { acceptInvitationAction, declineInvitationAction } from '@/app/actions/onboarding';
 import { SubmitButton } from '@/components/submit-button';
+import { MixerArt } from '@/components/illustrations';
 import { SplitShell } from '@/components/split-shell';
 import { Alert, Avatar, Card, Skeleton } from '@/components/ui';
 import { getMyCompanies, getMyInvitations, requireUser } from '@/lib/auth';
@@ -57,6 +58,9 @@ async function CompanyList() {
     if (invitations.length === 0) redirect('/onboarding');
     return (
       <Card>
+        <div className="mb-4 h-24 w-40">
+          <MixerArt />
+        </div>
         <h2 className="text-base font-semibold text-graphite-900">Henüz aktif bir şirketiniz yok</h2>
         <p className="mt-2 text-sm text-concrete-500">
           {user.email} hesabına gelen daveti kabul edebilir veya{' '}

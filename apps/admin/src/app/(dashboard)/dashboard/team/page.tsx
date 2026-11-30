@@ -2,6 +2,7 @@ import type { CompanyMember } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { CrewArt, EmptyState } from '@/components/illustrations';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -46,13 +47,22 @@ async function TeamContent() {
               <MemberRow key={m.membership_id} member={m} plants={plants ?? []} canManage={canManage} isSelf={m.user_id === user.id} />
             ))}
           </ul>
+          {list.length <= 1 ? (
+            <div className="mt-6">
+              <EmptyState
+                art={<CrewArt />}
+                title="Henüz ekip arkadaşınız yok"
+                text={canManage ? 'Laborant, saha teknisyeni ve kalite sorumlusunu davet edin; her biri kendi yetkisiyle çalışır.' : 'Ekip arkadaşlarınızı şirket yöneticiniz davet eder.'}
+              />
+            </div>
+          ) : null}
         </Card>
         <Card className="xl:sticky xl:top-24">
           <CardHeader title="Personel davet et" description="Davet 7 gün geçerlidir. Kabul edilene kadar şirket verisine erişim olmaz." />
           {canManage ? (
             <InviteForm plants={plants ?? []} />
           ) : (
-            <Alert tone="info">Personel davet etmek için Şirket Yöneticisi yetkisi gerekir.</Alert>
+            <EmptyState art={<CrewArt />} title="Yönetici yetkisi gerekir" text="Personel davet etmek şirket yöneticisinin işidir." />
           )}
         </Card>
       </div>

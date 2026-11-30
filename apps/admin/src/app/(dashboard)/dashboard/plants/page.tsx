@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { CrewArt, EmptyState, MixerArt } from '@/components/illustrations';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -44,7 +45,11 @@ async function PlantsContent() {
         <Card className="xl:col-span-2">
           <CardHeader title="Tesis listesi" description="Arşivlenen tesisin geçmiş kayıtları silinmez." />
           {plants.length === 0 ? (
-            <p className="text-sm text-concrete-500">Henüz tesis yok. Sağdaki formdan ilk tesisinizi ekleyin.</p>
+            <EmptyState
+              art={<MixerArt />}
+              title="Henüz tesis yok"
+              text={canManage ? 'Sağdaki formdan ilk tesisinizi ekleyin; numuneler ve kayıtlar tesise bağlı tutulur.' : 'Tesisleri şirket yöneticiniz ekler.'}
+            />
           ) : (
             <ul className="divide-y divide-concrete-200">
               {plants.map((p) => (
@@ -56,7 +61,7 @@ async function PlantsContent() {
         <Card className="xl:sticky xl:top-24">
           <CardHeader title="Yeni tesis" description="Tesis, şube veya laboratuvar ekleyin." />
           {!canManage ? (
-            <Alert tone="info">Tesis eklemek için Şirket Yöneticisi yetkisi gerekir.</Alert>
+            <EmptyState art={<CrewArt />} title="Yönetici yetkisi gerekir" text="Tesis eklemek ve düzenlemek şirket yöneticisinin işidir." />
           ) : atLimit ? (
             <Alert tone="warning">Planınızın tesis sınırına ulaştınız. Yeni tesis için bir tesisi arşivleyin veya planınızı yükseltin.</Alert>
           ) : (
