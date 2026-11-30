@@ -726,6 +726,7 @@ export type Database = {
       }
       deliveries: {
         Row: {
+          arrived_at: string | null
           company_id: string
           concrete_class: string | null
           consistency_class: string | null
@@ -738,19 +739,19 @@ export type Database = {
           delivery_no: string
           driver_name: string | null
           id: string
-          recipe_id: string | null
-          arrived_at: string | null
           notes: string | null
           plant_id: string
           project_id: string | null
           pump_used: boolean | null
           quantity_m3: number | null
+          recipe_id: string | null
           status: string
           truck_plate: string | null
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          arrived_at?: string | null
           company_id: string
           concrete_class?: string | null
           consistency_class?: string | null
@@ -763,19 +764,19 @@ export type Database = {
           delivery_no: string
           driver_name?: string | null
           id?: string
-          recipe_id?: string | null
-          arrived_at?: string | null
           notes?: string | null
           plant_id: string
           project_id?: string | null
           pump_used?: boolean | null
           quantity_m3?: number | null
+          recipe_id?: string | null
           status?: string
           truck_plate?: string | null
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          arrived_at?: string | null
           company_id?: string
           concrete_class?: string | null
           consistency_class?: string | null
@@ -788,13 +789,12 @@ export type Database = {
           delivery_no?: string
           driver_name?: string | null
           id?: string
-          recipe_id?: string | null
-          arrived_at?: string | null
           notes?: string | null
           plant_id?: string
           project_id?: string | null
           pump_used?: boolean | null
           quantity_m3?: number | null
+          recipe_id?: string | null
           status?: string
           truck_plate?: string | null
           updated_at?: string
@@ -842,6 +842,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["company_id", "customer_id", "id"]
+          },
+          {
+            foreignKeyName: "deliveries_recipe_fk"
+            columns: ["company_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["company_id", "id"]
           },
           {
             foreignKeyName: "deliveries_updated_by_fkey"
@@ -1982,87 +1989,123 @@ export type Database = {
       }
       recipes: {
         Row: {
-          id: string
-          company_id: string
-          plant_id: string | null
-          code: string
-          name: string | null
-          concrete_class: string
-          consistency_class: string | null
-          exposure_class: string | null
-          dmax_mm: number | null
-          cement_type: string | null
+          aggregates: Json
           cement_kg: number | null
-          water_kg: number | null
-          mineral_admixture: string | null
-          mineral_admixture_kg: number | null
+          cement_type: string | null
           chemical_admixture: string | null
           chemical_admixture_kg: number | null
-          aggregates: Json
-          notes: string | null
-          is_active: boolean
+          code: string
+          company_id: string
+          concrete_class: string
+          consistency_class: string | null
+          created_at: string
+          created_by: string | null
           deleted_at: string | null
           deleted_by: string | null
-          created_at: string
+          dmax_mm: number | null
+          exposure_class: string | null
+          id: string
+          is_active: boolean
+          mineral_admixture: string | null
+          mineral_admixture_kg: number | null
+          name: string | null
+          notes: string | null
+          plant_id: string | null
           updated_at: string
-          created_by: string | null
           updated_by: string | null
+          water_kg: number | null
         }
         Insert: {
-          id?: string
-          company_id: string
-          plant_id?: string | null
+          aggregates?: Json
+          cement_kg?: number | null
+          cement_type?: string | null
+          chemical_admixture?: string | null
+          chemical_admixture_kg?: number | null
           code: string
-          name?: string | null
+          company_id: string
           concrete_class: string
           consistency_class?: string | null
-          exposure_class?: string | null
-          dmax_mm?: number | null
-          cement_type?: string | null
-          cement_kg?: number | null
-          water_kg?: number | null
-          mineral_admixture?: string | null
-          mineral_admixture_kg?: number | null
-          chemical_admixture?: string | null
-          chemical_admixture_kg?: number | null
-          aggregates?: Json
-          notes?: string | null
-          is_active?: boolean
+          created_at?: string
+          created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          created_at?: string
+          dmax_mm?: number | null
+          exposure_class?: string | null
+          id?: string
+          is_active?: boolean
+          mineral_admixture?: string | null
+          mineral_admixture_kg?: number | null
+          name?: string | null
+          notes?: string | null
+          plant_id?: string | null
           updated_at?: string
-          created_by?: string | null
           updated_by?: string | null
+          water_kg?: number | null
         }
         Update: {
-          id?: string
-          company_id?: string
-          plant_id?: string | null
-          code?: string
-          name?: string | null
-          concrete_class?: string
-          consistency_class?: string | null
-          exposure_class?: string | null
-          dmax_mm?: number | null
-          cement_type?: string | null
+          aggregates?: Json
           cement_kg?: number | null
-          water_kg?: number | null
-          mineral_admixture?: string | null
-          mineral_admixture_kg?: number | null
+          cement_type?: string | null
           chemical_admixture?: string | null
           chemical_admixture_kg?: number | null
-          aggregates?: Json
-          notes?: string | null
-          is_active?: boolean
+          code?: string
+          company_id?: string
+          concrete_class?: string
+          consistency_class?: string | null
+          created_at?: string
+          created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          created_at?: string
+          dmax_mm?: number | null
+          exposure_class?: string | null
+          id?: string
+          is_active?: boolean
+          mineral_admixture?: string | null
+          mineral_admixture_kg?: number | null
+          name?: string | null
+          notes?: string | null
+          plant_id?: string | null
           updated_at?: string
-          created_by?: string | null
           updated_by?: string | null
+          water_kg?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "recipes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_deleted_by_fkey"
+            columns: ["deleted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_plant_fk"
+            columns: ["company_id", "plant_id"]
+            isOneToOne: false
+            referencedRelation: "plants"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "recipes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       report_runs: {
         Row: {
