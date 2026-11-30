@@ -27,7 +27,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="relative flex h-full flex-col justify-between p-12">
           <BrandMark inverted />
           <div className="max-w-lg space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-400">Betonunuzun zekâsı</p>
+            <p className="text-sm font-medium text-accent-400">Betonunuzun zekâsı</p>
             <h1 className="text-4xl leading-tight font-bold xl:text-5xl">Numuneden rapora, tüm kalite süreciniz tek platformda.</h1>
             <p className="text-base leading-7 text-concrete-200">
               Hazır beton tesisleri ve laboratuvarlar için numune, kırım, saha ve DÖF takibi.

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { Alert, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -26,41 +26,52 @@ async function PlantsContent() {
   const max = subscription?.max_plants ?? null;
   const atLimit = max !== null && active >= max;
 
+  const archived = plants.length - active;
+
   return (
-    <div className="grid gap-6 xl:grid-cols-3">
-      <Card className="xl:col-span-2">
-        <CardHeader title="Tesis listesi" description={`${active} aktif tesis${max ? ` · planınız en fazla ${max} aktif tesise izin veriyor` : ''}`} />
-        {plants.length === 0 ? (
-          <p className="text-sm text-concrete-500">Henüz tesis yok.</p>
-        ) : (
-          <ul className="divide-y divide-concrete-200">
-            {plants.map((p) => (
-              <PlantRow key={p.id} plant={p} canManage={canManage} />
-            ))}
-          </ul>
-        )}
-      </Card>
-      <Card>
-        <CardHeader title="Yeni tesis" description="Tesis, şube veya laboratuvar" />
-        {!canManage ? (
-          <Alert tone="info">Tesis eklemek için Şirket Yöneticisi yetkisi gerekir.</Alert>
-        ) : atLimit ? (
-          <Alert tone="warning">Planınızın tesis sınırına ulaştınız. Yeni tesis için bir tesisi arşivleyin veya planınızı yükseltin.</Alert>
-        ) : (
-          <NewPlantForm />
-        )}
-      </Card>
-    </div>
+    <>
+      <PageBand
+        image="/img/mikser-santiye.jpg"
+        imagePosition="object-[center_45%]"
+        title="Tesisler"
+        description="Hazır beton tesisleriniz, şubeleriniz ve laboratuvarlarınız. Numuneler ve kayıtlar tesise bağlı tutulur."
+        stats={[
+          { label: 'Aktif tesis', value: active, suffix: max ? `/ ${max}` : undefined },
+          { label: 'Arşivde', value: archived },
+        ]}
+      />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader title="Tesis listesi" description="Arşivlenen tesisin geçmiş kayıtları silinmez." />
+          {plants.length === 0 ? (
+            <p className="text-sm text-concrete-500">Henüz tesis yok. Sağdaki formdan ilk tesisinizi ekleyin.</p>
+          ) : (
+            <ul className="divide-y divide-concrete-200">
+              {plants.map((p) => (
+                <PlantRow key={p.id} plant={p} canManage={canManage} />
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card className="xl:sticky xl:top-24">
+          <CardHeader title="Yeni tesis" description="Tesis, şube veya laboratuvar ekleyin." />
+          {!canManage ? (
+            <Alert tone="info">Tesis eklemek için Şirket Yöneticisi yetkisi gerekir.</Alert>
+          ) : atLimit ? (
+            <Alert tone="warning">Planınızın tesis sınırına ulaştınız. Yeni tesis için bir tesisi arşivleyin veya planınızı yükseltin.</Alert>
+          ) : (
+            <NewPlantForm />
+          )}
+        </Card>
+      </div>
+    </>
   );
 }
 
 export default function PlantsPage() {
   return (
-    <>
-      <PageHeader title="Tesisler" description="Şirketinize bağlı tesis ve şubeler" />
-      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-        <PlantsContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+      <PlantsContent />
+    </Suspense>
   );
 }

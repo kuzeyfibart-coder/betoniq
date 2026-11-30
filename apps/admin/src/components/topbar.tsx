@@ -18,18 +18,19 @@ export async function Topbar() {
       <div className="flex min-w-0 items-center gap-3">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
-          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-md border border-concrete-200 object-contain" />
+          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-concrete-200 object-contain" />
         ) : null}
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-graphite-900">{name}</p>
           <p className="truncate text-xs text-concrete-500">
-            {companyTypeLabel(company.company_type)} · {ROLE_LABELS[company.role]}
+            {ROLE_LABELS[company.role]}
+            <span className="hidden sm:inline">, {companyTypeLabel(company.company_type).toLocaleLowerCase('tr-TR')}</span>
           </p>
         </div>
         {companies.length > 1 ? (
           <Link
             href="/select-company"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-concrete-300 px-2.5 py-1.5 text-xs font-medium text-graphite-700 hover:bg-concrete-100"
+            className="press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-concrete-300 px-2.5 py-1.5 text-xs font-medium text-graphite-700 hover:bg-concrete-100"
           >
             <Icons.swap width={14} height={14} />
             Şirket değiştir
@@ -44,7 +45,7 @@ export async function Topbar() {
         <form action={signOutAction}>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-graphite-700 hover:bg-concrete-100"
+            className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-graphite-700 hover:bg-concrete-100"
           >
             <Icons.logout width={18} height={18} />
             <span className="hidden md:inline">Çıkış</span>

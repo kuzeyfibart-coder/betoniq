@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { ComponentProps, ReactNode } from 'react';
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
@@ -5,14 +6,14 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('rounded-lg border border-concrete-200 bg-white p-6 shadow-sm', className)}>{children}</section>;
+  return <section className={cx('rounded-2xl border border-concrete-200 bg-white p-6', className)}>{children}</section>;
 }
 
 export function CardHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-base font-semibold text-graphite-900">{title}</h2>
+        <h2 className="text-lg font-bold text-graphite-900">{title}</h2>
         {description ? <p className="mt-1 text-sm text-concrete-500">{description}</p> : null}
       </div>
       {action}
@@ -47,7 +48,7 @@ export function Button({
   return (
     <button
       className={cx(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+        'press inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70',
         buttonVariants[variant],
         className,
       )}
@@ -122,14 +123,17 @@ export function Alert({ tone, children }: { tone: 'error' | 'success' | 'info' |
   );
 }
 
-export function Badge({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
+const badgeTones = {
+  accent: { pill: 'bg-accent-100 text-accent-700', dot: 'bg-accent-500' },
+  success: { pill: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
+  warning: { pill: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
+  neutral: { pill: 'bg-concrete-100 text-concrete-500', dot: 'bg-concrete-400' },
+} as const;
+
+export function Badge({ children, tone = 'accent' }: { children: ReactNode; tone?: keyof typeof badgeTones }) {
   return (
-    <span
-      className={cx(
-        'inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
-        tone === 'accent' ? 'bg-accent-100 text-accent-600' : 'bg-concrete-100 text-concrete-500',
-      )}
-    >
+    <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium', badgeTones[tone].pill)}>
+      <span className={cx('h-1.5 w-1.5 rounded-full', badgeTones[tone].dot)} aria-hidden="true" />
       {children}
     </span>
   );
@@ -161,5 +165,106 @@ export function BrandMark({ inverted = false }: { inverted?: boolean }) {
         Beton<span className={inverted ? 'text-accent-500' : 'text-accent-600'}>IQ</span>
       </span>
     </div>
+  );
+}
+
+/** Initials avatar (Turkish-aware upper-casing). */
+export function Avatar({ name, muted = false, size = 40 }: { name: string; muted?: boolean; size?: number }) {
+  const initials =
+    name
+      .split(/[\s@._-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toLocaleUpperCase('tr-TR'))
+      .join('') || '?';
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className={cx(
+        'font-display inline-flex shrink-0 items-center justify-center rounded-full text-sm font-bold',
+        muted ? 'bg-concrete-100 text-concrete-400' : 'bg-graphite-900 text-accent-400',
+      )}
+    >
+      {initials}
+    </span>
+  );
+}
+
+/**
+ * The strength curve (dayanım eğrisi): concrete strength gain from day 0 to day 28,
+ * drawn once along the bottom of a page band. Points mark 7 and 28 days.
+ */
+export function StrengthCurve() {
+  return (
+    <div className="strength-curve pointer-events-none absolute inset-x-0 bottom-0 h-12" aria-hidden="true">
+      <svg viewBox="0 0 1000 48" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <defs>
+          <linearGradient id="strength-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#21c4c4" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#21c4c4" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5 V48 H0 Z" fill="url(#strength-fill)" />
+        <path
+          className="curve"
+          pathLength={1}
+          d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5"
+          fill="none"
+          stroke="#c8f04a"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="point point-7 absolute h-2 w-2 rounded-full bg-lime-400 ring-4 ring-lime-400/20" style={{ left: 'calc(25% - 4px)', top: 'calc(16.6px - 4px)' }} />
+      <span className="point point-28 absolute h-2 w-2 rounded-full bg-lime-400 ring-4 ring-lime-400/20" style={{ left: 'calc(98.5% - 4px)', top: '0.5px' }} />
+    </div>
+  );
+}
+
+export type BandStat = { label: string; value: ReactNode; suffix?: string };
+
+/** Page opening: subject photograph, title, real figures, and the strength curve. */
+export function PageBand({
+  image,
+  imagePosition = 'object-center',
+  title,
+  description,
+  stats,
+  actions,
+}: {
+  image: string;
+  imagePosition?: string;
+  title: string;
+  description?: string;
+  stats?: BandStat[];
+  actions?: ReactNode;
+}) {
+  return (
+    <section className="relative mb-8 overflow-hidden rounded-2xl bg-graphite-950 text-white">
+      <Image src={image} alt="" fill loading="eager" sizes="(min-width: 1280px) 1200px, 100vw" className={cx('object-cover', imagePosition)} />
+      <div className="absolute inset-0 bg-linear-to-r from-graphite-950 via-graphite-950/85 to-graphite-950/35" />
+      <div className="relative flex min-h-56 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-xl">
+          <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+          {description ? <p className="mt-2 text-sm leading-6 text-concrete-200">{description}</p> : null}
+          {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
+        </div>
+        {stats && stats.length > 0 ? (
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt className="text-xs text-concrete-300">{s.label}</dt>
+                <dd className="font-display tabular mt-1 text-3xl font-bold">
+                  {s.value}
+                  {s.suffix ? <span className="ml-1 text-base font-medium text-concrete-300">{s.suffix}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+      <StrengthCurve />
+    </section>
   );
 }

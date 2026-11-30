@@ -8,6 +8,22 @@
 - **Kaynak dosyalar:** `brand/*.svg`. PNG'ler `node scripts/render-brand.mjs` ile üretilir. Elle PNG düzenlenmez.
 - **Kelime işareti:** "Beton" + camgöbeği "IQ", Space Grotesk 700. Alt slogan: *Betonunuzun zekâsı.*
 
+## İmza öğe: dayanım eğrisi
+
+Betonun 28 gün içinde dayanım kazanmasını anlatan eğri: ilk günlerde hızlı yükselir, 28 güne doğru yatışır. 7. ve 28. gün noktaları işaretlidir. Simgedeki yükselen limon çizgiyle aynı fikirdir.
+
+- **Nerede:** Her sayfanın üstündeki fotoğraf bandının alt kenarında, giriş ve kurulum ekranlarındaki fotoğrafın altında (web ve mobil).
+- **Hareket:** Web'de sayfa açılınca bir kez çizilir. "Hareketi azalt" ayarı açıksa sabit durur.
+- **Kural:** Süs olarak çoğaltılmaz. Sayfa başına bir tane olur.
+
+## Tasarım kuralları
+
+- **Etiketler:** Büyük harfle yazılmaz, cümle düzeninde yazılır.
+- **Bilgi satırları:** "A · B · C" şeklinde birleştirilmez; her bilgi kendi satırında durur.
+- **Sayılar:** Gerçek veridir (kullanıcı sayısı, kalan gün). Uydurma istatistik gösterilmez.
+- **Etkileşim:** Düğmeler tıklanınca hafifçe basılır, bağlantılı kartlar üzerine gelince 2 px yükselir, fotoğraflar çerçevesinde %3 büyür.
+- **Numaralı işaretler:** Yalnızca gerçekten sıralı adımlarda kullanılır (kurulum adımları, abonelik alma adımları).
+
 ## Renkler
 
 | Ad | Değer | Kullanım |
@@ -50,11 +66,13 @@ Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
 
 | Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
 | --- | --- | --- | --- | --- |
-| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
-| `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
+| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı, Abonelik bandı (web + mobil) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
+| `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama ve Profil bandı, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
 | `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
 | `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | "Saha kontrol" kartı (web + mobil), mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
-| `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | Mobil şifre sıfırlama ekranı | d c | https://unsplash.com/photos/rnqRdfYyywM |
+| `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | Web Ekip bandı, mobil şifre sıfırlama ve Profil | d c | https://unsplash.com/photos/rnqRdfYyywM |
+| `mikser-santiye` | Şantiyede transmikser (yukarıdan) | Web Tesisler bandı | CHUTTERSNAP | https://unsplash.com/photos/PF1daJne7lA |
+| `beton-doku` | Gri beton yüzey dokusu | Web Şirket ayarları bandı | Colin Watts | https://unsplash.com/photos/PcmXTjoM84Q |
 
 ### B. Pexels fotoğrafları (lisansı belli)
 
@@ -66,8 +84,8 @@ Lisans: https://www.pexels.com/license/. İndirme tarihi: 2026-11-30.
 
 | Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
 | --- | --- | --- | --- | --- |
-| `kupler` | Üst üste yığılmış beton küp bloklar | "Numuneler" kartı (web + mobil) | Juan García | https://www.pexels.com/photo/40188545/ |
-| `mikser-oluk` | Transmikser oluğundan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı (web + mobil) | Life Of Pix | https://www.pexels.com/photo/2469/ |
+| `kupler` | Üst üste yığılmış beton küp bloklar | "Numuneler" kartı, şirket seçimi ekranı (web + mobil) | Juan García | https://www.pexels.com/photo/40188545/ |
+| `mikser-oluk` | Transmikser oluğundan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı, şirket kurulumu ekranı (web + mobil) | Life Of Pix | https://www.pexels.com/photo/2469/ |
 | `lab-sicaklik` | Taze betonun sıcaklığının dijital termometreyle ölçülmesi (yalnızca eller) | "Laboratuvar" kartı (web + mobil) | SÀI GÒN CÔNG TY CP SẢN XUẤT - THƯƠNG MẠI | https://www.pexels.com/photo/31945566/ |
 
 ### Kaldırılan fotoğraflar

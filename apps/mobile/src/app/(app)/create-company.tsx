@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Brand, Button, Card, Muted, Notice, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { useCompany } from '@/providers/company-provider';
 
 /** Self-service company set-up (the trial starts when the company is created). */
@@ -40,8 +41,14 @@ export default function CreateCompanyScreen() {
   }
 
   return (
-    <Screen dark>
-      <Brand subtitle="Şirket kurulumu" />
+    <Screen
+      dark
+      hero={
+        <PhotoHero source={photos.mixerChute} height={240}>
+          <Brand subtitle="Şirket kurulumu" />
+        </PhotoHero>
+      }
+    >
       <Card>
         <Text style={styles.heading}>Şirketinizi oluşturun</Text>
         <Muted>Şirketinizi oluşturduğunuzda 14 günlük ücretsiz deneme süreniz başlar.</Muted>

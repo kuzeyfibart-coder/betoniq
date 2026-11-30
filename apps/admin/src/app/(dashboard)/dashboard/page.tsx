@@ -61,7 +61,7 @@ async function WelcomeHero() {
       <div className="absolute inset-0 bg-linear-to-r from-graphite-950 via-graphite-950/85 to-graphite-950/30" />
       <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Hoş geldiniz</p>
+          <p className="text-sm font-medium text-accent-400">Hoş geldiniz</p>
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{name}</h1>
           <p className="mt-2 text-sm leading-6 text-concrete-200">
             {ROLE_LABELS[company.role]} olarak oturum açtınız. Ekibinizi ve tesislerinizi kurun; kalite modülleri geldikçe burada
@@ -150,7 +150,7 @@ export default function DashboardPage() {
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                className={`object-cover ${m.position} transition-transform duration-500 group-hover:scale-105`}
+                className={`object-cover ${m.position} transition-transform duration-500 group-hover:scale-[1.03]`}
               />
               <div className="absolute inset-0 bg-linear-to-t from-graphite-950 via-graphite-950/70 to-graphite-950/10" />
               <span className="absolute top-3 right-3 rounded-full bg-graphite-950/70 px-2.5 py-1 text-[11px] font-semibold text-accent-400 backdrop-blur-sm">

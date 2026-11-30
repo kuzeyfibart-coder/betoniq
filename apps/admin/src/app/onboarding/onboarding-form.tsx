@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 
 import { createCompanyAction } from '@/app/actions/onboarding';
 import { SubmitButton } from '@/components/submit-button';
+import { StepHeading } from '@/components/split-shell';
 import { Alert, Card, Field, Input, cx } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
 
@@ -17,7 +18,7 @@ export function OnboardingForm() {
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
 
       <Card>
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-accent-600">1 · Şirketiniz</p>
+        <StepHeading step={1} title="Şirketiniz" description="Raporlarda ve ekibinize giden davetlerde bu ad görünür." />
         <div className="space-y-4">
           <Field label="Şirket adı" name="name" error={e.name}>
             <Input name="name" placeholder="Örn. Tarsus İmar Hazır Beton" required invalid={Boolean(e.name)} />
@@ -29,8 +30,8 @@ export function OnboardingForm() {
                 <label
                   key={t}
                   className={cx(
-                    'flex cursor-pointer items-center gap-3 rounded-md border border-concrete-300 px-4 py-3 text-sm font-medium text-graphite-800',
-                    'has-[:checked]:border-accent-500 has-[:checked]:bg-accent-100',
+                    'press flex cursor-pointer items-center gap-3 rounded-xl border border-concrete-300 bg-white px-4 py-3 text-sm font-medium text-graphite-800 hover:border-concrete-400',
+                    'has-[:checked]:border-accent-500 has-[:checked]:bg-accent-100 has-[:checked]:ring-2 has-[:checked]:ring-accent-500/20',
                   )}
                 >
                   <input type="radio" name="company_type" value={t} defaultChecked={i === 0} className="accent-accent-500" />
@@ -52,7 +53,7 @@ export function OnboardingForm() {
       </Card>
 
       <Card>
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-accent-600">2 · İlk tesisiniz</p>
+        <StepHeading step={2} title="İlk tesisiniz" description="Numuneler ve kayıtlar tesise bağlı tutulur." />
         <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
           <Field label="Tesis adı" name="plant_name" error={e.plant_name}>
             <Input name="plant_name" defaultValue="Merkez Tesis" required invalid={Boolean(e.plant_name)} />

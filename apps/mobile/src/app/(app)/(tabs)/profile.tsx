@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, LoadingView, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
+import { Button, Card, LoadingView, Muted, Notice, PhotoBand, Screen, TextField } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
@@ -116,7 +117,12 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <Title>Profil</Title>
+      <PhotoBand
+        source={photos.bootsSlab}
+        title={form.full_name || 'Profil'}
+        subtitle={session?.user.email ?? undefined}
+        stats={activeCompany ? [{ label: 'Rolünüz', value: ROLE_LABELS[activeCompany.role] }] : undefined}
+      />
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
 
       <Card>
@@ -169,6 +175,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   section: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
   infoRow: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.concrete100 },
-  infoLabel: { fontSize: fontSize.xs, color: colors.concrete500, textTransform: 'uppercase', letterSpacing: 0.5 },
-  infoValue: { fontSize: fontSize.md, color: colors.graphite900, fontWeight: '600' },
+  infoLabel: { fontSize: fontSize.xs, color: colors.concrete400, fontFamily: fonts.body },
+  infoValue: { fontSize: fontSize.md, color: colors.graphite900, fontFamily: fonts.bodySemibold },
 });

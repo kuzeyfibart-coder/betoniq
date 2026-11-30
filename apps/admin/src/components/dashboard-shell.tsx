@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react';
 
 import { Icons } from './icons';
 import { NAVIGATION } from './navigation';
-import { Badge, BrandMark, cx } from './ui';
+import { BrandMark, cx } from './ui';
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -14,7 +14,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Ana menü" className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
       {NAVIGATION.map((section) => (
         <div key={section.title}>
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-concrete-500">{section.title}</p>
+          <p className="px-3 pb-2 text-xs font-medium text-concrete-400">{section.title}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = Icons[item.icon];
@@ -25,11 +25,11 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     <span
                       aria-disabled="true"
                       title="Bu modül sonraki sürümde eklenecek"
-                      className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm text-concrete-500"
+                      className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-concrete-500/80"
                     >
                       <Icon />
                       <span className="flex-1">{item.label}</span>
-                      <Badge tone="neutral">Yakında</Badge>
+                      <span className="text-[11px] text-concrete-500">yakında</span>
                     </span>
                   </li>
                 );
@@ -41,11 +41,11 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cx(
-                      'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                      active ? 'bg-graphite-800 text-white' : 'text-concrete-300 hover:bg-graphite-800/60 hover:text-white',
+                      'relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      active ? 'bg-white/[0.07] text-white' : 'text-concrete-300 hover:bg-white/[0.04] hover:text-white',
                     )}
                   >
-                    {active ? <span className="absolute inset-y-1 left-0 w-1 rounded-r bg-accent-500" /> : null}
+                    {active ? <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-accent-500 shadow-[0_0_12px_rgb(33_196_196/0.6)]" /> : null}
                     <Icon />
                     {item.label}
                   </Link>

@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Brand, Button, Card, Muted, Notice, Screen } from '@/components/ui';
+import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 
@@ -71,8 +72,14 @@ export default function SelectCompanyScreen() {
   }
 
   return (
-    <Screen dark>
-      <Brand subtitle="Şirket seçimi" />
+    <Screen
+      dark
+      hero={
+        <PhotoHero source={photos.cubes} height={240}>
+          <Brand subtitle="Şirket seçimi" />
+        </PhotoHero>
+      }
+    >
       {error ? <Notice tone="error">{error}</Notice> : null}
       {invitations.map((inv) => (
         <InvitationCard key={inv.membership_id} invitation={inv} />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { Alert, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -45,10 +45,23 @@ async function SettingsContent() {
 
   return (
     <div className="space-y-6">
+      <PageBand
+        image="/img/beton-doku.jpg"
+        title="Şirket ayarları"
+        description="Görünen ad, iletişim bilgileri ve raporlarınızın görünümü. Logonuz yalnızca şirketinizin kullanıcılarına gösterilir."
+        actions={
+          <a
+            href="/dashboard/export"
+            className="press inline-flex h-10 items-center rounded-lg border border-white/25 bg-white/5 px-4 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/15"
+          >
+            Verileri CSV olarak indir
+          </a>
+        }
+      />
       {!canEdit ? (
         <Alert tone="info">Bu ayarları görüntüleyebilirsiniz; değiştirmek için Şirket Yöneticisi veya Kalite Müdürü yetkisi gerekir.</Alert>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <CompanySettingsForm initial={values} canEdit={canEdit} />
         </div>
@@ -58,25 +71,28 @@ async function SettingsContent() {
             <LogoForm logoUrl={logoUrl} canEdit={canEdit} />
           </Card>
           <Card>
-            <CardHeader title="Verilerinizi dışa aktarın" description="Şirket bilgileri, ekip ve tesisler (CSV)" />
-            <a
-              href="/dashboard/export"
-              className="inline-flex h-10 items-center justify-center rounded-md border border-concrete-300 bg-white px-4 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
-            >
-              CSV indir
-            </a>
-            <p className="mt-3 text-xs text-concrete-500">Modüller eklendikçe dışa aktarma kapsamı genişleyecek.</p>
-          </Card>
-          <Card>
-            <CardHeader title="Rapor önizleme" description="Markalama özeti" />
-            <div className="overflow-hidden rounded-md border border-concrete-200">
-              <div className="h-2" style={{ backgroundColor: values.brand_primary_color }} />
-              <div className="space-y-1 p-4">
-                <p className="text-sm font-bold text-graphite-900">{values.display_name}</p>
-                <p className="text-xs text-concrete-500">{values.report_title || 'Rapor başlığı'}</p>
-              </div>
-              <div className="px-4 py-2 text-[11px] text-white" style={{ backgroundColor: values.brand_secondary_color }}>
-                {values.report_footer || 'Rapor alt bilgisi'}
+            <CardHeader title="Rapor görünümü" description="Kaydettiğiniz renk ve metinlerle raporun başı ve sonu." />
+            <div className="rounded-xl bg-concrete-100 p-4">
+              <div className="mx-auto flex aspect-[1/1.2] max-w-56 flex-col overflow-hidden rounded-md bg-white shadow-[0_12px_30px_-18px_rgb(13_27_42/0.5)]">
+                <div className="h-2.5" style={{ backgroundColor: values.brand_primary_color }} />
+                <div className="space-y-1 px-4 pt-4">
+                  {logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
+                    <img src={logoUrl} alt="" className="mb-2 h-6 w-auto object-contain" />
+                  ) : null}
+                  <p className="font-display text-sm font-bold text-graphite-900">{values.display_name}</p>
+                  <p className="text-[11px] text-concrete-500">{values.report_title || 'Rapor başlığı'}</p>
+                </div>
+                <div className="space-y-1.5 px-4 pt-4" aria-hidden="true">
+                  <div className="h-1.5 w-full rounded bg-concrete-100" />
+                  <div className="h-1.5 w-5/6 rounded bg-concrete-100" />
+                  <div className="h-1.5 w-4/6 rounded bg-concrete-100" />
+                </div>
+                <div className="mt-auto px-4 pt-6 pb-0">
+                  <div className="truncate rounded-sm px-2 py-1.5 text-[10px] text-white" style={{ backgroundColor: values.brand_secondary_color }}>
+                    {values.report_footer || 'Rapor alt bilgisi'}
+                  </div>
+                </div>
               </div>
             </div>
             <p className="mt-3 text-xs text-concrete-500">PDF rapor üretimi sonraki milestone kapsamındadır.</p>
@@ -95,11 +111,8 @@ async function SettingsContent() {
 
 export default function CompanySettingsPage() {
   return (
-    <>
-      <PageHeader title="Şirket ayarları" description="Görünen ad, iletişim bilgileri ve rapor markalama" />
-      <Suspense fallback={<Skeleton className="h-[32rem] w-full" />}>
-        <SettingsContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<Skeleton className="h-[32rem] w-full rounded-2xl" />}>
+      <SettingsContent />
+    </Suspense>
   );
 }

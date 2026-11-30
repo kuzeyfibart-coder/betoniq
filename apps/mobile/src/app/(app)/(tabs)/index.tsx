@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Notice, PhotoTile, Screen } from '@/components/ui';
+import { Button, Notice, PhotoTile, Screen, StrengthCurve } from '@/components/ui';
 import { photos } from '@/lib/photos';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
@@ -47,6 +47,7 @@ export default function DashboardScreen() {
             <Text style={styles.pillText}>{`Deneme: ${trialDays} gün kaldı`}</Text>
           </View>
         ) : null}
+        <StrengthCurve />
       </ImageBackground>
 
       {subscription && !subscription.writable ? (
@@ -80,9 +81,9 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs, overflow: 'hidden', backgroundColor: colors.graphite900 },
+  header: { borderRadius: radius.lg, padding: spacing.xl, paddingBottom: spacing.xl + 36, gap: spacing.xs, overflow: 'hidden', backgroundColor: colors.graphite900 },
   headerImage: { borderRadius: radius.lg },
-  overline: { color: colors.amber400, fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, letterSpacing: 1, textTransform: 'uppercase' },
+  overline: { color: colors.amber400, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
   greeting: { color: colors.white, fontSize: fontSize.xl, fontFamily: fonts.display },
   role: { color: colors.concrete300, fontSize: fontSize.sm, fontFamily: fonts.body },
   pill: {

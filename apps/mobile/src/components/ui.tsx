@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 
 /**
  * Full-height screen with safe areas, keyboard handling and scrolling.
@@ -74,6 +75,72 @@ export function PhotoHero({
     >
       <LinearGradient colors={[HERO_FADE[0], HERO_FADE[1], fadeTo]} style={StyleSheet.absoluteFill} />
       <View style={styles.heroContent}>{children}</View>
+      <StrengthCurve />
+    </ImageBackground>
+  );
+}
+
+/**
+ * The strength curve (dayanım eğrisi): concrete strength gain from day 0 to 28,
+ * drawn along the bottom of photo bands. Dots mark 7 and 28 days.
+ */
+export function StrengthCurve() {
+  return (
+    <View pointerEvents="none" style={styles.curve} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%" viewBox="0 0 1000 48" preserveAspectRatio="none">
+        <Defs>
+          <SvgGradient id="strengthFill" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#21C4C4" stopOpacity="0.25" />
+            <Stop offset="1" stopColor="#21C4C4" stopOpacity="0" />
+          </SvgGradient>
+        </Defs>
+        <Path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5 V48 H0 Z" fill="url(#strengthFill)" />
+        <Path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5" fill="none" stroke="#C8F04A" strokeWidth={3} strokeLinecap="round" />
+      </Svg>
+      <View style={[styles.curveDot, { left: '25%', top: 16.6 * (CURVE_H / 48) - 4 }]} />
+      <View style={[styles.curveDot, { left: '97%', top: 4.5 * (CURVE_H / 48) - 4 }]} />
+    </View>
+  );
+}
+
+const CURVE_H = 36;
+
+/** Rounded photo band for in-app screens: title, subtitle, real figures, strength curve. */
+export function PhotoBand({
+  source,
+  title,
+  subtitle,
+  stats,
+}: {
+  source: ImageSourcePropType;
+  title: string;
+  subtitle?: string;
+  stats?: { label: string; value: string | number; suffix?: string }[];
+}) {
+  return (
+    <ImageBackground source={source} resizeMode="cover" style={styles.band} imageStyle={styles.bandImage} accessibilityIgnoresInvertColors>
+      <LinearGradient
+        colors={['rgba(8,18,29,0.96)', 'rgba(8,18,29,0.78)', 'rgba(8,18,29,0.35)']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={[StyleSheet.absoluteFill, styles.bandImage]}
+      />
+      <Text style={styles.bandTitle}>{title}</Text>
+      {subtitle ? <Text style={styles.bandSubtitle}>{subtitle}</Text> : null}
+      {stats && stats.length > 0 ? (
+        <View style={styles.bandStats}>
+          {stats.map((st) => (
+            <View key={st.label}>
+              <Text style={styles.bandStatLabel}>{st.label}</Text>
+              <Text style={styles.bandStatValue}>
+                {st.value}
+                {st.suffix ? <Text style={styles.bandStatSuffix}>{` ${st.suffix}`}</Text> : null}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <StrengthCurve />
     </ImageBackground>
   );
 }
@@ -212,8 +279,27 @@ const styles = StyleSheet.create({
   heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 
   hero: { width: '100%', justifyContent: 'flex-end', overflow: 'hidden' },
-  heroContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
+  heroContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md + 28 },
 
+  curve: { position: 'absolute', left: 0, right: 0, bottom: 0, height: CURVE_H },
+  curveDot: {
+    position: 'absolute',
+    width: 8,
+    height: 8,
+    marginLeft: -4,
+    borderRadius: 4,
+    backgroundColor: colors.lime400,
+    borderWidth: 2,
+    borderColor: 'rgba(200,240,74,0.35)',
+  },
+  band: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.graphite900, padding: spacing.xl, paddingBottom: spacing.xl + CURVE_H, gap: spacing.xs },
+  bandImage: { borderRadius: radius.lg },
+  bandTitle: { color: colors.white, fontSize: fontSize.xl, fontFamily: fonts.display },
+  bandSubtitle: { color: colors.concrete200, fontSize: fontSize.sm, fontFamily: fonts.body, lineHeight: 20 },
+  bandStats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl, marginTop: spacing.md },
+  bandStatLabel: { color: colors.concrete300, fontSize: fontSize.xs, fontFamily: fonts.body },
+  bandStatValue: { color: colors.white, fontSize: fontSize.xl, fontFamily: fonts.display },
+  bandStatSuffix: { color: colors.concrete300, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
   tile: { minHeight: 190, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.graphite900 },
   tileImage: { borderRadius: radius.lg },
   tileTag: {
@@ -235,7 +321,7 @@ const styles = StyleSheet.create({
   brandMark: { width: 44, height: 44, borderRadius: 11 },
   brandText: { fontSize: fontSize.xxl, fontFamily: fonts.display, color: colors.white, letterSpacing: -0.3 },
   brandAccent: { color: colors.amber500 },
-  brandSubtitle: { color: colors.concrete400, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium, letterSpacing: 1, textTransform: 'uppercase' },
+  brandSubtitle: { color: colors.amber400, fontSize: fontSize.md, fontFamily: fonts.bodyMedium },
 
   card: {
     backgroundColor: semantic.surface,

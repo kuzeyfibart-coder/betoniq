@@ -1,7 +1,8 @@
 import { colors, daysLeft, fonts, fontSize, PLAN_LABELS, spacing, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shared';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, Muted, Notice, Screen } from '@/components/ui';
+import { Button, Card, Muted, Notice, PhotoBand, Screen } from '@/components/ui';
+import { photos } from '@/lib/photos';
 import { useCompany } from '@/providers/company-provider';
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -35,6 +36,17 @@ export default function SubscriptionScreen() {
 
   return (
     <Screen>
+      <PhotoBand
+        source={photos.pumpSunset}
+        title="Abonelik"
+        subtitle="Abonelik şirkete bağlanır; bütün ekibiniz web ve mobilde kullanır."
+        stats={[
+          { label: 'Plan', value: PLAN_LABELS[s.plan] ?? s.plan },
+          trialing
+            ? { label: 'Denemede kalan', value: daysLeft(s.trial_ends_at), suffix: 'gün' }
+            : { label: 'Dönem sonu', value: fmt(s.current_period_end) },
+        ]}
+      />
       {!s.writable ? (
         <Notice tone="error">Aboneliğinizin süresi doldu. Kayıtlarınızı görüntüleyebilirsiniz; yeni kayıt girilemez.</Notice>
       ) : null}
@@ -64,6 +76,6 @@ export default function SubscriptionScreen() {
 const styles = StyleSheet.create({
   heading: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
   row: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.concrete100 },
-  label: { fontSize: fontSize.xs, color: colors.concrete500, textTransform: 'uppercase', letterSpacing: 0.5 },
-  value: { fontSize: fontSize.md, color: colors.graphite900, fontWeight: '600' },
+  label: { fontSize: fontSize.xs, color: colors.concrete400, fontFamily: fonts.body },
+  value: { fontSize: fontSize.md, color: colors.graphite900, fontFamily: fonts.bodySemibold },
 });

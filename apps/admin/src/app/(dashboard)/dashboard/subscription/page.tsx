@@ -2,7 +2,7 @@ import { daysLeft, PLAN_LABELS, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shar
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { Alert, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Abonelik' };
@@ -13,90 +13,102 @@ function fmt(date: string | null): string {
 
 function Usage({ label, used, max }: { label: string; used: number; max: number | null }) {
   const pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
+  const full = max !== null && used >= max;
   return (
     <div>
-      <div className="flex justify-between text-sm">
-        <span className="font-medium text-graphite-800">{label}</span>
-        <span className="text-concrete-500">
-          {used} / {max ?? 'Sınırsız'}
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="text-sm font-medium text-graphite-800">{label}</span>
+        <span className="font-display tabular text-lg font-bold text-graphite-900">
+          {used}
+          <span className="ml-1 text-sm font-medium text-concrete-500">/ {max ?? 'sınırsız'}</span>
         </span>
       </div>
       {max ? (
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-concrete-100">
-          <div className="h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }} />
+        <div className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-concrete-100">
+          <div className={full ? 'h-full rounded-full bg-amber-500' : 'h-full rounded-full bg-accent-500'} style={{ width: `${pct}%` }} />
+          {Array.from({ length: Math.max(0, Math.min(max, 20) - 1) }, (_, i) => (
+            <span key={i} className="absolute inset-y-0 w-px bg-white/70" style={{ left: `${((i + 1) / Math.min(max, 20)) * 100}%` }} />
+          ))}
         </div>
       ) : null}
     </div>
   );
 }
 
+const STEPS = [
+  'BetonIQ mobil uygulamasını telefonunuza indirin.',
+  'Şirket yöneticisi hesabıyla giriş yapın.',
+  'Profil sekmesindeki Abonelik ekranından planınızı seçin.',
+];
+
 async function SubscriptionContent() {
   const { subscription: s } = await requireActiveCompany();
   if (!s) return <Alert tone="error">Abonelik bilgisi bulunamadı.</Alert>;
+  const trialing = s.status === 'trialing';
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
-        <CardHeader title="Mevcut plan" />
-        <dl className="grid gap-5 sm:grid-cols-3">
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-concrete-500">Plan</dt>
-            <dd className="mt-1 text-lg font-bold text-graphite-900">{PLAN_LABELS[s.plan] ?? s.plan}</dd>
+    <>
+      <PageBand
+        image="/img/pompa-gunbatimi.webp"
+        imagePosition="object-[30%_center]"
+        title="Abonelik"
+        description="Planınız, deneme süreniz ve kullanım sınırlarınız. Abonelik şirkete bağlanır; bütün ekibiniz web ve mobilde kullanır."
+        stats={[
+          { label: 'Plan', value: PLAN_LABELS[s.plan] ?? s.plan },
+          trialing
+            ? { label: 'Denemede kalan', value: daysLeft(s.trial_ends_at), suffix: 'gün' }
+            : { label: 'Dönem sonu', value: fmt(s.current_period_end) },
+        ]}
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title="Kullanım"
+            description={trialing ? `Deneme ${fmt(s.trial_ends_at)} tarihinde biter.` : undefined}
+            action={
+              <Badge tone={s.writable ? (trialing ? 'warning' : 'success') : 'neutral'}>
+                {SUBSCRIPTION_STATUS_LABELS[s.status] ?? s.status}
+              </Badge>
+            }
+          />
+          <div className="space-y-6">
+            <Usage label="Aktif tesis" used={Number(s.active_plants)} max={s.max_plants} />
+            <Usage label="Kullanıcı (aktif ve davetli)" used={Number(s.members)} max={s.max_members} />
           </div>
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-concrete-500">Durum</dt>
-            <dd className="mt-1 text-lg font-bold text-graphite-900">{SUBSCRIPTION_STATUS_LABELS[s.status] ?? s.status}</dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-concrete-500">
-              {s.status === 'trialing' ? 'Deneme bitişi' : 'Dönem sonu'}
-            </dt>
-            <dd className="mt-1 text-lg font-bold text-graphite-900">
-              {fmt(s.status === 'trialing' ? s.trial_ends_at : s.current_period_end)}
-            </dd>
-            {s.status === 'trialing' ? (
-              <dd className="text-xs text-concrete-500">{daysLeft(s.trial_ends_at)} gün kaldı</dd>
-            ) : null}
-          </div>
-        </dl>
-        <div className="mt-6 space-y-4 border-t border-concrete-200 pt-6">
-          <Usage label="Aktif tesis" used={Number(s.active_plants)} max={s.max_plants} />
-          <Usage label="Kullanıcı (davetli + aktif)" used={Number(s.members)} max={s.max_members} />
-        </div>
-        {!s.writable ? (
-          <div className="mt-6">
-            <Alert tone="error">
-              Şirketiniz salt okunur modda. Verileriniz silinmez; abonelik başladığında kaldığınız yerden devam edersiniz.
-            </Alert>
-          </div>
-        ) : null}
-      </Card>
+          {!s.writable ? (
+            <div className="mt-6">
+              <Alert tone="error">
+                Şirketiniz salt okunur modda. Verileriniz silinmez; abonelik başladığında kaldığınız yerden devam edersiniz.
+              </Alert>
+            </div>
+          ) : null}
+        </Card>
 
-      <Card>
-        <CardHeader title="Abonelik nasıl alınır?" />
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-graphite-700">
-          <li>BetonIQ mobil uygulamasını telefonunuza indirin.</li>
-          <li>Şirket yöneticisi hesabıyla giriş yapın.</li>
-          <li>
-            <strong>Profil → Abonelik</strong> ekranından planınızı seçin.
-          </li>
-        </ol>
-        <p className="mt-4 text-xs leading-5 text-concrete-500">
-          Abonelik, uygulama mağazası (Google Play / App Store) üzerinden alınır ve şirketinize bağlanır; tüm personeliniz web ve mobilde
-          kullanmaya devam eder. Mobil uygulamadan satın alma yakında açılacaktır.
-        </p>
-      </Card>
-    </div>
+        <Card>
+          <CardHeader title="Abonelik nasıl alınır?" />
+          <ol className="space-y-4">
+            {STEPS.map((step, i) => (
+              <li key={step} className="flex gap-3 text-sm text-graphite-700">
+                <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-graphite-900 text-xs font-bold text-accent-400">
+                  {i + 1}
+                </span>
+                <span className="pt-1">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 border-t border-concrete-200 pt-4 text-xs leading-5 text-concrete-500">
+            Ödeme Google Play veya App Store üzerinden alınır. Mobil uygulamadan satın alma yakında açılacak.
+          </p>
+        </Card>
+      </div>
+    </>
   );
 }
 
 export default function SubscriptionPage() {
   return (
-    <>
-      <PageHeader title="Abonelik" description="Planınız, deneme süreniz ve kullanım sınırları" />
-      <Suspense fallback={<Skeleton className="h-72 w-full" />}>
-        <SubscriptionContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
+      <SubscriptionContent />
+    </Suspense>
   );
 }

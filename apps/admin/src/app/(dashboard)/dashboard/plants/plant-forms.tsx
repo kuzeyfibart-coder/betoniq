@@ -4,7 +4,8 @@ import { useActionState } from 'react';
 
 import { createPlantAction, setPlantActiveAction, updatePlantAction } from '@/app/actions/plants';
 import { SubmitButton } from '@/components/submit-button';
-import { Alert, Badge, Field, Input } from '@/components/ui';
+import { Icons } from '@/components/icons';
+import { Alert, Badge, Field, Input, cx } from '@/components/ui';
 import { initialFormState, type FormState } from '@/lib/form-state';
 
 export type PlantView = {
@@ -70,15 +71,28 @@ export function PlantRow({ plant, canManage }: { plant: PlantView; canManage: bo
   const location = [plant.district, plant.city].filter(Boolean).join(', ');
 
   return (
-    <li className="py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 font-semibold text-graphite-900">
-            {plant.name}
-            <code className="rounded bg-concrete-100 px-1.5 py-0.5 text-xs font-medium text-concrete-500">{plant.code}</code>
-            {!plant.is_active ? <Badge tone="neutral">Arşivde</Badge> : null}
-          </p>
-          <p className="text-sm text-concrete-500">{location || 'Konum girilmemiş'}</p>
+    <li className="py-5 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <span
+            aria-hidden="true"
+            className={cx(
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+              plant.is_active ? 'bg-graphite-900 text-accent-400' : 'bg-concrete-100 text-concrete-400',
+            )}
+          >
+            <Icons.plant />
+          </span>
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 font-semibold text-graphite-900">
+              {plant.name}
+              <span className="font-display rounded-md bg-concrete-100 px-2 py-0.5 text-xs font-bold tracking-wide text-graphite-700">
+                {plant.code}
+              </span>
+              {!plant.is_active ? <Badge tone="neutral">Arşivde</Badge> : null}
+            </p>
+            <p className="mt-0.5 text-sm text-concrete-500">{location || 'Konum girilmemiş'}</p>
+          </div>
         </div>
         {canManage ? (
           <form action={toggleAction}>
@@ -96,8 +110,11 @@ export function PlantRow({ plant, canManage }: { plant: PlantView; canManage: bo
         </div>
       ) : null}
       {canManage ? (
-        <details className="mt-3 rounded-md border border-concrete-200 bg-concrete-50 px-4 py-2 [&[open]]:pb-4">
-          <summary className="cursor-pointer text-sm font-medium text-graphite-700">Düzenle</summary>
+        <details className="group mt-4 ml-15 rounded-xl border border-concrete-200 bg-concrete-50 px-4 py-2.5 [&[open]]:pb-4">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-accent-700 marker:hidden hover:text-accent-600">
+            <span className="group-open:hidden">Bilgileri düzenle</span>
+            <span className="hidden group-open:inline">Kapat</span>
+          </summary>
           <form action={editAction} className="mt-4 space-y-4" noValidate>
             <input type="hidden" name="id" value={plant.id} />
             {editState.status === 'error' && editState.message ? <Alert tone="error">{editState.message}</Alert> : null}

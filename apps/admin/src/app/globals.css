@@ -71,3 +71,67 @@ h1, h2, h3, .font-display {
   outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
+
+/* ---------------------------------------------------------------------------
+   Signature: the strength curve (dayanım eğrisi). Concrete gains strength fast
+   in the first days and levels off towards 28 days; the lime line along each
+   page band draws that curve once on load. Points mark 7 and 28 days.
+   --------------------------------------------------------------------------- */
+@keyframes strength-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes strength-point {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.strength-curve .curve {
+  stroke-dasharray: 1;
+  animation: strength-draw 1.6s cubic-bezier(0.22, 0.8, 0.24, 1) 0.15s both;
+}
+.strength-curve .point {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: strength-point 0.35s ease-out both;
+}
+.strength-curve .point-7 { animation-delay: 0.75s; }
+.strength-curve .point-28 { animation-delay: 1.6s; }
+
+/* Pointer feedback: linked surfaces lift, photos zoom inside their frame, buttons press. */
+.lift {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -14px rgb(13 27 42 / 0.35);
+}
+.zoom-frame img {
+  transition: transform 600ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.zoom-frame:hover img {
+  transform: scale(1.03);
+}
+.press {
+  transition: transform 120ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strength-curve .curve,
+  .strength-curve .point {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .lift,
+  .lift:hover,
+  .zoom-frame img,
+  .zoom-frame:hover img,
+  .press,
+  .press:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}
