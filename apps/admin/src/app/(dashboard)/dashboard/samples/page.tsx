@@ -76,7 +76,12 @@ async function SamplesContent() {
                       {[s.customer_name, s.site_name].filter(Boolean).join(' · ') || '—'}
                     </td>
                     <td className="tabular py-2.5 pr-3 text-graphite-700">
-                      {[s.truck_plate, s.truck_time?.slice(0, 5)].filter(Boolean).join(' · ') || '—'}
+                      {s.truck_plate ?? '—'}
+                      {s.truck_departure_time || s.truck_arrival_time ? (
+                        <span className="block text-[11px] text-concrete-500">
+                          {s.truck_departure_time?.slice(0, 5) ?? '—'} → {s.truck_arrival_time?.slice(0, 5) ?? '—'}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="tabular py-2.5 pr-3 text-graphite-700">
                       {s.field_measurements.slump_mm != null ? `${s.field_measurements.slump_mm} mm` : '—'}

@@ -30,6 +30,10 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
   const ages = [...new Set(specimens.map((s) => s.planned_test_age_days).filter((a): a is number => a !== null))].sort((a, b) => a - b);
   const resultBySpecimen = new Map(sessions.flatMap((s) => s.results.map((r) => [r.sample_specimen_id, { r, s }] as const)));
   const canTest = permissions.has('lab.write');
+  const toMin = (v: string | null) => (v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : null);
+  const dep = toMin(sample.truck_departure_time);
+  const arr = toMin(sample.truck_arrival_time);
+  const travel = dep !== null && arr !== null ? t('samples.minutes', { min: (arr - dep + 1440) % 1440 }) : null;
   const canApprove = permissions.has('lab.approve');
 
   const fresh: { label: MessageKey; value: number | undefined; unit: string; digits: number }[] = [
@@ -177,7 +181,9 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                   ['samples.f.site', sample.site_name],
                   ['samples.f.deliveryNote', sample.delivery_note_no],
                   ['samples.f.truckPlate', sample.truck_plate],
-                  ['samples.f.truckTime', sample.truck_time?.slice(0, 5) ?? null],
+                  ['samples.f.truckTime', sample.truck_departure_time?.slice(0, 5) ?? null],
+                  ['samples.f.truckArrival', sample.truck_arrival_time?.slice(0, 5) ?? null],
+                  ['samples.travelTime', travel],
                   ['samples.f.element', sample.structural_element],
                   ['samples.f.location', sample.sampling_location],
                   ['aggregate.f.notes', sample.notes],

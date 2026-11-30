@@ -93,8 +93,11 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
           <Field label={t('samples.f.truckPlate')} name="truck_plate" error={m(e.truck_plate)}>
             <Input autoComplete="off" name="truck_plate" className="uppercase" placeholder="33 ABC 123" invalid={Boolean(e.truck_plate)} />
           </Field>
-          <Field label={t('samples.f.truckTime')} name="truck_time" error={m(e.truck_time)} hint={t('samples.truckTimeHint')}>
-            <Input autoComplete="off" name="truck_time" type="time" invalid={Boolean(e.truck_time)} />
+          <Field label={t('samples.f.truckTime')} name="truck_departure_time" error={m(e.truck_departure_time)} hint={t('samples.truckTimeHint')}>
+            <Input autoComplete="off" name="truck_departure_time" type="time" invalid={Boolean(e.truck_departure_time)} />
+          </Field>
+          <Field label={t('samples.f.truckArrival')} name="truck_arrival_time" error={m(e.truck_arrival_time)}>
+            <Input autoComplete="off" name="truck_arrival_time" type="time" invalid={Boolean(e.truck_arrival_time)} />
           </Field>
           <Field label={t('samples.f.element')} name="structural_element" error={m(e.structural_element)} hint={t('samples.elementHint')}>
             <Input autoComplete="off" name="structural_element" invalid={Boolean(e.structural_element)} />

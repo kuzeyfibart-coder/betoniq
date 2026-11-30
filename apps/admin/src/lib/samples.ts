@@ -23,7 +23,8 @@ export type SampleRow = {
   site_name: string | null;
   delivery_note_no: string | null;
   truck_plate: string | null;
-  truck_time: string | null;
+  truck_departure_time: string | null;
+  truck_arrival_time: string | null;
   structural_element: string | null;
   sampling_location: string | null;
   status: 'registered' | 'curing' | 'in_testing' | 'completed' | 'cancelled';
@@ -61,7 +62,7 @@ export type SessionRow = {
 };
 
 const SAMPLE_COLUMNS =
-  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_time, structural_element, sampling_location, status, field_measurements, notes';
+  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, structural_element, sampling_location, status, field_measurements, notes';
 
 export async function listSamples(companyId: string, limit = 100): Promise<SampleRow[] | null> {
   const supabase = await createSupabaseServerClient();

@@ -32,7 +32,8 @@ async function createSample(userId: string, company = f.companyA, plant: string 
     site_name: 'Konut şantiyesi',
     delivery_note_no: 'IRS-1001',
     truck_plate: '33 abc 123',
-    truck_time: '08:40',
+    truck_departure_time: '08:40',
+    truck_arrival_time: '09:25',
     field_measurements: { slump_mm: 150, concrete_temp_c: 18 },
   });
   const rows = await db.as<{ id: string }>(userId, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [sample, PLAN]);
@@ -42,12 +43,12 @@ async function createSample(userId: string, company = f.companyA, plant: string 
 describe('create_sample', () => {
   it('field operator registers a sample with numbered specimens in one go', async () => {
     const id = await createSample(U.frank);
-    const s = await db.as<{ sample_no: string; status: string; customer_name: string; sampled_by: string; truck_plate: string; truck_time: string }>(
+    const s = await db.as<{ sample_no: string; status: string; customer_name: string; sampled_by: string; truck_plate: string; truck_departure_time: string; truck_arrival_time: string }>(
       U.frank,
-      `select sample_no, status, customer_name, sampled_by, truck_plate, truck_time::text from public.samples where id = $1`,
+      `select sample_no, status, customer_name, sampled_by, truck_plate, truck_departure_time::text, truck_arrival_time::text from public.samples where id = $1`,
       [id],
     );
-    expect(s[0]).toMatchObject({ status: 'curing', customer_name: 'Yapı A.Ş.', sampled_by: U.frank, truck_plate: '33 ABC 123', truck_time: '08:40:00' });
+    expect(s[0]).toMatchObject({ status: 'curing', customer_name: 'Yapı A.Ş.', sampled_by: U.frank, truck_plate: '33 ABC 123', truck_departure_time: '08:40:00', truck_arrival_time: '09:25:00' });
     expect(s[0]?.sample_no).toMatch(/^NMN-\d{4}-\d{5}$/);
     const sp = await db.as<{ specimen_no: number; planned_test_age_days: number }>(
       U.frank,
