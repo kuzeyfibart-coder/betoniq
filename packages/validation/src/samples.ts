@@ -54,11 +54,11 @@ export const sampleSchema = z.object({
   truck_departure_time: z
     .string()
     .transform((v) => (v === '' ? null : v))
-    .pipe(z.string().regex(/^d{2}:d{2}$/, { error: msg('samples.v.time') }).nullable()),
+    .pipe(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: msg('samples.v.time') }).nullable()),
   truck_arrival_time: z
     .string()
     .transform((v) => (v === '' ? null : v))
-    .pipe(z.string().regex(/^d{2}:d{2}$/, { error: msg('samples.v.time') }).nullable()),
+    .pipe(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: msg('samples.v.time') }).nullable()),
   consistency_class: z
     .string()
     .transform((v) => (v === '' ? null : v))
