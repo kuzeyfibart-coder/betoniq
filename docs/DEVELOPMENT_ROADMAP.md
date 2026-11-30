@@ -82,7 +82,7 @@ Modüller **betonun yolculuğu** sırasıyla yapılır: malzeme girer → beton 
 
 | Milestone | Modül | Özet | Taslak |
 | --- | --- | --- | --- |
-| **M04** | Malzeme girişi | Tedarikçiler ve malzeme tanımları; agrega, çimento, kimyasal/mineral katkı, su, lif kabul kayıtları; agrega deneyleri | `MILESTONE_04_TASLAK.md` |
+| **M04** | Malzeme | Malzeme tanımları (agrega, çimento, katkılar, su, lif); elek analizi ve metilen mavisi (birinci öncelik); nem, yoğunluk/su emme, yığın yoğunluğu | `MILESTONE_04_TASLAK.md` |
 | **M05** | Beton reçeteleri ve sevkiyat | Reçeteler (TS 802), müşteri ve şantiye, irsaliye/sevkiyat kaydı | yazılacak |
 | **M06** | Numune ve taze beton | Şantiyede numune alma, çökme/sıcaklık/hava, numune setleri, kür takibi; mobil "Numune al" | yazılacak |
 | **M07** | Laboratuvar ve kırım | 7/28 gün kırım takvimi, sonuç girişi ve dayanım hesabı (`packages/calculations`), uygunluk değerlendirmesi, cihaz ve kalibrasyon; mobil "Kırım" | yazılacak |
@@ -94,14 +94,14 @@ Modüller **betonun yolculuğu** sırasıyla yapılır: malzeme girer → beton 
 | Bölüm | Menüler | M |
 | --- | --- | --- |
 | Genel | Panel | - |
-| 1. Malzeme | Malzeme girişleri, Agrega deneyleri, Tedarikçiler ve malzemeler | M04 |
+| 1. Malzeme | Malzemeler, Elek analizi, Metilen mavisi, Diğer agrega deneyleri | M04 |
 | 2. Üretim | Beton reçeteleri, Sevkiyatlar, Müşteriler ve şantiyeler | M05 |
 | 3. Numune | Numune alma, Kür takibi | M06 |
 | 4. Laboratuvar | Kırım takvimi, Kırım sonuçları, Uygunluk değerlendirmesi, Cihazlar ve kalibrasyon | M07 |
 | 5. Kalite | DÖF, Raporlar, EBİS takibi | M08 |
 | Yönetim | Ekip, Tesisler, Şirket ayarları, Abonelik, Profil | mevcut |
 
-- **Rol bazlı görünürlük:** Laborant Malzeme, Numune ve Laboratuvar bölümlerini görür. Saha operatörü yalnızca Numune'yi görür. Üretim operatörü Malzeme girişleri ve Sevkiyatlar'ı görür. Kalite müdürü ve yönetici hepsini görür.
+- **Rol bazlı görünürlük:** Laborant Malzeme, Numune ve Laboratuvar bölümlerini görür. Saha operatörü yalnızca Numune'yi görür. Üretim operatörü Malzeme ve Sevkiyatlar bölümlerini görür. Kalite müdürü ve yönetici hepsini görür.
 - **Mobil alt sekmeler:** Panel, Numune al, Kırım, Profil. Masa başı işler (reçete, tedarikçi, rapor) webde kalır.
 
 ### Satış öncesi karar bekleyenler (M09)

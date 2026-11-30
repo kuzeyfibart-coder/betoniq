@@ -1,16 +1,21 @@
 # BetonIQ — Milestone 04 (TASLAK)
 
-## Malzeme girişi: tedarikçiler, kabul kayıtları ve agrega deneyleri
+## Malzeme: tanımlar ve agrega deneyleri (elek analizi, metilen mavisi)
 
 > **Durum:** Taslak, sahibin onayını bekliyor (2026-11-30). Onaydan önce kod yazılmaz.
+> Sahibin cevaplarıyla güncellendi (2026-11-30): sık yapılan deneyler elek analizi ve metilen mavisi; çimento ve katkı irsaliyeleri bu uygulama için önemli değil; eksik standartlar temin edilmeyecek.
 
 ---
 
 ## 1. Amaç
 
-Betonun yolculuğunun ilk adımı: tesise giren her malzemenin (agrega, çimento, kimyasal katkı, mineral katkı, su, lif) **kim tarafından, ne zaman, hangi irsaliyeyle, hangi partiden** geldiği ve **kabul edilip edilmediği** kayıt altına alınır. Agrega deneyleri yapılır, sonuç standarda göre otomatik hesaplanır ve beyan edilen değerlerle karşılaştırılır.
+Betonun yolculuğunun ilk adımı. Bu milestone sonunda:
 
-Bu kayıtlar sonraki modüllerin temelidir: reçeteler (M05) malzeme tanımlarını kullanır, sevkiyatlar hangi partiden üretildiğini bilir, kötü bir kırım sonucunda (M07) geriye doğru malzeme partisine kadar iz sürülebilir.
+- Tesiste kullanılan **malzemeler tanımlı** olur (agrega, çimento, kimyasal katkı, mineral katkı, su, lif). Reçeteler (M05) bu tanımları kullanır.
+- Tesiste **sık yapılan iki agrega deneyi**, **elek analizi** ve **metilen mavisi**, telefondan veya bilgisayardan kolayca girilir. Sonuç otomatik hesaplanır ve malzemenin sınırlarıyla karşılaştırılır (**uygun / uygun değil**).
+- Agrega numunesi hangi tarihte, hangi ocaktan, hangi partiden alındı, iz sürülebilir. Kötü bir kırım sonucunda (M07) geriye doğru agregaya kadar bakılabilir.
+
+Çimento ve katkı için irsaliye ve sertifika kaydı **yapılmaz**.
 
 ---
 
@@ -18,62 +23,88 @@ Bu kayıtlar sonraki modüllerin temelidir: reçeteler (M05) malzeme tanımları
 
 Kenar menüde yeni bölüm: **1. Malzeme**
 
-### 2.1 Tedarikçiler ve malzemeler
+### 2.1 Malzemeler
 
-- **Tedarikçi kaydı:**
-  - ad, türü (agrega ocağı, çimento fabrikası, katkı firması, mineral katkı, su kaynağı, lif),
-  - iletişim bilgileri,
-  - belgeler (uygunluk beyanı, CE / G belgesi; PDF, şirkete özel depoda).
-- **Malzeme tanımı** (her tedarikçinin her ürünü). Türe göre farklı alanlar:
+Basit bir malzeme listesi; her satır bir ürün. Türe göre farklı alanlar:
 
-| Tür | Kaydedilecek bilgiler | Dayanak |
+| Tür | Kaydedilecek bilgiler |
+| --- | --- |
+| Agrega | Ad (ör. "0-4 kırma kum"), ocak / tedarikçi, ince / iri, tane sınıfı (d/D: 0/4, 4/11, 11/22 vb.), doğal / kırma, **sınırlar** (bkz. 2.3) |
+| Çimento | Ad, tür ve sınıf (ör. CEM I 42,5 R), fabrika |
+| Kimyasal katkı | Ad, katkı türü (akışkanlaştırıcı, süper akışkanlaştırıcı, geciktirici, hızlandırıcı, hava sürükleyici vb.), firma |
+| Mineral katkı | Ad, tür (uçucu kül, silis dumanı, yüksek fırın cürufu), firma |
+| Su | Kaynak (şebeke, kuyu, geri kazanılmış) |
+| Lif | Ad, çelik / polimer, boy |
+
+- Tedarikçi / ocak, malzemenin bir alanı olarak tutulur (ayrı tedarikçi yönetimi yok).
+- Malzeme pasife alınabilir; geçmiş deneyler silinmez.
+
+### 2.2 Elek analizi (birinci öncelik)
+
+**Giriş:**
+- tarih, tesis, agrega (listeden), parti / irsaliye no (isteğe bağlı), numuneyi alan,
+- kuru numune kütlesi, yıkama sonrası kuru kütle,
+- her elekte kalan kütle.
+
+**Elek seti:** Malzemenin tane sınıfına göre öntanımlı set gelir; kullanıcı elek ekleyip çıkarabilir. ⚠️ Öntanımlı setler sahibe onaylatılır.
+
+**Hesap (sistem yapar):**
+- elekte kalan yüzde, kümülatif kalan yüzde, **geçen yüzde**,
+- **ince madde oranı** (0,063 mm altı),
+- kütle kaybı kontrolü (elek toplamı ile başlangıç kütlesi arasındaki fark).
+
+Hesap yöntemleri ⚠️ işaretlidir ve sahibe onaylatılır.
+
+**Sonuç ekranı:**
+- **Granülometri eğrisi** (logaritmik elek ekseni): malzemenin alt / üst sınır zarfı ve son 5 deneyin eğrisi birlikte gösterilir.
+- Zarf dışına çıkan elekler kırmızı işaretlenir; sonuç **uygun / uygun değil**.
+
+**Sınırlar:** Her agreganın elek bazında alt / üst geçen yüzde sınırları ve en fazla ince madde oranı, malzeme kartından girilir. Değerleri kullanıcı kendi şartnamesinden veya tedarikçi beyanından alır. Sistem hazır sınır yazmaz.
+
+### 2.3 Metilen mavisi (birinci öncelik)
+
+**Giriş:**
+- tarih, tesis, agrega, parti no,
+- deney numunesinin kütlesi (0/2 mm),
+- eklenen boya çözeltisi hacmi.
+
+**Hesap:**
+- **MB değeri** (g/kg), sık kullanılan genel formülle: eklenen çözelti hacmi / numune kütlesi × 10. ⚠️ Formül ve birim sahibe onaylatılır.
+
+**Sınır ve sonuç:**
+- **Sınır:** malzeme kartında "en fazla MB değeri".
+- **Sonuç:** **uygun / uygun değil**.
+- **Grafik:** MB değerinin zamana göre trendi, sınır çizgisiyle birlikte.
+
+### 2.4 Diğer agrega deneyleri (ikinci öncelik, aynı altyapıyla)
+
+Sık yapılmadıkları için basit girilir. Reçetede nem düzeltmesi için gerekli olanlar önde:
+
+| Deney | Neden | Yöntem |
 | --- | --- | --- |
-| Agrega | İnce / iri, tane sınıfı (d/D, ör. 0/4, 4/11, 11/22), doğal / kırma, ocak, beyan edilen kategoriler (granülometri, ince madde, şekil, Los Angeles, su emme vb.) | TS 706 EN 12620+A1 |
-| Çimento | Tür ve sınıf (ör. CEM I 42,5 R, CEM II/A-LL 42,5 R), torba / dökme, fabrika | TS EN 197-1 |
-| Kimyasal katkı | Katkı türü (akışkanlaştırıcı, süper akışkanlaştırıcı, priz geciktirici, hızlandırıcı, hava sürükleyici vb.), ürün adı, yoğunluk ve kuru madde beyanı | TS EN 934-2+A1 |
-| Mineral katkı | Uçucu kül, silis dumanı, yüksek fırın cürufu; sınıf / kategori | TS EN 450-1, 13263-1+A1, 15167-1 |
-| Su | Kaynak (şebeke, kuyu, geri kazanılmış) | Kayıt ve analiz raporu eki |
-| Lif | Çelik / polimer, boy, çap | TS EN 14889-1 / -2 |
+| Su içeriği (nem) | Reçetede su düzeltmesi (M05) | TS EN 1097-5 (elimizde) |
+| Tane yoğunluğu ve su emme | Reçete hesabı (M05) | TS EN 1097-6 (elimizde) |
+| Gevşek yığın yoğunluğu | Hacim / kütle dönüşümü | TS EN 1097-3 (elimizde) |
 
-### 2.2 Malzeme girişleri
+Kum eşdeğeri ve diğerleri bu milestone'da yok; istenirse sonra eklenir.
 
-İrsaliye bazlı kabul kaydı:
-- **Giriş bilgileri:** tarih ve saat, tesis, tedarikçi, malzeme, irsaliye no, miktar (ton / kg / litre), araç plakası, parti / lot no.
-- **Ekler:** irsaliye fotoğrafı veya PDF, parti sertifikası.
-- **Görsel kontrol:** temizlik, renk, yabancı madde; serbest not.
-- **Karar:** **Kabul / Şartlı kabul / Ret** ve gerekçe. Ret kayıtları ileride DÖF'e (M08) bağlanacak.
-- **Numune bağlantısı:** "Numune alındı" işaretlenirse ilgili agrega deneyi kaydına bağlanır.
-- **Liste:** filtreler (tarih, tedarikçi, malzeme, karar) ve CSV dışa aktarma.
+### 2.5 Panel
 
-### 2.3 Agrega deneyleri
-
-Ham ölçüm değerleri girilir; sonuç **standardın hesap yöntemiyle otomatik** bulunur ve malzemenin beyan edilen kategorisiyle karşılaştırılır (**uygun / uygun değil**).
-
-| Deney | Yöntem standardı | Durum |
-| --- | --- | --- |
-| Su içeriği (etüvde kurutma) | TS EN 1097-5 (Nisan 2009) | Elimizde |
-| Tane yoğunluğu ve su emme | TS EN 1097-6 (Mart 2022) | Elimizde |
-| Gevşek / sıkışık yığın yoğunluğu | TS EN 1097-3 (Nisan 1999) | Elimizde |
-| Elek analizi (granülometri) ve ince madde | Genel yöntem (elekte kalan → geçen yüzde) | Sınırlar kullanıcıdan |
-| Kum eşdeğeri | Genel yöntem (kum yüksekliği / toplam yükseklik × 100) | Sınır kullanıcıdan |
-| Su emme yüksekliği (isteğe bağlı) | TS EN 1097-10 (Ekim 2014) | Elimizde |
-
-- **Granülometri ekranı:** elek açıklıklarına göre geçen yüzde tablosu ve **granülometri eğrisi grafiği**. Eğri, beyan edilen tane sınıfının sınırlarıyla birlikte çizilir.
-- **Hesap kayıtları:** her sonuçla birlikte hesap yöntemi ve standart baskısı saklanır (ör. `agg_density_absorption@TS-EN-1097-6:2022`). Standart değişirse eski kayıtlar kendi yöntemiyle kalır.
-
-### 2.4 Panel
-
-Paneldeki boş kutular gerçek verilerle dolmaya başlar:
-- bugün gelen malzeme sayısı,
-- kabul bekleyen girişler,
-- son 30 günde "uygun değil" çıkan agrega deneyleri.
+Paneldeki boş kutular gerçek verilerle dolar:
+- son elek analizi ve metilen mavisi sonuçları (uygun / uygun değil),
+- son 30 günde "uygun değil" çıkan deneyler,
+- uzun süredir deneyi yapılmamış agregalar (gün sayısı malzeme kartında ayarlanır, ör. "her 7 günde bir").
 
 ---
 
 ## 3. Mobil
 
-- Ana ekranda malzeme özetleri görünür.
-- **Karar bekliyor:** Tesis girişinde telefondan hızlı malzeme kabulü (irsaliyenin fotoğrafını çek, miktarı gir, kabul / ret). Gerekli mi? (Bkz. bölüm 9.)
+Deneyin yapıldığı yerde, telefondan:
+- **Elek analizi girişi:** Elek elek kütle yazılır, eğri anında çizilir.
+- **Metilen mavisi girişi:** İki değer girilir, sonuç anında görünür.
+- **Son sonuçlar** ve "uygun değil" uyarıları.
+
+> **Karar bekliyor:** Tesis girişinde agrega kamyonu için hızlı kabul (irsaliye fotoğrafı, kabul / ret) gerekli mi? Cevap gelmezse bu milestone'a **alınmaz**.
 
 ---
 
@@ -81,42 +112,44 @@ Paneldeki boş kutular gerçek verilerle dolmaya başlar:
 
 | Rol | Malzeme bölümü |
 | --- | --- |
-| Şirket yöneticisi, kalite müdürü | Tamamı (tanımlar, girişler, deneyler) |
-| Laboratuvar teknisyeni | Girişleri görür, agrega deneyi girer |
-| Üretim operatörü | Malzeme girişi yapar, deneyleri görür |
+| Şirket yöneticisi, kalite müdürü | Tamamı: malzeme tanımları, sınırlar, deneyler |
+| Laboratuvar teknisyeni | Deney girer, malzemeleri görür (sınır değiştiremez) |
+| Üretim operatörü | Deneyleri ve malzemeleri görür |
 | Saha operatörü | Görmez |
 
-Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.write` yetkisi eklenir. Bütün kayıtlar denetim geçmişine (audit log) yazılır; kesinleşen deney sonucu gerekçesiz değiştirilemez.
+- **Yetkiler:** Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.manage` eklenir.
+- **Denetim geçmişi:** Bütün kayıtlar denetim geçmişine (audit log) yazılır.
+- **Kesinleşen sonuç:** Gerekçe girilmeden değiştirilemez; eski hali saklanır.
 
 ---
 
 ## 5. Veri modeli (özet)
 
-- **Yeni tablolar:**
-  - `suppliers` (tedarikçiler),
-  - `materials` (malzeme tanımı, türe özel beyan değerleri),
-  - `material_receipts` (girişler).
-- **Mevcut tablolar gözden geçirilip genişletilir:** `aggregate_sources`, `aggregate_tests`, `test_methods`, `test_results`.
-- **Güvenlik:** her tabloda şirket izolasyonu (RLS), tesis kısıtı, salt okunur abonelik kuralı.
-- **Hesaplama kütüphanesi:** `packages/calculations` (yeni). Her hesap yöntemi sürüm numarasıyla tutulur ve standarttaki örneklere dayalı testleri olur.
+- **Yeni tablo:** `materials` (malzeme tanımı, türe özel alanlar, agrega sınırları, deney sıklığı).
+- **Gözden geçirilip genişletilecek mevcut tablolar:** `aggregate_sources`, `aggregate_tests`, `test_methods`, `test_results`, `test_result_revisions`.
+  - Yeni metotlar: `AGG_SIEVE`, `AGG_METHYLENE_BLUE`, `AGG_WATER_CONTENT`, `AGG_DENSITY_ABSORPTION`, `AGG_BULK_DENSITY`.
+- **Güvenlik:** Her tabloda şirket izolasyonu (RLS), tesis kısıtı ve salt okunur abonelik kuralı.
+- **Hesaplama kütüphanesi:** `packages/calculations` (yeni). Hem web hem mobil aynı hesabı kullanır.
+  - Her yöntem sürüm numarasıyla tutulur. Sonuçla birlikte hangi yöntem ve sürümle hesaplandığı saklanır.
 
 ---
 
-## 6. Standartlara dayanma ve doğrulama
+## 6. Hesapların dayanağı ve doğrulama
 
-1. **Parametre listesi:** Milestone başında her deneyin hesap yöntemi ve sınır değerleri `docs/STANDARDS.md`'ye ⚠️ olarak yazılır. Kaynak: `2026 standartlar/` klasöründeki nüshalar; madde ve çizelge numarasıyla, metin kopyalanmadan.
-2. **Sahibin kontrolü:** Sahip her değeri kendi nüshasından kontrol eder; onaylananlar ✅ olur.
-3. **Kesin değer kuralı:** ⚠️ işaretli bir değer kesin hesapta kullanılmaz; onaylanmadan "uygun / uygun değil" kararı verilmez.
-4. **Elimizde olmayan standartlar (sahibin kararı, 2026-11-30: temin edilmeyecek):** Elek analizi ve kum eşdeğeri sektörde bilinen genel hesapla yapılır. Sınır değerleri (granülometri zarfı, en az kum eşdeğeri vb.) sistem kendisi koymaz; kullanıcı malzemenin beyanından veya şartnamesinden girer, karşılaştırma bu değerlere göre yapılır.
+1. **Elimizdeki standartlar:** TS EN 1097-3/-5/-6'ya dayanan hesaplar `2026 standartlar/` klasöründeki nüshalardan madde numarasıyla `docs/STANDARDS.md`'ye yazılır; metin kopyalanmaz.
+2. **Elimizde olmayanlar** (sahibin kararı, 2026-11-30: temin edilmeyecek): Elek analizi ve metilen mavisi, sektörde bilinen genel hesapla yapılır.
+3. **Sınırlar kullanıcıdan:** Sınır değerleri sistem kendisi koymaz. Kullanıcı malzeme kartına girer; karşılaştırma bu değerlere göre yapılır.
+4. **Sahibin onayı:** Bütün formüller ve öntanımlı elek setleri ⚠️ olarak listelenir. Sahip kontrol eder, onaylananlar ✅ olur.
+5. **Testler:** Her formülün elle hesaplanmış örneklerle otomatik testi olur.
 
 ---
 
 ## 7. Kapsam dışı
 
-- Beton reçeteleri ve sevkiyat (M05), numune ve taze beton (M06), kırım (M07).
-- Çimento ve katkının tesiste laboratuvar deneyleri (yalnızca kabul kaydı ve sertifika; sahip isterse ileride).
-- Tedarikçi performans raporları (M08 raporlarıyla).
-- Stok / envanter takibi (miktar girişi kaydedilir, stok hesabı yapılmaz).
+- **Diğer modüller:** Beton reçeteleri ve sevkiyat (M05), numune ve taze beton (M06), kırım (M07).
+- **İrsaliye kaydı:** Çimento ve katkı irsaliyeleri, sertifikaları ve kabul kayıtları.
+- **Tedarik:** Ayrı tedarikçi yönetimi, tedarikçi performans raporu, stok / envanter takibi.
+- **Kum eşdeğeri, Los Angeles, şekil indeksi:** İstenirse sonra.
 
 ---
 
@@ -124,21 +157,22 @@ Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.write
 
 | # | Kriter |
 | --- | --- |
-| 1 | Tedarikçi ve malzeme tanımları (6 malzeme türü) web'de eklenip düzenlenebiliyor |
-| 2 | Malzeme girişi: irsaliye bilgileri, ek dosya, kabul / şartlı kabul / ret ve gerekçe |
-| 3 | Agrega deneyleri: su içeriği, tane yoğunluğu ve su emme, yığın yoğunluğu otomatik hesaplanıyor; granülometri ekranı ve eğrisi hazır |
-| 4 | Sonuçlar beyan edilen kategoriyle karşılaştırılıyor (onaylanmış değerlerle) |
-| 5 | Hesap yöntemleri sürümlü; her yöntem için standarttaki örneklere dayalı otomatik test |
-| 6 | Şirket izolasyonu, tesis kısıtı, rol yetkileri ve salt okunur mod veritabanı testleriyle doğrulandı |
-| 7 | Panelde malzeme özetleri; menüde "1. Malzeme" bölümü açık |
-| 8 | Türkçe ve İngilizce |
-| 9 | `docs/STANDARDS.md` parametreleri sahip tarafından onaylandı |
+| 1 | Malzeme tanımları (6 tür) web'de eklenip düzenlenebiliyor; agrega için sınırlar ve deney sıklığı girilebiliyor |
+| 2 | Elek analizi: web ve mobilde giriş, geçen yüzde ve ince madde otomatik, granülometri eğrisi ve sınır zarfı, uygun / uygun değil |
+| 3 | Metilen mavisi: web ve mobilde giriş, MB değeri otomatik, trend grafiği, uygun / uygun değil |
+| 4 | Su içeriği, tane yoğunluğu / su emme ve gevşek yığın yoğunluğu girilip hesaplanabiliyor |
+| 5 | Kesinleşen sonuç gerekçesiz değiştirilemiyor; eski hali saklanıyor |
+| 6 | Hesap yöntemleri sürümlü; her yöntem için otomatik test |
+| 7 | Şirket izolasyonu, tesis kısıtı, rol yetkileri ve salt okunur mod veritabanı testleriyle doğrulandı |
+| 8 | Panelde malzeme özetleri; menüde "1. Malzeme" bölümü açık |
+| 9 | Türkçe ve İngilizce |
+| 10 | ⚠️ formüller ve öntanımlı elek setleri sahip tarafından onaylandı |
 
 ---
 
 ## 9. Karar bekleyenler
 
-1. **Tesiste hangi agrega deneyleri yapılıyor?** Listedeki tüm deneyler mi, bir kısmı mı? Sıklıkları (her girişte, haftalık, aylık)?
-2. **Çimento ve katkı:** Sadece irsaliye ve sertifika kaydı yeterli mi, yoksa tesiste deney de yapılıyor mu?
-3. **Mobil malzeme kabulü:** Tesis girişinde telefondan hızlı kabul gerekli mi?
-4. ~~Eksik standartlar~~ → **Karar verildi (2026-11-30):** Temin edilmeyecek; bkz. bölüm 6, madde 4.
+1. ~~Hangi agrega deneyleri?~~ → **Karar verildi (2026-11-30):** Elek analizi ve metilen mavisi sık yapılıyor (birinci öncelik).
+2. ~~Çimento ve katkı irsaliyeleri?~~ → **Karar verildi (2026-11-30):** Bu uygulama için önemli değil; kaydedilmez.
+3. **Mobil hızlı agrega kabulü:** Gerekli mi? (Cevap gelmezse alınmaz.)
+4. ~~Eksik standartlar~~ → **Karar verildi (2026-11-30):** Temin edilmeyecek; bkz. bölüm 6.
