@@ -51,21 +51,25 @@ export function SampleForm({
   plants,
   now,
   defaultPlant,
-  deliveries,
-  defaultDelivery,
+  customers,
+  recipes,
 }: {
   plants: { id: string; name: string }[];
   now: string;
   defaultPlant: string;
-  deliveries: { id: string; label: string; sampled: boolean }[];
-  defaultDelivery: string;
+  customers: { name: string; sites: string[] }[];
+  recipes: { id: string; code: string; concrete_class: string; consistency_class: string | null }[];
 }) {
-  const [deliveryId, setDeliveryId] = useState(defaultDelivery);
-  const linked = deliveryId !== '';
   const [state, formAction, pending] = useActionState(createSampleAction, initialFormState);
   const t = useT();
   const m = useMessage();
   const e = state.fieldErrors ?? {};
+  const [customer, setCustomer] = useState('');
+  const [recipeId, setRecipeId] = useState('');
+  const [cls, setCls] = useState('C30/37');
+  const [consistency, setConsistency] = useState('S4');
+  const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/s+/g, ' ');
+  const sites = customers.find((c) => norm(c.name) === norm(customer))?.sites ?? [];
   const [plan, setPlan] = useState<PlanRow[]>([
     { key: 1, count: '3', type: 'cube_150', age: '7', curing: 'water_tank' },
     { key: 2, count: '3', type: 'cube_150', age: '28', curing: 'water_tank' },
@@ -73,67 +77,22 @@ export function SampleForm({
   const update = (key: number, patch: Partial<PlanRow>) => setPlan((p) => p.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const total = plan.reduce((s, r) => s + (Number(r.count) || 0), 0);
 
+  function chooseRecipe(id: string) {
+    setRecipeId(id);
+    const r = recipes.find((x) => x.id === id);
+    if (r) {
+      setCls(r.concrete_class);
+      if (r.consistency_class) setConsistency(r.consistency_class);
+    }
+  }
+
   return (
     <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-6" noValidate autoComplete="off">
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
 
       <Card>
         <CardHeader title={t('samples.deliveryTitle')} description={t('samples.deliveryIntro')} />
-        <select id="delivery_id" name="delivery_id" aria-label={t('samples.deliveryTitle')} value={deliveryId} onChange={(ev) => setDeliveryId(ev.target.value)} className={selectClass}>
-          <option value="">{t('samples.noDelivery')}</option>
-          {deliveries.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.label}
-              {d.sampled ? ` (${t('samples.alreadySampled')})` : ''}
-            </option>
-          ))}
-        </select>
-        {linked ? <p className="mt-2 text-xs text-emerald-700">{t('samples.fromDelivery')}</p> : null}
-      </Card>
-
-      <Card>
-        <CardHeader title={t('samples.sectionSample')} description={t('samples.sectionSampleIntro')} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label={t('samples.f.sampledAt')} name="sampled_at" error={m(e.sampled_at)}>
-            <Input autoComplete="off" name="sampled_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.sampled_at)} />
-          </Field>
-          {linked ? null : (
-          <>
-          <Field label={t('aggregate.f.plant')} name="plant_id" error={m(e.plant_id)}>
-            <select id="plant_id" name="plant_id" defaultValue={defaultPlant} className={selectClass}>
-              {plants.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('samples.f.concreteClass')} name="concrete_class" error={m(e.concrete_class)}>
-            <select id="concrete_class" name="concrete_class" defaultValue="C30/37" className={selectClass}>
-              <option value="">—</option>
-              {CONCRETE_CLASS_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('samples.f.consistency')} name="consistency_class" error={m(e.consistency_class)} hint={t('samples.consistencyHint')}>
-            <select id="consistency_class" name="consistency_class" defaultValue="S4" className={selectClass}>
-              <option value="">—</option>
-              {CONSISTENCY_OPTIONS.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('samples.f.customer')} name="customer_name" error={m(e.customer_name)}>
-            <Input autoComplete="off" name="customer_name" invalid={Boolean(e.customer_name)} />
-          </Field>
-          <Field label={t('samples.f.site')} name="site_name" error={m(e.site_name)}>
-            <Input autoComplete="off" name="site_name" invalid={Boolean(e.site_name)} />
-          </Field>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t('samples.f.deliveryNote')} name="delivery_note_no" error={m(e.delivery_note_no)}>
             <Input autoComplete="off" name="delivery_note_no" invalid={Boolean(e.delivery_note_no)} />
           </Field>
@@ -146,8 +105,70 @@ export function SampleForm({
           <Field label={t('samples.f.truckArrival')} name="truck_arrival_time" error={m(e.truck_arrival_time)}>
             <Input autoComplete="off" name="truck_arrival_time" type="time" invalid={Boolean(e.truck_arrival_time)} />
           </Field>
-          </>
-          )}
+          <Field label={t('samples.f.customer')} name="customer_name" error={m(e.customer_name)} hint={t('samples.customerHint')}>
+            <Input autoComplete="off" name="customer_name" list="customer-list" value={customer} onChange={(ev) => setCustomer(ev.target.value)} invalid={Boolean(e.customer_name)} />
+          </Field>
+          <datalist id="customer-list">
+            {customers.map((c) => (
+              <option key={c.name} value={c.name} />
+            ))}
+          </datalist>
+          <Field label={t('samples.f.site')} name="site_name" error={m(e.site_name)}>
+            <Input autoComplete="off" name="site_name" list="site-list" invalid={Boolean(e.site_name)} />
+          </Field>
+          <datalist id="site-list">
+            {sites.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+          <Field label={t('production.f.recipe')} name="recipe_id">
+            <select id="recipe_id" name="recipe_id" value={recipeId} onChange={(ev) => chooseRecipe(ev.target.value)} className={selectClass}>
+              <option value="">—</option>
+              {recipes.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.code} · {r.concrete_class} {r.consistency_class ?? ''}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title={t('samples.sectionSample')} description={t('samples.sectionSampleIntro')} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field label={t('samples.f.sampledAt')} name="sampled_at" error={m(e.sampled_at)}>
+            <Input autoComplete="off" name="sampled_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.sampled_at)} />
+          </Field>
+          <Field label={t('aggregate.f.plant')} name="plant_id" error={m(e.plant_id)}>
+            <select id="plant_id" name="plant_id" defaultValue={defaultPlant} className={selectClass}>
+              {plants.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('samples.f.concreteClass')} name="concrete_class" error={m(e.concrete_class)}>
+            <select id="concrete_class" name="concrete_class" value={cls} onChange={(ev) => setCls(ev.target.value)} className={selectClass}>
+              <option value="">—</option>
+              {CONCRETE_CLASS_OPTIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t('samples.f.consistency')} name="consistency_class" error={m(e.consistency_class)} hint={t('samples.consistencyHint')}>
+            <select id="consistency_class" name="consistency_class" value={consistency} onChange={(ev) => setConsistency(ev.target.value)} className={selectClass}>
+              <option value="">—</option>
+              {CONSISTENCY_OPTIONS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label={t('samples.f.element')} name="structural_element" error={m(e.structural_element)} hint={t('samples.elementHint')}>
             <Input autoComplete="off" name="structural_element" invalid={Boolean(e.structural_element)} />
           </Field>

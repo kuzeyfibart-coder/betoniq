@@ -210,3 +210,42 @@ describe('recipes and deliveries -> sample', () => {
     });
   });
 });
+
+describe('delivery recorded from the sample entry', () => {
+  it('field operator (no delivery/customer permission) records sample + delivery; names are matched ignoring case', async () => {
+    const mk = (site: string, no: string) =>
+      db.as<{ id: string }>(U.frank, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [
+        JSON.stringify({
+          company_id: f.companyA,
+          plant_id: f.plantA1,
+          concrete_class: 'C30/37',
+          consistency_class: 'S4',
+          sampled_at: '2026-12-01T07:00:00Z',
+          delivery: { delivery_no: no, customer_name: 'Ilıcalı Yapı', site_name: site, truck_plate: '33 xy 99', departure: '09:10', arrival: '09:55' },
+        }),
+        JSON.stringify([{ count: 3, type: 'cube_150', age: 28 }]),
+      ]);
+    const [a] = await mk('ILICALI KAPLICA', 'IRS-501');
+    const [b] = await mk('  ılıcalı   kaplıca ', 'IRS-502');
+    const rows = await db.admin<{ project_id: string; customer_id: string; delivery_id: string; site_name: string; truck_plate: string; dep: string; arr: string }>(
+      `select project_id, customer_id, delivery_id, site_name, truck_plate, truck_departure_time::text dep, truck_arrival_time::text arr
+         from public.samples where id = any($1::uuid[]) order by delivery_note_no`,
+      [[a!.id, b!.id]],
+    );
+    expect(rows[0]?.delivery_id).toBeTruthy();
+    expect(rows[0]?.project_id).toBe(rows[1]?.project_id); // same site despite different spelling
+    expect(rows[0]?.site_name).toBe(rows[1]?.site_name);
+    expect(rows[0]).toMatchObject({ truck_plate: '33 XY 99', dep: '09:10:00', arr: '09:55:00' });
+    const deliveries = await db.admin<{ n: number }>(`select count(*)::int n from public.deliveries where delivery_no in ('IRS-501','IRS-502')`);
+    expect(deliveries[0]?.n).toBe(2);
+  });
+
+  it('another company cannot use it', async () => {
+    await expect(
+      db.as(U.erin, `select public.create_sample($1::jsonb, $2::jsonb)`, [
+        JSON.stringify({ company_id: f.companyA, sampled_at: '2026-12-01T07:00:00Z', delivery: { delivery_no: 'X', customer_name: 'Y' } }),
+        JSON.stringify([{ count: 1, type: 'cube_150', age: 7 }]),
+      ]),
+    ).rejects.toThrow(/yetkiniz yok/);
+  });
+});

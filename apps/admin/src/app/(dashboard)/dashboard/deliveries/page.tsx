@@ -3,38 +3,29 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
-import { Icons } from '@/components/icons';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
-import { listPlantOptions } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
-import { listCustomers, listDeliveries, listRecipes, trTime } from '@/lib/production';
-import { nowLocalInput, todayTr } from '@/lib/samples';
+import { listDeliveries, trTime } from '@/lib/production';
+import { todayTr } from '@/lib/samples';
 
-import { DeliveryForm } from './delivery-form';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('production.deliveriesTitle') };
 }
 
 async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const [{ company, permissions }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
+  const [{ company }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
   const { today } = todayTr();
   const day = sp.day && /^\d{4}-\d{2}-\d{2}$/.test(sp.day) ? sp.day : today;
   const from = new Date(Date.parse(`${day}T00:00:00+03:00`)).toISOString();
   const to = new Date(Date.parse(`${day}T00:00:00+03:00`) + 86_400_000).toISOString();
-  const [deliveries, customers, recipes, plants] = await Promise.all([
-    listDeliveries(company.company_id, from, to),
-    listCustomers(company.company_id),
-    listRecipes(company.company_id),
-    listPlantOptions(company.company_id),
-  ]);
-  if (!deliveries || !customers || !recipes) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const deliveries = await listDeliveries(company.company_id, from, to);
+  if (!deliveries) return <Alert tone="error">{t('samples.loadError')}</Alert>;
   const total = deliveries.reduce((s, d) => s + (d.quantity_m3 ?? 0), 0);
   const sampled = deliveries.filter((d) => d.samples.length).length;
   const prev = new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const next = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  const canSample = permissions.has('samples.write');
   const dayLabel = new Date(`${day}T12:00:00Z`).toLocaleDateString(locale === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -50,8 +41,8 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
           { label: t('production.statSampled'), value: sampled },
         ]}
       />
-      <div className="grid items-start gap-6 xl:grid-cols-5">
-        <Card className="xl:col-span-3">
+      <div>
+        <Card>
           <CardHeader
             title={dayLabel}
             action={
@@ -111,13 +102,6 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
                               {s.sample_no}
                             </Link>
                           ))
-                        ) : canSample ? (
-                          <Link
-                            href={`/dashboard/samples/new?delivery=${d.id}`}
-                            className="press inline-flex h-8 items-center gap-1 rounded-lg bg-accent-500 px-2.5 text-xs font-semibold text-graphite-950 hover:bg-accent-400"
-                          >
-                            <Icons.plus width={14} height={14} /> {t('production.takeSample')}
-                          </Link>
                         ) : (
                           '—'
                         )}
@@ -127,19 +111,6 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
                 </tbody>
               </table>
             </div>
-          )}
-        </Card>
-        <Card className="xl:col-span-2">
-          <CardHeader title={t('production.newDelivery')} description={t('production.newDeliveryIntro')} />
-          {permissions.has('deliveries.write') ? (
-            <DeliveryForm
-              plants={plants}
-              customers={customers.map((c) => ({ id: c.id, name: c.name, projects: c.projects.map((p) => ({ id: p.id, name: p.name })) }))}
-              recipes={recipes.filter((r) => r.is_active).map((r) => ({ id: r.id, code: r.code, concrete_class: r.concrete_class, consistency_class: r.consistency_class }))}
-              now={nowLocalInput()}
-            />
-          ) : (
-            <Alert tone="info">{t('production.deliveryWriter')}</Alert>
           )}
         </Card>
       </div>

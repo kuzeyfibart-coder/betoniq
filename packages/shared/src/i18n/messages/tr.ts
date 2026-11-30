@@ -886,8 +886,9 @@ export const tr = {
     },
   },
   samples: {
-    deliveryTitle: 'İrsaliye',
-    deliveryIntro: 'Numune bir irsaliyeden alındıysa seçin; müşteri, şantiye, plaka, saatler ve sınıf irsaliyeden gelir.',
+    customerHint: 'Kayıtlı müşteriler öneri olarak çıkar; yazım farkı yeni kayıt açmaz.',
+    deliveryTitle: 'İrsaliye ve müşteri',
+    deliveryIntro: 'Numune alınan mikserin irsaliye bilgileri. İrsaliyeler ayrıca girilmez; burada yazdıklarınız Sevkiyat listesine kendiliğinden eklenir.',
     noDelivery: 'İrsaliyesiz (bilgileri elle gireceğim)',
     alreadySampled: 'numune alınmış',
     fromDelivery: 'Müşteri, şantiye, plaka, saatler ve beton sınıfı irsaliyeden alınacak.',
@@ -1317,7 +1318,7 @@ export const tr = {
   },
   production: {
     deliveriesTitle: 'Sevkiyat',
-    deliveriesIntro: 'Günün irsaliyeleri: hangi mikser, hangi reçete, hangi şantiyeye. Numuneyi irsaliyeden tek tıkla alın.',
+    deliveriesIntro: 'Numune alınan irsaliyeler. Günde çıkan bütün irsaliyeler girilmez; numune girilirken irsaliye bilgileri buraya kendiliğinden eklenir.',
     statDeliveries: 'İrsaliye',
     statVolume: 'Toplam',
     statSampled: 'Numune alınan',

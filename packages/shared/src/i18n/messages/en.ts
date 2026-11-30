@@ -885,8 +885,9 @@ export const en: Messages = {
     },
   },
   samples: {
-    deliveryTitle: 'Delivery note',
-    deliveryIntro: 'If the sample was taken from a delivery, choose it; customer, site, plate, times and class come from the delivery.',
+    customerHint: 'Saved customers are suggested; different spellings do not create a new record.',
+    deliveryTitle: 'Delivery note and customer',
+    deliveryIntro: 'Delivery details of the sampled truck. Delivery notes are not entered separately; what you type here is added to the Deliveries list automatically.',
     noDelivery: 'No delivery note (I will enter the details)',
     alreadySampled: 'already sampled',
     fromDelivery: 'Customer, site, plate, times and concrete class will be taken from the delivery note.',
@@ -1316,7 +1317,7 @@ export const en: Messages = {
   },
   production: {
     deliveriesTitle: 'Deliveries',
-    deliveriesIntro: 'The day\'s delivery notes: which truck, which recipe, which site. Take a sample from a delivery in one click.',
+    deliveriesIntro: 'Sampled delivery notes. Not every delivery of the day is entered; the delivery details are added here automatically when a sample is recorded.',
     statDeliveries: 'Delivery notes',
     statVolume: 'Total',
     statSampled: 'Sampled',

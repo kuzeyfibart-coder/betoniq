@@ -87,6 +87,22 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
     p_sample: {
       company_id: company.company_id,
       delivery_id: d.delivery_id,
+      // The delivery is recorded from the sample (only sampled deliveries are entered).
+      ...(d.delivery_note_no || d.customer_name
+        ? {
+            delivery: {
+              delivery_no: d.delivery_note_no,
+              customer_name: d.customer_name,
+              site_name: d.site_name,
+              recipe_id: uuidSchema.safeParse(formData.get('recipe_id')).success ? String(formData.get('recipe_id')) : null,
+              truck_plate: d.truck_plate,
+              departure: d.truck_departure_time,
+              arrival: d.truck_arrival_time,
+              concrete_class: d.concrete_class,
+              consistency_class: d.consistency_class,
+            },
+          }
+        : {}),
       plant_id: d.plant_id,
       concrete_class: d.concrete_class,
       structural_element: d.structural_element,

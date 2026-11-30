@@ -116,6 +116,21 @@ export default function SampleScreen() {
         truck_plate: f.plate.trim() || null,
         truck_departure_time: f.dep || null,
         truck_arrival_time: f.arr || null,
+        // Only sampled deliveries are recorded: the delivery comes from this entry.
+        ...(f.note.trim() || f.customer.trim()
+          ? {
+              delivery: {
+                delivery_no: f.note.trim() || null,
+                customer_name: f.customer.trim() || null,
+                site_name: f.site.trim() || null,
+                truck_plate: f.plate.trim() || null,
+                departure: f.dep || null,
+                arrival: f.arr || null,
+                concrete_class: cls || null,
+                consistency_class: slumpClass || null,
+              },
+            }
+          : {}),
         structural_element: f.element.trim() || null,
         field_measurements: fm,
       },
