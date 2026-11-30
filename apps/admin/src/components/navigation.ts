@@ -31,9 +31,9 @@ export const NAVIGATION: NavSection[] = [
   {
     title: 'nav.qualityControl',
     items: [
-      { label: 'nav.samples', href: '/dashboard/samples', icon: 'sample', soon: true },
-      { label: 'nav.laboratory', href: '/dashboard/laboratory', icon: 'lab', soon: true },
-      { label: 'nav.field', href: '/dashboard/field', icon: 'field', soon: true },
+      { label: 'nav.samples', href: '/dashboard/samples', icon: 'sample' },
+      { label: 'nav.laboratory', href: '/dashboard/laboratory', icon: 'lab' },
+      { label: 'nav.field', href: '/dashboard/field', icon: 'field' },
       { label: 'nav.quality', href: '/dashboard/quality', icon: 'quality', soon: true },
     ],
   },

@@ -37,6 +37,7 @@ const MODULES: { title: MessageKey; icon: IconName; text: MessageKey; image: str
     text: 'dashboard.moduleSamplesText' as MessageKey,
     image: '/img/kupler.jpg',
     position: 'object-[70%_60%]',
+    href: '/dashboard/samples',
   },
   {
     title: 'dashboard.moduleLab' as MessageKey,
@@ -44,6 +45,7 @@ const MODULES: { title: MessageKey; icon: IconName; text: MessageKey; image: str
     text: 'dashboard.moduleLabText' as MessageKey,
     image: '/img/lab-sicaklik.jpg',
     position: 'object-center',
+    href: '/dashboard/laboratory',
   },
   {
     title: 'dashboard.moduleField' as MessageKey,
@@ -51,6 +53,7 @@ const MODULES: { title: MessageKey; icon: IconName; text: MessageKey; image: str
     text: 'dashboard.moduleFieldText' as MessageKey,
     image: '/img/ayak-beton.webp',
     position: 'object-[center_70%]',
+    href: '/dashboard/field',
   },
   {
     title: 'dashboard.moduleQuality' as MessageKey,
