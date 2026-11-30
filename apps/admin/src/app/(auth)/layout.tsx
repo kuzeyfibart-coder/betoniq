@@ -50,7 +50,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </div>
-          <p className="hidden text-[11px] text-white/45 lg:block">Fotoğraf: Yuheng Ouyang, Unsplash</p>
+          <span className="hidden lg:block" aria-hidden="true" />
         </section>
 
         <main className="auth-glass w-full rounded-3xl bg-linear-to-b from-white/40 to-white/65 p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.55)] ring-1 ring-white/60 backdrop-blur-[3px] backdrop-saturate-125 sm:p-8 lg:my-6">

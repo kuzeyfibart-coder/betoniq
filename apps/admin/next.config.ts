@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Hide the floating Next.js "N" dev indicator (development only; never shown in production).
+  devIndicators: false,
   // Workspace packages are shipped as TypeScript source.
   transpilePackages: ['@betoniq/shared', '@betoniq/validation'],
   turbopack: {
