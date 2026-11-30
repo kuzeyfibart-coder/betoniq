@@ -17,17 +17,17 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-graphite-950">
       <div className="fixed inset-0" aria-hidden="true">
+        {/* Art direction: landscape on wide screens (pump right, open sky left), portrait on phones. */}
         <Image
-          src="/img/giris-pompa.jpg"
+          src="/img/giris-pompa-yatay.jpg"
           alt=""
           fill
-          loading="eager"
-          fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-[60%_center] lg:object-[center_22%]"
+          className="hidden object-cover object-[70%_center] lg:block"
         />
+        <Image src="/img/giris-pompa.jpg" alt="" fill sizes="100vw" className="object-cover object-[60%_center] lg:hidden" />
         <div className="absolute inset-0 bg-linear-to-t from-graphite-950/70 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/65 via-graphite-950/10 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/55 via-graphite-950/5 to-transparent" />
         <StrengthCurve />
       </div>
 

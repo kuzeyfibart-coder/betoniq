@@ -94,9 +94,9 @@ Sahip tarafından Google Gemini ile üretildi (2026-11-30). Google, kullanıcın
 
 | Dosya | Konu | Nerede |
 | --- | --- | --- |
-| `giris-pompa` | Gün batımında ayakları açık sarı beton pompası, şantiye | Web ve mobil giriş, kayıt, şifre ekranları |
+| `giris-pompa` (dikey, 975 × 1104) | Gün batımında ayakları açık sarı beton pompası, şantiye | Telefon genişliğinde giriş, kayıt, şifre ekranları (web + mobil uygulama) |
+| `giris-pompa-yatay` (yatay, 1376 × 768) | Aynı sahne; pompa sağda, solda boş gökyüzü | Geniş ekranda giriş, kayıt, şifre ekranları |
 
-Not: 975 × 1104 px, dikey. Geniş ekranda büyütülerek gösterilir; daha net görüntü için aynı görselin yatay (16:9) ve en az 2560 px genişlikte bir sürümü üretilip değiştirilebilir.
 
 ### Kaldırılan fotoğraflar
 
