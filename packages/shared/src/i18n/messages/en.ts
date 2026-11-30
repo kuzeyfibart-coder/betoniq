@@ -1081,6 +1081,7 @@ export const en: Messages = {
       result: 'Result',
     },
     v: {
+      customerForDelivery: 'Enter the customer name for the delivery note too.',
       dateTime: 'Enter a valid date and time (not in the future).',
       concreteClass: 'Choose the concrete class from the list.',
       specimenType: 'Choose the specimen type.',

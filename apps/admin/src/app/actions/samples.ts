@@ -81,6 +81,10 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
     return { status: 'error', message: t('aggregate.fixErrors'), fieldErrors: errors };
   }
   const d = parsed.data;
+  // A delivery note is always tied to a customer; without one it would silently not be recorded.
+  if (d.delivery_note_no && !d.customer_name) {
+    return { status: 'error', message: t('aggregate.fixErrors'), fieldErrors: { customer_name: t('samples.v.customerForDelivery') } };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc('create_sample', {

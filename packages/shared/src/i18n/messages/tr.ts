@@ -1082,6 +1082,7 @@ export const tr = {
       result: 'Sonuç',
     },
     v: {
+      customerForDelivery: 'İrsaliye kaydı için müşteri adını da yazın.',
       dateTime: 'Geçerli bir tarih ve saat girin (ileri tarih olamaz).',
       concreteClass: 'Beton sınıfını listeden seçin.',
       specimenType: 'Numune örneği türünü seçin.',

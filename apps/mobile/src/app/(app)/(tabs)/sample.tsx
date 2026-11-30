@@ -93,6 +93,7 @@ export default function SampleScreen() {
       ...(n28 > 0 ? [{ count: Math.min(12, n28), type: 'cube_150', age: 28 }] : []),
     ];
     if (!plan.length) return setMsg({ tone: 'error', text: t('samples.v.noSpecimens') });
+    if (f.note.trim() && !f.customer.trim()) return setMsg({ tone: 'error', text: t('samples.v.customerForDelivery') });
     const fm: Record<string, number> = {};
     const s = num(f.slump);
     if (s !== null) fm.slump_mm = roundSlump(s);
