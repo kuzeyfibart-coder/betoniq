@@ -48,3 +48,7 @@ Thumbs.db
 
 # editors
 .idea/
+
+# Licensed standards (TSE copyright) - kept local only, never committed
+/2026 standartlar/
+/standartlar/

@@ -16,7 +16,7 @@ BetonIQ global bir ürün olarak mağazaya çıkacak. Şu anki arayüz işlevsel
 - Uygulama **Türkçe ve İngilizce** çalışacak. Cihaz ve tarayıcı diline göre açılacak, kullanıcı değiştirebilecek.
 - Mağaza için gereken görseller (simge, ekran görüntüleri, tanıtım görseli) bu tasarımdan üretilmeye hazır olacak.
 
-Satış ve mağaza yayını Milestone 04'tedir.
+Satış ve mağaza yayını Milestone 09'dadır (yol haritası 2026-11-30'da yeniden sıralandı).
 
 ---
 
@@ -82,7 +82,7 @@ Sahip birini seçer veya karışım ister. Seçilen yön ayrıntılandırılarak
 
 ## 3. Kapsam dışı
 
-- Google Play abonelik satışı ve mağaza yayını (Milestone 04).
+- Google Play abonelik satışı ve mağaza yayını (Milestone 09).
 - İş modülleri: numune, laboratuvar, agrega, saha, DÖF, raporlama, EBİS.
 - Türkçe ve İngilizce dışındaki diller (altyapı hazır olur, çeviri sonra).
 

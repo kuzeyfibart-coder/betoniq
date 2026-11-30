@@ -1,207 +1,144 @@
 # BetonIQ — Milestone 04 (TASLAK)
 
-## Google Play'de satış: abonelik, Android sürümü ve yayına hazırlık
+## Malzeme girişi: tedarikçiler, kabul kayıtları ve agrega deneyleri
 
-> **Durum:** Taslak. Onaylanmadan uygulamaya geçilmez. "Karar bekleyenler" bölümündeki sorular yanıtlandıktan sonra kesinleşir.
+> **Durum:** Taslak, sahibin onayını bekliyor (2026-11-30). Onaydan önce kod yazılmaz.
 
 ---
 
 ## 1. Amaç
 
-Milestone 02 sonunda yönetim katmanı, Milestone 03 sonunda marka ve tasarım hazır olacak; ürün henüz satılamıyor. Bu milestone sonunda:
+Betonun yolculuğunun ilk adımı: tesise giren her malzemenin (agrega, çimento, kimyasal katkı, mineral katkı, su, lif) **kim tarafından, ne zaman, hangi irsaliyeyle, hangi partiden** geldiği ve **kabul edilip edilmediği** kayıt altına alınır. Agrega deneyleri yapılır, sonuç standarda göre otomatik hesaplanır ve beyan edilen değerlerle karşılaştırılır.
 
-- Web paneli internette, `betoniq.kuzeyfibart.com` adresinde çalışacak.
-- Gerçek bir Android uygulaması (Expo Go'suz) Google Play'e yüklenmiş olacak.
-- Şirket yöneticisi uygulama içinden **Google Play aboneliği** satın alabilecek.
-- Abonelik şirkete otomatik bağlanacak; salt okunur mod kalkacak.
-- İptal, yenileme ve ödeme sorunları sahibin elle bir şey yapmasına gerek kalmadan işlenecek.
-
-iOS (App Store) ve iş modülleri (numune, laboratuvar, DÖF vb.) bu milestone'un kapsamında değildir.
+Bu kayıtlar sonraki modüllerin temelidir: reçeteler (M05) malzeme tanımlarını kullanır, sevkiyatlar hangi partiden üretildiğini bilir, kötü bir kırım sonucunda (M07) geriye doğru malzeme partisine kadar iz sürülebilir.
 
 ---
 
-## 2. Kapsam
+## 2. Menü ve ekranlar (web)
 
-### 2.1 Web panelini internete açma
+Kenar menüde yeni bölüm: **1. Malzeme**
 
-- **Barındırma:** Next.js 16 paneli bir barındırma servisine yüklenir (bkz. Karar 1).
-- **Adres:** Natro DNS'te `betoniq` alt alan adı için kayıt eklenir → `https://betoniq.kuzeyfibart.com`.
-- **Ayarlar:**
-  - `NEXT_PUBLIC_SITE_URL`
-  - Supabase `site_url` ve yönlendirme adresleri
-  - Mobil uygulamanın web adresi (`EXPO_PUBLIC_PASSWORD_RESET_URL`)
+### 2.1 Tedarikçiler ve malzemeler
 
-  Bu ayarlar canlı adrese göre güncellenir. Turnstile alan adı listesinde bu adres zaten var.
-- **Yayına giren sayfalar:**
-  - Gizlilik, kullanım koşulları ve KVKK (Google Play'e gizlilik adresi olarak verilir)
-  - Kayıt ve davet bağlantıları; e-postalardaki bağlantılar artık her cihazda açılır
-  - Yeni, herkese açık **`/hesap-silme`** sayfası. Google Play, uygulamayı yeniden yüklemeden hesap silme talebinde bulunulabilecek bir web adresi istiyor. Sayfa adımları anlatır ve giriş yapan kullanıcıyı silme bölümüne götürür.
-- **`destek@kuzeyfibart.com`:** Gelen e-postalar Gmail'e yönlendirilir.
+- **Tedarikçi kaydı:**
+  - ad, türü (agrega ocağı, çimento fabrikası, katkı firması, mineral katkı, su kaynağı, lif),
+  - iletişim bilgileri,
+  - belgeler (uygunluk beyanı, CE / G belgesi; PDF, şirkete özel depoda).
+- **Malzeme tanımı** (her tedarikçinin her ürünü). Türe göre farklı alanlar:
 
-### 2.2 Gerçek Android sürümü (EAS Build)
+| Tür | Kaydedilecek bilgiler | Dayanak |
+| --- | --- | --- |
+| Agrega | İnce / iri, tane sınıfı (d/D, ör. 0/4, 4/11, 11/22), doğal / kırma, ocak, beyan edilen kategoriler (granülometri, ince madde, şekil, Los Angeles, su emme vb.) | TS 706 EN 12620+A1 |
+| Çimento | Tür ve sınıf (ör. CEM I 42,5 R, CEM II/A-LL 42,5 R), torba / dökme, fabrika | TS EN 197-1 |
+| Kimyasal katkı | Katkı türü (akışkanlaştırıcı, süper akışkanlaştırıcı, priz geciktirici, hızlandırıcı, hava sürükleyici vb.), ürün adı, yoğunluk ve kuru madde beyanı | TS EN 934-2+A1 |
+| Mineral katkı | Uçucu kül, silis dumanı, yüksek fırın cürufu; sınıf / kategori | TS EN 450-1, 13263-1+A1, 15167-1 |
+| Su | Kaynak (şebeke, kuyu, geri kazanılmış) | TS EN 1008 (temin edilecek) |
+| Lif | Çelik / polimer, boy, çap | TS EN 14889-1 / -2 |
 
-- Expo'nun bulut derleme servisi **EAS Build** ile Android sürümü üretilir. Bilgisayara Android Studio kurmak gerekmez.
-  - **Geliştirme sürümü:** Uygulama içi satın almayı test etmek için. Expo Go'da satın alma çalışmaz.
-  - **Mağaza sürümü:** Play Store'a yüklenecek `.aab` dosyası.
-- **İmzalama:** Uygulama imza anahtarını EAS güvenli şekilde saklar. Anahtar kaybolursa uygulama güncellenemez, bu yüzden yedeği de alınır.
-- **Görsel kimlik:** Uygulama simgesi ve açılış ekranı BetonIQ markasına göre hazırlanır (şu an Expo'nun varsayılanları duruyor).
-- Sürüm numaralandırması ve yayın notları.
+### 2.2 Malzeme girişleri
 
-### 2.3 Uygulama içi abonelik (Google Play + RevenueCat)
+İrsaliye bazlı kabul kaydı:
+- **Giriş bilgileri:** tarih ve saat, tesis, tedarikçi, malzeme, irsaliye no, miktar (ton / kg / litre), araç plakası, parti / lot no.
+- **Ekler:** irsaliye fotoğrafı veya PDF, parti sertifikası.
+- **Görsel kontrol:** temizlik, renk, yabancı madde; serbest not.
+- **Karar:** **Kabul / Şartlı kabul / Ret** ve gerekçe. Ret kayıtları ileride DÖF'e (M08) bağlanacak.
+- **Numune bağlantısı:** "Numune alındı" işaretlenirse ilgili agrega deneyi kaydına bağlanır.
+- **Liste:** filtreler (tarih, tedarikçi, malzeme, karar) ve CSV dışa aktarma.
 
-**Mağaza tarafı**
-- Google Play Console'da abonelik ürünleri tanımlanır, her plan aylık ve yıllık:
-  - `plant_1`: 1 tesis
-  - `plant_3`: 2–3 tesis
-  - `unlimited`: sınırsız tesis
-- **RevenueCat**'e Google Play bağlanır. RevenueCat satın alma doğrulamasını sunucu tarafında yapar ve aylık gelir belirli bir eşiğe kadar ücretsizdir.
+### 2.3 Agrega deneyleri
 
-**Mobil uygulama**
-- `react-native-purchases` (RevenueCat SDK) eklenir.
-- **Abone ol ekranı** (yalnızca şirket yöneticisi): plan kartları, mağazanın gösterdiği fiyatlar, "Satın al" ve **"Satın alımları geri yükle"** düğmeleri.
-- Satın alma, RevenueCat'te **şirket kimliğiyle** eşleştirilir (`app user id = company_id`). Abonelik kişiye değil şirkete ait olur.
-- Satın alma sonrası ekran, abonelik durumunu veritabanından yeniden okur.
+Ham ölçüm değerleri girilir; sonuç **standardın hesap yöntemiyle otomatik** bulunur ve malzemenin beyan edilen kategorisiyle karşılaştırılır (**uygun / uygun değil**).
 
-**Sunucu tarafı**
-- Yeni Edge Function: **`revenuecat-webhook`**. RevenueCat her olayı buraya gönderir; fonksiyon gizli bir yetki başlığıyla isteğin gerçekten RevenueCat'ten geldiğini doğrular.
-- Yeni tablo: **`billing_events`**. Gelen her olay değiştirilemez şekilde saklanır; olay kimliğiyle tekrar işleme engellenir.
-- Yeni veritabanı fonksiyonu: **`apply_billing_event()`**. Olaya göre `company_subscriptions`'ı günceller:
+| Deney | Yöntem standardı | Durum |
+| --- | --- | --- |
+| Su içeriği (etüvde kurutma) | TS EN 1097-5 (Nisan 2009) | Elimizde |
+| Tane yoğunluğu ve su emme | TS EN 1097-6 (Mart 2022) | Elimizde |
+| Gevşek / sıkışık yığın yoğunluğu | TS EN 1097-3 (Nisan 1999) | Elimizde |
+| Elek analizi (granülometri) ve ince madde | TS EN 933-1 | **Temin edilecek** |
+| Kum eşdeğeri | TS EN 933-8 | **Temin edilecek** |
+| Su emme yüksekliği (isteğe bağlı) | TS EN 1097-10 (Ekim 2014) | Elimizde |
 
-| Olay | Sonuç |
+- **Granülometri ekranı:** elek açıklıklarına göre geçen yüzde tablosu ve **granülometri eğrisi grafiği**. Eğri, beyan edilen tane sınıfının sınırlarıyla birlikte çizilir.
+- **Hesap kayıtları:** her sonuçla birlikte hesap yöntemi ve standart baskısı saklanır (ör. `agg_density_absorption@TS-EN-1097-6:2022`). Standart değişirse eski kayıtlar kendi yöntemiyle kalır.
+
+### 2.4 Panel
+
+Paneldeki boş kutular gerçek verilerle dolmaya başlar:
+- bugün gelen malzeme sayısı,
+- kabul bekleyen girişler,
+- son 30 günde "uygun değil" çıkan agrega deneyleri.
+
+---
+
+## 3. Mobil
+
+- Ana ekranda malzeme özetleri görünür.
+- **Karar bekliyor:** Tesis girişinde telefondan hızlı malzeme kabulü (irsaliyenin fotoğrafını çek, miktarı gir, kabul / ret). Gerekli mi? (Bkz. bölüm 9.)
+
+---
+
+## 4. Yetkiler
+
+| Rol | Malzeme bölümü |
 | --- | --- |
-| İlk satın alma / yenileme | `active`, plan ve sınırlar, `current_period_end`, `ever_paid = true` |
-| Plan değişikliği | Yeni plan ve tesis sınırı |
-| Ödeme sorunu | `past_due`, mağazanın ek süresi kadar `grace_ends_at` |
-| İptal | `canceled`; dönem sonuna kadar yazma açık |
-| Süre bitimi / iade | `expired` → salt okunur mod |
+| Şirket yöneticisi, kalite müdürü | Tamamı (tanımlar, girişler, deneyler) |
+| Laboratuvar teknisyeni | Girişleri görür, agrega deneyi girer |
+| Üretim operatörü | Malzeme girişi yapar, deneyleri görür |
+| Saha operatörü | Görmez |
 
-- Plan küçültülünce mevcut tesisler silinmez. Yalnızca yeni tesis eklenemez ve fazlalık yöneticiye bildirilir.
-- **Uç durumlar:**
-  - Aboneliği alan yönetici şirketten ayrılırsa abonelik dönem sonuna kadar sürer. Yeni yöneticiye "dönem sonunda kendi hesabınızdan yenileyin" bilgisi gösterilir.
-  - Aynı mağaza aboneliği ikinci bir şirkete bağlanamaz.
-
-**Web paneli**
-- Abonelik sayfası gerçek durumu gösterir: plan, yenileme tarihi, ödeme sorunu uyarısı.
-- Satın alma web'de yapılmaz.
-
-### 2.4 Google Play yayını
-
-- **Google Play Console** bireysel geliştirici hesabı (tek seferlik ücret) ve ödeme profili. Abonelik geliri buraya gelir (bkz. vergi notu).
-- **Mağaza sayfası (Türkçe ve İngilizce, Milestone 03 tasarımıyla):**
-  - Uygulama adı, kısa ve uzun açıklama
-  - Ekran görüntüleri, öne çıkan görsel ve simge
-  - Kategori: İş / Verimlilik
-  - **Fotoğraf lisans kontrolü:** uygulamadaki her fotoğrafın kaynağı `docs/BRAND.md`'de belgelenmiş olmalı. Belgesi olmayan görsel yayına giremez.
-- **Zorunlu formlar:**
-  - Veri güvenliği formu (hangi veriler toplanıyor)
-  - İçerik derecelendirmesi
-  - Hedef kitle: 18+
-  - Reklam yok
-  - Hesap silme web adresi
-  - Gizlilik politikası adresi
-- **Kapalı test (yeni bireysel hesaplar için zorunlu):** Google, yeni bireysel geliştirici hesaplarından mağazaya çıkmadan önce **en az 12 test kullanıcısıyla, en az 14 gün kesintisiz kapalı test** istiyor. Test kullanıcılarının bulunması gerekir (bkz. Karar 4). Kural Google tarafından değiştirilebilir, başvuru sırasında güncel hali kontrol edilir.
-- Kapalı testte uygulama içi satın alma **lisans test kullanıcılarıyla** (gerçek para çekilmeden) denenir.
-
-### 2.5 Canlı ortam hazırlığı
-
-- **Ayrı canlı Supabase projesi** (bkz. Karar 3). Migration'lar, Auth ayarları, SMTP, CAPTCHA, e-posta şablonları ve Vault anahtarı canlı projeye aynen kurulur. Kurulum adımları belgelenir ve mümkün olduğunca komutla yapılır.
-- **Hata takibi:** Web ve mobil hataların görülebilmesi için hafif bir hata izleme servisi (ör. Sentry ücretsiz katmanı).
-- **Yedekleme:** Canlı veritabanının günlük yedeği. Ücretsiz Supabase planında otomatik yedek yoktur.
+Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.write` yetkisi eklenir. Bütün kayıtlar denetim geçmişine (audit log) yazılır; kesinleşen deney sonucu gerekçesiz değiştirilemez.
 
 ---
 
-## 3. Kapsam dışı
+## 5. Veri modeli (özet)
 
-- App Store (iOS) yayını. Apple geliştirici hesabı yıllık ücretlidir; sonraki milestone.
-- Web'den satın alma (şirket kurulursa ileride).
-- Numune, laboratuvar, agrega, saha kontrol, DÖF, raporlama ve EBİS modülleri.
-- Kupon, kampanya ve ücretsiz deneme dışındaki promosyonlar.
-
----
-
-## 4. Güvenlik kuralları
-
-- RevenueCat webhook'u gizli bir başlıkla doğrulanır. Doğrulanmayan istekler reddedilir ve kaydedilir.
-- Abonelik durumunu yalnızca sunucu (webhook) değiştirir. İstemciler `company_subscriptions` tablosuna yazamaz (M02'den beri böyle).
-- Mobil uygulama abonelik kararını kendisi vermez. Her zaman veritabanındaki duruma bakar. Satın alma ekranı yalnızca kolaylık içindir.
-- RevenueCat'in herkese açık SDK anahtarı mobilde bulunur. Gizli anahtarlar (webhook sırrı, RevenueCat sunucu anahtarı) yalnızca Edge Function ortamında tutulur.
-- İmza anahtarları ve mağaza hesap bilgileri depoya girmez.
+- **Yeni tablolar:**
+  - `suppliers` (tedarikçiler),
+  - `materials` (malzeme tanımı, türe özel beyan değerleri),
+  - `material_receipts` (girişler).
+- **Mevcut tablolar gözden geçirilip genişletilir:** `aggregate_sources`, `aggregate_tests`, `test_methods`, `test_results`.
+- **Güvenlik:** her tabloda şirket izolasyonu (RLS), tesis kısıtı, salt okunur abonelik kuralı.
+- **Hesaplama kütüphanesi:** `packages/calculations` (yeni). Her hesap yöntemi sürüm numarasıyla tutulur ve standarttaki örneklere dayalı testleri olur.
 
 ---
 
-## 5. Testler
+## 6. Standartlara dayanma ve doğrulama
 
-1. **Veritabanı (PGlite):** `apply_billing_event()` için her olay türü:
-   - İlk satın alma
-   - Yenileme
-   - Plan büyütme ve küçültme
-   - Ödeme sorunu ve ek süre
-   - İptal
-   - Süre bitimi
-   - İade
-   - Aynı olayın iki kez gelmesi
-   - Başka şirkete bağlama girişimi
-2. **Edge Function:** Yetki başlığı yok veya yanlışsa reddediliyor; geçerli olay doğru şirketi güncelliyor.
-3. **Gerçek ortam (kapalı test):** Lisans test kullanıcısıyla Google Play sandbox'ta:
-   - Satın alma
-   - Yenileme (test aboneliklerinde dakikalar içinde yenilenir)
-   - İptal
-   - Plan değiştirme
-   - Geri yükleme
-4. **Web:** Canlı adreste kayıt, davet, şifre sıfırlama ve hesap silme akışları.
+1. **Parametre listesi:** Milestone başında her deneyin hesap yöntemi ve sınır değerleri `docs/STANDARDS.md`'ye ⚠️ olarak yazılır. Kaynak: `2026 standartlar/` klasöründeki nüshalar; madde ve çizelge numarasıyla, metin kopyalanmadan.
+2. **Sahibin kontrolü:** Sahip her değeri kendi nüshasından kontrol eder; onaylananlar ✅ olur.
+3. **Kesin değer kuralı:** ⚠️ işaretli bir değer kesin hesapta kullanılmaz; onaylanmadan "uygun / uygun değil" kararı verilmez.
+4. **Eksik standartlar:** Elek analizi ve kum eşdeğeri, standartları (TS EN 933-1, 933-8) temin edilmeden hesaplanmaz. Ekranı hazır olur ama sonuç "doğrulanmadı" olarak işaretlenir.
 
 ---
 
-## 6. Tamamlanma kriterleri
+## 7. Kapsam dışı
+
+- Beton reçeteleri ve sevkiyat (M05), numune ve taze beton (M06), kırım (M07).
+- Çimento ve katkının tesiste laboratuvar deneyleri (yalnızca kabul kaydı ve sertifika; sahip isterse ileride).
+- Tedarikçi performans raporları (M08 raporlarıyla).
+- Stok / envanter takibi (miktar girişi kaydedilir, stok hesabı yapılmaz).
+
+---
+
+## 8. Tamamlanma kriterleri
 
 | # | Kriter |
 | --- | --- |
-| 1 | Web paneli `https://betoniq.kuzeyfibart.com` adresinde çalışıyor |
-| 2 | E-posta bağlantıları (kayıt, davet, şifre) telefonda da açılıyor |
-| 3 | Gerçek Android sürümü EAS ile derleniyor ve telefonda çalışıyor |
-| 4 | Yönetici uygulama içinden abonelik alabiliyor (sandbox); şirket salt okunur moddan çıkıyor |
-| 5 | Yenileme, iptal, ödeme sorunu ve süre bitimi otomatik işleniyor |
-| 6 | Plan değişikliği tesis sınırına yansıyor |
-| 7 | Uygulama Google Play kapalı testinde; mağaza sayfası ve zorunlu formlar tamam |
-| 8 | Canlı Supabase projesi kurulu ve yedekleniyor |
-| 9 | Yeni testler yazıldı ve geçiyor; mevcut testler bozulmadı |
-| 10 | Dokümantasyon güncel (yayın, abonelik, olay işleme, işletim) |
+| 1 | Tedarikçi ve malzeme tanımları (6 malzeme türü) web'de eklenip düzenlenebiliyor |
+| 2 | Malzeme girişi: irsaliye bilgileri, ek dosya, kabul / şartlı kabul / ret ve gerekçe |
+| 3 | Agrega deneyleri: su içeriği, tane yoğunluğu ve su emme, yığın yoğunluğu otomatik hesaplanıyor; granülometri ekranı ve eğrisi hazır |
+| 4 | Sonuçlar beyan edilen kategoriyle karşılaştırılıyor (onaylanmış değerlerle) |
+| 5 | Hesap yöntemleri sürümlü; her yöntem için standarttaki örneklere dayalı otomatik test |
+| 6 | Şirket izolasyonu, tesis kısıtı, rol yetkileri ve salt okunur mod veritabanı testleriyle doğrulandı |
+| 7 | Panelde malzeme özetleri; menüde "1. Malzeme" bölümü açık |
+| 8 | Türkçe ve İngilizce |
+| 9 | `docs/STANDARDS.md` parametreleri sahip tarafından onaylandı |
 
 ---
 
-## 7. Maliyetler (yaklaşık, güncel fiyatlar kontrol edilmeli)
+## 9. Karar bekleyenler
 
-| Kalem | Ücret | Not |
-| --- | --- | --- |
-| Google Play Console | ~25 $ bir kez | Bireysel hesap |
-| RevenueCat | Ücretsiz | Aylık gelir eşiğine kadar |
-| Expo / EAS Build | Ücretsiz katman | Sıra bekleme olabilir |
-| Web barındırma | 0–20 $/ay | Karar 1'e bağlı |
-| Canlı Supabase (Pro) | ~25 $/ay | Yedekleme ve canlı kullanım için önerilir (Karar 3) |
-| Mağaza komisyonu | Genellikle %15 | Abonelik gelirinden |
-
----
-
-## 8. Karar bekleyenler
-
-1. **Web barındırma.** Seçenekler:
-   - (a) **Vercel**: Next.js'in kendi platformu, en sorunsuz kurulum. Ücretsiz planı ticari kullanıma izin vermiyor; testte ücretsiz, satışa başlamadan önce Pro (~20 $/ay).
-   - (b) **Cloudflare**: Hesabınız var, ücretsiz katmanı geniş. Next.js 16'nın bazı özellikleriyle uyum için ek iş ve risk var.
-
-   Öneri: **(a) Vercel**. Kapalı test boyunca ücretsiz, gerçek satıştan önce Pro.
-2. **Fiyatlar.** Her plan için aylık ve yıllık fiyat (TL). Rakip ürünler ve hedef müşteri büyüklüğüne göre siz belirlersiniz; mağaza komisyonu fiyattan düşülür.
-3. **Canlı Supabase projesi.** Kapalı testten önce ayrı bir canlı proje açılsın mı, yoksa test projesi devam edip ilk gerçek müşteriden önce mi taşınsın?
-
-   Öneri: Kapalı testi mevcut test projesiyle yapalım, **üretime (production) açılmadan hemen önce** canlı projeyi Pro planla kuralım.
-4. **Kapalı test kullanıcıları.** 14 gün boyunca uygulamayı yüklü tutacak en az 12 kişi gerekiyor: arkadaş, aile, potansiyel müşteri olabilir. Bu listeyi oluşturabilir misiniz?
-5. **Uygulama adı ve görseller.** Mağazada görünen ad "BetonIQ" mu, yoksa "BetonIQ - Beton Kalite Kontrol" gibi açıklayıcı bir ad mı? Simge için mevcut "B" logosu mu kullanılsın, yoksa bir tasarım mı yaptırılacak?
-
----
-
-## 9. Riskler
-
-- **Google Play onay süreleri:** Hesap kimlik doğrulaması, kapalı test (14 gün) ve uygulama incelemesi takvimi uzatabilir. Yazılım tarafı hazır olsa da mağazaya çıkış bu sürelere bağlıdır.
-- **Abonelik politikaları:** Google'ın abonelik, ücretsiz deneme ve iptal bilgilendirme kurallarına uyulmalı (fiyat, yenileme ve iptal yolu açıkça gösterilmeli).
-- **Vergi:** Gelir 20/B kapsamında olacaksa banka hesabı ve bildirim, ilk ödemeden önce bir mali müşavirle netleştirilmelidir.
-- **İmza anahtarı:** Kaybolursa uygulama güncellenemez. EAS'te saklanır ve ayrıca yedeklenir.
-- **Next.js 16 barındırma uyumu:** Cache Components ve Partial Prerender özellikleri her platformda aynı çalışmayabilir; Vercel'de risk en düşük.
+1. **Tesiste hangi agrega deneyleri yapılıyor?** Listedeki tüm deneyler mi, bir kısmı mı? Sıklıkları (her girişte, haftalık, aylık)?
+2. **Çimento ve katkı:** Sadece irsaliye ve sertifika kaydı yeterli mi, yoksa tesiste deney de yapılıyor mu?
+3. **Mobil malzeme kabulü:** Tesis girişinde telefondan hızlı kabul gerekli mi?
+4. **Eksik standartlar:** TS EN 933-1, 933-8, 1008 ve (sonraki modüller için) TS EN 206 temin edilebilir mi?

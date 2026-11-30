@@ -66,19 +66,45 @@
 
 Ertelenenler: logo yükleme mobilde (görüntüleme web'de).
 
-## Sonraki milestone önerileri
+## Milestone 03: Marka kimliği, yeni tasarım ve çok dil
 
-İş modeli: self-servis SaaS. Firmalar kendileri kayıt olur; şirket yöneticisi aboneliği mobil uygulamadan **Google Play / App Store uygulama içi abonelikle** satın alır. Abonelik şirkete bağlanır, tüm personel web ve mobilde kullanır.
+**Durum: ✅ Tamamlandı (2026-11-30), kabul bekliyor.** Kapsam ve kriterler: `docs/milestones/MILESTONE_03_TASLAK.md` (bölüm 4.1).
 
-1. **Self-servis kayıt, deneme süresi ve ekip yönetimi** (taslak: `docs/milestones/MILESTONE_02_TASLAK.md`): açık kayıt + kurulum sihirbazı, deneme süresi ve abonelik durumu (salt okunur mod), davet akışı, rol ve tesis yönetimi, gerçek e-posta, hesap silme, yasal sayfalar.
-1. **Marka kimliği, yeni tasarım ve çok dil** (M03, taslak: `docs/milestones/MILESTONE_03_TASLAK.md`): simge/logo/renk/yazı tipi, beton dünyasından görsellerle yeniden tasarım (web + mobil), Türkçe + İngilizce.
-1. **Google Play'de satış** (M04, taslak: `docs/milestones/MILESTONE_04_TASLAK.md`): web panelinin barındırılması, EAS ile Android sürümü, RevenueCat ile Google Play abonelikleri ve webhook, kapalı test ve mağaza sayfası, canlı ortam hazırlığı.
-2. **Numune modülü**: mobilde numune alma (irsaliye/proje seçimi, saha ölçümleri, specimen üretimi), numune listesi ve geçmiş, numaralandırma ayarları ekranı.
-3. **Laboratuvar modülü**: kırım planı (7/28 gün), sonuç girişi, sürümlü hesaplama kütüphanesi (`packages/calculations`, `compressive_strength@1.0.0` vb.), onay akışı, revizyon görüntüleme.
-4. **Cihaz ve kalibrasyon**: kalibrasyon takvimi, sertifika yükleme, bildirimler.
-5. **Agrega ve saha kontrol** modülleri.
-6. **DÖF**: uygunsuzluk açma (sonuçtan otomatik öneri), düzeltici faaliyet takibi.
-7. **Raporlama**: logo yükleme, şablon düzenleyici, sunucu tarafı PDF üretimi (`report_runs`, imzalı URL).
-8. **Manuel EBİS takibi** ekranları.
-9. **Müşteri portalı**: `customer_viewer` için onaylı sonuçları görme kuralları.
-10. **Operasyon**: CI (typecheck/lint/test + gerçek Postgres'te db-tests), hata izleme, yedekleme/geri yükleme prosedürü, iOS build.
+- Yön C "Mühendislik Zekâsı", "Numune & grafik" simgesi, dayanım eğrisi imza öğesi (`docs/BRAND.md`).
+- Web ve mobil bütün ekranlar fotoğraflı yeni tasarımda; beton ikon seti, başlangıç rehberi, boş durum çizimleri.
+- Türkçe + İngilizce: web, mobil, e-postalar, yasal taslaklar (`docs/I18N.md`).
+
+## Yol haritası (2026-11-30'da yeniden sıralandı)
+
+Modüller **betonun yolculuğu** sırasıyla yapılır: malzeme girer → beton üretilir ve sevk edilir → şantiyede numune alınır → laboratuvarda kırılır → sonuç değerlendirilir. Her modül bir öncekinin kaydını kullanır; bir kırım sonucundan geriye doğru numune → sevkiyat → reçete → malzeme partisine kadar iz sürülebilir.
+
+**Satış en sonda:** bütün menüler açılmadan uygulama mağazaya çıkmaz (kullanıcı deneme süresinde sistemi baştan sona görebilmeli; Google Play minimum işlevsellik kuralı).
+
+| Milestone | Modül | Özet | Taslak |
+| --- | --- | --- | --- |
+| **M04** | Malzeme girişi | Tedarikçiler ve malzeme tanımları; agrega, çimento, kimyasal/mineral katkı, su, lif kabul kayıtları; agrega deneyleri | `MILESTONE_04_TASLAK.md` |
+| **M05** | Beton reçeteleri ve sevkiyat | Reçeteler (TS 802), müşteri ve şantiye, irsaliye/sevkiyat kaydı | yazılacak |
+| **M06** | Numune ve taze beton | Şantiyede numune alma, çökme/sıcaklık/hava, numune setleri, kür takibi; mobil "Numune al" | yazılacak |
+| **M07** | Laboratuvar ve kırım | 7/28 gün kırım takvimi, sonuç girişi ve dayanım hesabı (`packages/calculations`), uygunluk değerlendirmesi, cihaz ve kalibrasyon; mobil "Kırım" | yazılacak |
+| **M08** | Kalite ve raporlar | DÖF (uygunsuz sonuçtan otomatik), PDF deney raporları (şirket logosu ve renkleri), EBİS manuel takip | yazılacak |
+| **M09** | Google Play'de satış | Web panelinin yayını, EAS ile Android sürümü, RevenueCat abonelik, kapalı test, mağaza sayfası | `MILESTONE_09_TASLAK.md` |
+
+### Menü yapısı (hedef)
+
+| Bölüm | Menüler | M |
+| --- | --- | --- |
+| Genel | Panel | - |
+| 1. Malzeme | Malzeme girişleri, Agrega deneyleri, Tedarikçiler ve malzemeler | M04 |
+| 2. Üretim | Beton reçeteleri, Sevkiyatlar, Müşteriler ve şantiyeler | M05 |
+| 3. Numune | Numune alma, Kür takibi | M06 |
+| 4. Laboratuvar | Kırım takvimi, Kırım sonuçları, Uygunluk değerlendirmesi, Cihazlar ve kalibrasyon | M07 |
+| 5. Kalite | DÖF, Raporlar, EBİS takibi | M08 |
+| Yönetim | Ekip, Tesisler, Şirket ayarları, Abonelik, Profil | mevcut |
+
+- **Rol bazlı görünürlük:** Laborant Malzeme, Numune ve Laboratuvar bölümlerini görür. Saha operatörü yalnızca Numune'yi görür. Üretim operatörü Malzeme girişleri ve Sevkiyatlar'ı görür. Kalite müdürü ve yönetici hepsini görür.
+- **Mobil alt sekmeler:** Panel, Numune al, Kırım, Profil. Masa başı işler (reçete, tedarikçi, rapor) webde kalır.
+
+### Satış öncesi karar bekleyenler (M09)
+
+1. **Deneme süresi:** sahip 3-4 gün istedi; öneri 7 gün + hazır örnek veri içeren tanıtım şirketi (kullanıcı 28 günlük döngüyü ilk dakikada görebilsin).
+2. **Paket:** tek "sınırsız" paket mi, tesis sayısına göre planlar mı?
