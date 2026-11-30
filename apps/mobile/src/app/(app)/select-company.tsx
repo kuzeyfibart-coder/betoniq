@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen } from '@/components/ui';
+import { MixerArt } from '@/components/icons';
 import { photos } from '@/lib/photos';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
@@ -97,6 +98,7 @@ export default function SelectCompanyScreen() {
         </Card>
       ) : (
         <Card>
+          <MixerArt width={150} />
           <Text style={styles.heading}>{invitations.length > 0 ? 'Henüz aktif bir şirketiniz yok' : 'Hoş geldiniz'}</Text>
           <Muted>
             {invitations.length > 0

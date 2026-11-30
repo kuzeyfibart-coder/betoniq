@@ -27,10 +27,16 @@ async function ProfileContent() {
         imagePosition="object-[center_60%]"
         title={profile?.full_name || "Profilim"}
         description={user.email ?? undefined}
-        stats={[
-          { label: "Rolünüz", value: ROLE_LABELS[company.role] },
-          { label: "Şirket", value: companies.length },
-        ]}
+        actions={
+          <>
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-sm font-semibold text-graphite-950">
+              {ROLE_LABELS[company.role]}
+            </span>
+            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm">
+              {company.display_name ?? company.company_name}
+            </span>
+          </>
+        }
       />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

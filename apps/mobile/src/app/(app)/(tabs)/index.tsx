@@ -3,24 +3,18 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
+import { Icons } from '@/components/icons';
+import { SetupGuide } from '@/components/setup-guide';
 import { Button, Notice, PhotoTile, Screen, StrengthCurve } from '@/components/ui';
 import { photos } from '@/lib/photos';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
 
-/** Figures arrive with the quality modules; until then the tiles show what is coming. */
-const UPCOMING = [
-  { title: 'Bugünkü numuneler', hint: 'Numune modülü' },
-  { title: 'Bu hafta kırılacak', hint: '7 / 28 günlük plan' },
-  { title: 'Kalibrasyonu yaklaşan', hint: 'Cihaz yönetimi' },
-  { title: 'Açık DÖF', hint: 'Kalite yönetimi' },
-];
-
 const MODULES = [
-  { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.cubes },
-  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.concreteTemp },
-  { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.bootsConcrete },
-  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.mixerChute },
+  { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.cubes, icon: Icons.sample },
+  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.concreteTemp, icon: Icons.lab },
+  { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.bootsConcrete, icon: Icons.field },
+  { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.mixerChute, icon: Icons.quality },
 ];
 
 export default function DashboardScreen() {
@@ -59,22 +53,14 @@ export default function DashboardScreen() {
         <Button label="Abonelik" variant="secondary" onPress={() => router.push('/subscription')} />
       ) : null}
 
-      <View style={styles.grid}>
-        {UPCOMING.map((item) => (
-          <View key={item.title} style={styles.kpi}>
-            <Text style={styles.kpiValue}>—</Text>
-            <Text style={styles.kpiTitle}>{item.title}</Text>
-            <Text style={styles.kpiHint}>{`${item.hint} · yakında`}</Text>
-          </View>
-        ))}
-      </View>
+      <SetupGuide />
 
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>Kalite modülleri</Text>
         <Text style={styles.sectionText}>Sıradaki sürümlerde açılacak.</Text>
       </View>
       {MODULES.map((m) => (
-        <PhotoTile key={m.title} source={m.source} title={m.title} text={m.text} tag="Yakında" />
+        <PhotoTile key={m.title} source={m.source} title={m.title} text={m.text} tag="Yakında" icon={<m.icon size={22} />} />
       ))}
     </Screen>
   );
@@ -99,20 +85,6 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lime400 },
   pillText: { color: colors.white, fontSize: fontSize.xs, fontFamily: fonts.bodyMedium },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  kpi: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.concrete200,
-    padding: spacing.lg,
-    gap: 4,
-  },
-  kpiValue: { fontSize: fontSize.xxl, fontFamily: fonts.display, color: colors.concrete300 },
-  kpiTitle: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: colors.graphite800 },
-  kpiHint: { fontSize: fontSize.xs, fontFamily: fonts.body, color: colors.concrete400 },
   sectionHead: { gap: 4, marginTop: spacing.sm },
   sectionTitle: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
   sectionText: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.concrete500, lineHeight: 20 },

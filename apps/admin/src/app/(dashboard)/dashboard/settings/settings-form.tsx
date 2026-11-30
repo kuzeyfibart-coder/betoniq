@@ -67,7 +67,10 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
         </Card>
 
         <Card>
-          <CardHeader title="Rapor markalama" description="Deney raporlarının başlık, alt bilgi ve imza alanları" />
+          <CardHeader
+            title="Rapor markalama"
+            description="Deney raporlarınızın görünümü: başlık, alt bilgi, imza alanları ve şirketinizin renkleri."
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Field label="Rapor başlığı" name="report_title" error={err.report_title}>
@@ -89,7 +92,12 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
                 <Textarea name="signatory_labels" rows={3} defaultValue={initial.signatory_labels} invalid={Boolean(err.signatory_labels)} />
               </Field>
             </div>
-            <Field label="Ana renk" name="brand_primary_color" error={err.brand_primary_color}>
+            <Field
+              label="Raporun ana rengi"
+              name="brand_primary_color"
+              error={err.brand_primary_color}
+              hint="Raporun en üstündeki renkli şerit. Genelde şirket logonuzun rengi seçilir."
+            >
               <Input
                 name="brand_primary_color"
                 type="color"
@@ -98,7 +106,12 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
                 invalid={Boolean(err.brand_primary_color)}
               />
             </Field>
-            <Field label="İkincil renk" name="brand_secondary_color" error={err.brand_secondary_color}>
+            <Field
+              label="Raporun ikincil rengi"
+              name="brand_secondary_color"
+              error={err.brand_secondary_color}
+              hint="Raporun en altındaki alt bilgi şeridi. Kaydedince sağdaki rapor görünümünde görürsünüz."
+            >
               <Input
                 name="brand_secondary_color"
                 type="color"

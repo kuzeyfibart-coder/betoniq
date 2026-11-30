@@ -111,11 +111,14 @@ export function PhotoBand({
   title,
   subtitle,
   stats,
+  badges,
 }: {
   source: ImageSourcePropType;
   title: string;
   subtitle?: string;
   stats?: { label: string; value: string | number; suffix?: string }[];
+  /** Short pills under the title (e.g. role and company), no labels. */
+  badges?: string[];
 }) {
   return (
     <ImageBackground source={source} resizeMode="cover" style={styles.band} imageStyle={styles.bandImage} accessibilityIgnoresInvertColors>
@@ -127,6 +130,15 @@ export function PhotoBand({
       />
       <Text style={styles.bandTitle}>{title}</Text>
       {subtitle ? <Text style={styles.bandSubtitle}>{subtitle}</Text> : null}
+      {badges && badges.length > 0 ? (
+        <View style={styles.bandBadges}>
+          {badges.map((b, i) => (
+            <View key={b} style={[styles.bandBadge, i === 0 && styles.bandBadgePrimary]}>
+              <Text style={[styles.bandBadgeText, i === 0 && styles.bandBadgeTextPrimary]}>{b}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {stats && stats.length > 0 ? (
         <View style={styles.bandStats}>
           {stats.map((st) => (
@@ -146,10 +158,23 @@ export function PhotoBand({
 }
 
 /** Photo card for the dashboard module list. */
-export function PhotoTile({ source, title, text, tag }: { source: ImageSourcePropType; title: string; text: string; tag?: string }) {
+export function PhotoTile({
+  source,
+  title,
+  text,
+  tag,
+  icon,
+}: {
+  source: ImageSourcePropType;
+  title: string;
+  text: string;
+  tag?: string;
+  icon?: ReactNode;
+}) {
   return (
     <ImageBackground source={source} resizeMode="cover" style={styles.tile} imageStyle={styles.tileImage} accessibilityIgnoresInvertColors>
       <LinearGradient colors={['rgba(8,18,29,0.05)', 'rgba(8,18,29,0.75)', 'rgba(8,18,29,0.97)']} style={[StyleSheet.absoluteFill, styles.tileImage]} />
+      {icon ? <View style={styles.tileIcon}>{icon}</View> : null}
       {tag ? (
         <View style={styles.tileTag}>
           <Text style={styles.tileTagText}>{tag}</Text>
@@ -302,6 +327,31 @@ const styles = StyleSheet.create({
   bandStatSuffix: { color: colors.concrete300, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
   tile: { minHeight: 190, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: colors.graphite900 },
   tileImage: { borderRadius: radius.lg },
+  tileIcon: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(8,18,29,0.7)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  bandBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
+  bandBadge: {
+    borderRadius: 999,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  bandBadgePrimary: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
+  bandBadgeText: { color: colors.white, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
+  bandBadgeTextPrimary: { color: colors.graphite950, fontFamily: fonts.bodySemibold },
   tileTag: {
     position: 'absolute',
     top: spacing.md,

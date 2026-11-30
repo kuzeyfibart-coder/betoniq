@@ -121,7 +121,7 @@ export default function ProfileScreen() {
         source={photos.bootsSlab}
         title={form.full_name || 'Profil'}
         subtitle={session?.user.email ?? undefined}
-        stats={activeCompany ? [{ label: 'Rolünüz', value: ROLE_LABELS[activeCompany.role] }] : undefined}
+        badges={activeCompany ? [ROLE_LABELS[activeCompany.role], activeCompany.display_name ?? activeCompany.company_name] : undefined}
       />
       {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
 
