@@ -38,8 +38,8 @@ const MODULES = [
   {
     title: 'Uygunluk ve DÖF',
     text: 'Dayanım uygunluğunu değerlendirin, sapmaları düzeltici faaliyete bağlayın.',
-    image: '/img/dokum-oluk.webp',
-    position: 'object-center',
+    image: '/img/mikser-oluk.jpg',
+    position: 'object-[35%_center]',
   },
 ];
 
