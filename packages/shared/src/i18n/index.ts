@@ -58,13 +58,28 @@ export type MessageKey = Leaves<Messages>;
 export type TranslateVars = Record<string, string | number>;
 export type Translator = (key: MessageKey, vars?: TranslateVars) => string;
 
+/**
+ * Resolves a dot path. Some dictionary keys contain dots themselves (permission
+ * codes such as 'samples.write' under `permissions`), so at every level the
+ * longest matching key is tried first: 'permissions.samples.write' ->
+ * permissions['samples.write'].
+ */
 function lookup(dict: Messages, key: string): string | undefined {
-  let node: unknown = dict;
-  for (const part of key.split('.')) {
+  const parts = key.split('.');
+  const walk = (node: unknown, from: number): string | undefined => {
+    if (from === parts.length) return typeof node === 'string' ? node : undefined;
     if (node === null || typeof node !== 'object') return undefined;
-    node = (node as Record<string, unknown>)[part];
-  }
-  return typeof node === 'string' ? node : undefined;
+    const obj = node as Record<string, unknown>;
+    for (let to = parts.length; to > from; to--) {
+      const name = parts.slice(from, to).join('.');
+      if (Object.hasOwn(obj, name)) {
+        const found = walk(obj[name], to);
+        if (found !== undefined) return found;
+      }
+    }
+    return undefined;
+  };
+  return walk(dict, 0);
 }
 
 function interpolate(text: string, vars?: TranslateVars): string {

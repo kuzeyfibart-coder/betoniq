@@ -22,7 +22,15 @@ const PERMISSION_GROUPS: { title: MessageKey; items: Permission[] }[] = [
   { title: 'dashboard.groupFieldQuality', items: ['field.write', 'quality.write', 'reports.manage', 'reports.run', 'audit.read'] },
 ];
 
-const MODULES = [
+const MODULES: { title: MessageKey; icon: IconName; text: MessageKey; image: string; position: string; href?: string }[] = [
+  {
+    title: 'aggregate.title',
+    icon: 'aggregate',
+    text: 'aggregate.moduleText',
+    image: '/img/beton-doku.jpg',
+    position: 'object-center',
+    href: '/dashboard/aggregate',
+  },
   {
     title: 'dashboard.moduleSamples' as MessageKey,
     icon: 'sample' as IconName,
@@ -167,8 +175,17 @@ export default async function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
           {MODULES.map((m) => {
             const ModuleIcon = Icons[m.icon];
+            const tileClass = 'group relative flex min-h-60 flex-col justify-end overflow-hidden rounded-xl bg-graphite-950 text-white';
+            const Tile = ({ children }: { children: React.ReactNode }) =>
+              m.href ? (
+                <Link href={m.href} className={`lift ${tileClass}`}>
+                  {children}
+                </Link>
+              ) : (
+                <article className={tileClass}>{children}</article>
+              );
             return (
-            <article key={m.title} className="group relative flex min-h-60 flex-col justify-end overflow-hidden rounded-xl bg-graphite-950 text-white">
+            <Tile key={m.title}>
               <Image
                 src={m.image}
                 alt=""
@@ -180,14 +197,20 @@ export default async function DashboardPage() {
               <span className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-xl bg-graphite-950/70 text-accent-400 ring-1 ring-white/15 backdrop-blur-sm" aria-hidden="true">
                 <ModuleIcon width={22} height={22} />
               </span>
-              <span className="absolute top-4 right-4 rounded-full bg-graphite-950/70 px-2.5 py-1 text-[11px] font-semibold text-accent-400 backdrop-blur-sm">
-                {t('common.soon')}
+              <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-graphite-950/70 px-2.5 py-1 text-[11px] font-semibold text-accent-400 backdrop-blur-sm">
+                {m.href ? (
+                  <>
+                    {t('aggregate.moduleOpen')} <Icons.arrowRight width={14} height={14} />
+                  </>
+                ) : (
+                  t('common.soon')
+                )}
               </span>
               <div className="relative p-5">
                 <h3 className="text-lg font-bold">{t(m.title)}</h3>
                 <p className="mt-1 text-sm leading-6 text-concrete-200">{t(m.text)}</p>
               </div>
-            </article>
+            </Tile>
             );
           })}
         </div>

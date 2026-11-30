@@ -650,6 +650,8 @@ export const en: Messages = {
       mb: 'Methylene blue',
     },
     metaTitle: 'Aggregates',
+    moduleText: 'Aggregate cards, sieve analysis and methylene blue; grading curve and limit checks.',
+    moduleOpen: 'Open',
     sieveMetaTitle: 'Sieve analysis',
     mbMetaTitle: 'Methylene blue',
     title: 'Aggregates',

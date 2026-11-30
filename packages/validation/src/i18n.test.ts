@@ -31,6 +31,17 @@ describe('translations', () => {
     }
   });
 
+  it('translates keys that contain dots (permission codes) in every language', () => {
+    for (const locale of LOCALES) {
+      const t = createTranslator(locale);
+      for (const code of Object.keys(tr.permissions)) {
+        const key = `permissions.${code}` as Parameters<typeof t>[0];
+        expect(t(key)).toBe((dictionaries[locale]!.permissions as Record<string, string>)[code]);
+      }
+    }
+    expect(createTranslator('tr')('permissions.samples.write')).toBe('Numune kaydı');
+  });
+
   it('keeps the same {variables} in every language', () => {
     const enFlat = flatten(en);
     const mismatched = Object.keys(trFlat).filter((k) => placeholders(trFlat[k]!).join() !== placeholders(enFlat[k] ?? '').join());

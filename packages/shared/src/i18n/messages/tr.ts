@@ -651,6 +651,8 @@ export const tr = {
       mb: 'Metilen mavisi',
     },
     metaTitle: 'Agregalar',
+    moduleText: 'Agrega kartları, elek analizi ve metilen mavisi; granülometri eğrisi ve sınır kontrolü.',
+    moduleOpen: 'Aç',
     sieveMetaTitle: 'Elek analizi',
     mbMetaTitle: 'Metilen mavisi',
     title: 'Agregalar',
