@@ -84,6 +84,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
           <div className="grid items-start gap-6 xl:grid-cols-3">
             <Card className="xl:col-span-2">
               <CardHeader title={t('strength.chartTitle', { cls: cls ?? '' })} description={t('strength.chartIntro')} />
+              {dots.length === 0 ? <p className="text-sm text-concrete-500">{t('strength.empty')}</p> : null}
               <StrengthChart
                 dots={dots}
                 fck={fck}
