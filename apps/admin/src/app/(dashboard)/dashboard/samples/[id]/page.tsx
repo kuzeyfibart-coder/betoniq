@@ -176,6 +176,8 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
                   ['samples.f.customer', sample.customer_name],
                   ['samples.f.site', sample.site_name],
                   ['samples.f.deliveryNote', sample.delivery_note_no],
+                  ['samples.f.truckPlate', sample.truck_plate],
+                  ['samples.f.truckTime', sample.truck_time?.slice(0, 5) ?? null],
                   ['samples.f.element', sample.structural_element],
                   ['samples.f.location', sample.sampling_location],
                   ['aggregate.f.notes', sample.notes],

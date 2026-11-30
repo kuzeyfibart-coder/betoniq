@@ -2358,6 +2358,8 @@ export type Database = {
           source_type: string
           status: string
           structural_element: string | null
+          truck_plate: string | null
+          truck_time: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -2389,6 +2391,8 @@ export type Database = {
           source_type?: string
           status?: string
           structural_element?: string | null
+          truck_plate?: string | null
+          truck_time?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -2420,6 +2424,8 @@ export type Database = {
           source_type?: string
           status?: string
           structural_element?: string | null
+          truck_plate?: string | null
+          truck_time?: string | null
           updated_at?: string
           updated_by?: string | null
         }

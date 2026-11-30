@@ -51,7 +51,7 @@ export function TestForm({ sampleId, age, specimens, now }: { sampleId: string; 
   const mean = meanStrength(strengths.filter((x) => x !== null).map((x) => x!.strengthMpa));
 
   return (
-    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-6" noValidate>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-6" noValidate autoComplete="off">
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
       <input type="hidden" name="sample_id" value={sampleId} />
       <input type="hidden" name="age_days" value={age} />

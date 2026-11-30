@@ -23,12 +23,12 @@ export function FieldForm({ plants, now }: { plants: { id: string; name: string 
   const m = useMessage();
   const e = state.fieldErrors ?? {};
   return (
-    <form ref={formRef} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate>
+    <form ref={formRef} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate autoComplete="off">
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
       {state.status === 'success' ? <Alert tone="success">{state.message}</Alert> : null}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t('samples.f.inspectedAt')} name="inspected_at" error={m(e.inspected_at)}>
-          <Input name="inspected_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.inspected_at)} />
+          <Input autoComplete="off" name="inspected_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.inspected_at)} />
         </Field>
         <Field label={t('aggregate.f.plant')} name="plant_id">
           <select id="plant_id" name="plant_id" defaultValue={plants[0]?.id ?? ''} className={selectClass}>
@@ -40,10 +40,10 @@ export function FieldForm({ plants, now }: { plants: { id: string; name: string 
           </select>
         </Field>
         <Field label={t('samples.f.site')} name="site_name" error={m(e.site_name)}>
-          <Input name="site_name" invalid={Boolean(e.site_name)} />
+          <Input autoComplete="off" name="site_name" invalid={Boolean(e.site_name)} />
         </Field>
         <Field label={t('samples.f.deliveryNote')} name="delivery_note_no" error={m(e.delivery_note_no)}>
-          <Input name="delivery_note_no" invalid={Boolean(e.delivery_note_no)} />
+          <Input autoComplete="off" name="delivery_note_no" invalid={Boolean(e.delivery_note_no)} />
         </Field>
         <Field label={t('samples.f.concreteClass')} name="concrete_class">
           <select id="concrete_class" name="concrete_class" defaultValue="" className={selectClass}>

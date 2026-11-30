@@ -46,6 +46,11 @@ export const sampleSchema = z.object({
   customer_name: optionalText(300, 'samples.f.customer'),
   site_name: optionalText(300, 'samples.f.site'),
   delivery_note_no: optionalText(60, 'samples.f.deliveryNote'),
+  truck_plate: optionalText(20, 'samples.f.truckPlate'),
+  truck_time: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.string().regex(/^d{2}:d{2}$/, { error: msg('samples.v.time') }).nullable()),
   structural_element: optionalText(200, 'samples.f.element'),
   sampling_location: optionalText(300, 'samples.f.location'),
   notes: optionalText(2000, 'aggregate.f.notes'),

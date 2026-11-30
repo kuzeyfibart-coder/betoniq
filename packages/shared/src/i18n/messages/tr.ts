@@ -926,6 +926,8 @@ export const tr = {
     fieldCheck: 'Saha kontrolü',
     fromSample: 'Numune ile',
     fieldSaved: 'Taze beton kontrolü kaydedildi.',
+    truckTimeHint: 'İrsaliyedeki saat',
+    truck: 'Mikser',
     saveField: 'Kontrolü kaydet',
     types: {
       cube_150: 'Küp 150 mm',
@@ -973,6 +975,8 @@ export const tr = {
       customer: 'Müşteri',
       site: 'Şantiye',
       deliveryNote: 'İrsaliye no',
+      truckPlate: 'Mikser plakası',
+      truckTime: 'Mikser saati',
       element: 'Yapı elemanı',
       location: 'Alındığı yer',
       slump: 'Çökme',
@@ -1001,6 +1005,7 @@ export const tr = {
       specimenType: 'Numune örneği türünü seçin.',
       noSpecimens: 'En az bir küp / silindir satırı girin.',
       noResults: 'En az bir numune örneği için kırılma yükü girin.',
+      time: 'Saati SS:DD biçiminde girin.',
     },
   },
 };

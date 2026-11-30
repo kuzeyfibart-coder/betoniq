@@ -26,7 +26,7 @@ export function FreshFields({ errors }: { errors: Record<string, string> }) {
   const m = useMessage();
   const f = (name: string, label: MessageKey, unit: string) => (
     <Field label={`${t(label)} (${unit})`} name={name} error={m(errors[name])}>
-      <Input name={name} inputMode="decimal" invalid={Boolean(errors[name])} />
+      <Input autoComplete="off" name={name} inputMode="decimal" invalid={Boolean(errors[name])} />
     </Field>
   );
   return (
@@ -53,14 +53,14 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
   const total = plan.reduce((s, r) => s + (Number(r.count) || 0), 0);
 
   return (
-    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-6" noValidate>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-6" noValidate autoComplete="off">
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
 
       <Card>
         <CardHeader title={t('samples.sectionSample')} description={t('samples.sectionSampleIntro')} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t('samples.f.sampledAt')} name="sampled_at" error={m(e.sampled_at)}>
-            <Input name="sampled_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.sampled_at)} />
+            <Input autoComplete="off" name="sampled_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.sampled_at)} />
           </Field>
           <Field label={t('aggregate.f.plant')} name="plant_id" error={m(e.plant_id)}>
             <select id="plant_id" name="plant_id" defaultValue={defaultPlant} className={selectClass}>
@@ -82,19 +82,25 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
             </select>
           </Field>
           <Field label={t('samples.f.customer')} name="customer_name" error={m(e.customer_name)}>
-            <Input name="customer_name" invalid={Boolean(e.customer_name)} />
+            <Input autoComplete="off" name="customer_name" invalid={Boolean(e.customer_name)} />
           </Field>
           <Field label={t('samples.f.site')} name="site_name" error={m(e.site_name)}>
-            <Input name="site_name" invalid={Boolean(e.site_name)} />
+            <Input autoComplete="off" name="site_name" invalid={Boolean(e.site_name)} />
           </Field>
           <Field label={t('samples.f.deliveryNote')} name="delivery_note_no" error={m(e.delivery_note_no)}>
-            <Input name="delivery_note_no" invalid={Boolean(e.delivery_note_no)} />
+            <Input autoComplete="off" name="delivery_note_no" invalid={Boolean(e.delivery_note_no)} />
+          </Field>
+          <Field label={t('samples.f.truckPlate')} name="truck_plate" error={m(e.truck_plate)}>
+            <Input autoComplete="off" name="truck_plate" className="uppercase" placeholder="33 ABC 123" invalid={Boolean(e.truck_plate)} />
+          </Field>
+          <Field label={t('samples.f.truckTime')} name="truck_time" error={m(e.truck_time)} hint={t('samples.truckTimeHint')}>
+            <Input autoComplete="off" name="truck_time" type="time" invalid={Boolean(e.truck_time)} />
           </Field>
           <Field label={t('samples.f.element')} name="structural_element" error={m(e.structural_element)} hint={t('samples.elementHint')}>
-            <Input name="structural_element" invalid={Boolean(e.structural_element)} />
+            <Input autoComplete="off" name="structural_element" invalid={Boolean(e.structural_element)} />
           </Field>
           <Field label={t('samples.f.location')} name="sampling_location" error={m(e.sampling_location)} hint={t('samples.locationHint')}>
-            <Input name="sampling_location" invalid={Boolean(e.sampling_location)} />
+            <Input autoComplete="off" name="sampling_location" invalid={Boolean(e.sampling_location)} />
           </Field>
         </div>
       </Card>
@@ -110,7 +116,7 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
           {plan.map((r) => (
             <div key={r.key} className="grid grid-cols-2 gap-3 rounded-xl border border-concrete-200 p-3 sm:grid-cols-[90px_1fr_120px_1fr_auto] sm:items-end">
               <Field label={t('samples.f.count')} name={`plan_count_${r.key}`}>
-                <Input id={`plan_count_${r.key}`} name="plan_count" inputMode="numeric" value={r.count} onChange={(ev) => update(r.key, { count: ev.target.value })} />
+                <Input autoComplete="off" id={`plan_count_${r.key}`} name="plan_count" inputMode="numeric" value={r.count} onChange={(ev) => update(r.key, { count: ev.target.value })} />
               </Field>
               <Field label={t('samples.f.specimenType')} name={`plan_type_${r.key}`}>
                 <select id={`plan_type_${r.key}`} name="plan_type" value={r.type} onChange={(ev) => update(r.key, { type: ev.target.value })} className={selectClass}>
@@ -122,7 +128,7 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
                 </select>
               </Field>
               <Field label={t('samples.f.age')} name={`plan_age_${r.key}`}>
-                <Input id={`plan_age_${r.key}`} name="plan_age" inputMode="numeric" value={r.age} onChange={(ev) => update(r.key, { age: ev.target.value })} />
+                <Input autoComplete="off" id={`plan_age_${r.key}`} name="plan_age" inputMode="numeric" value={r.age} onChange={(ev) => update(r.key, { age: ev.target.value })} />
               </Field>
               <Field label={t('samples.f.curing')} name={`plan_curing_${r.key}`}>
                 <select id={`plan_curing_${r.key}`} name="plan_curing" value={r.curing} onChange={(ev) => update(r.key, { curing: ev.target.value })} className={selectClass}>

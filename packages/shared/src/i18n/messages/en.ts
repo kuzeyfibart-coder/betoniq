@@ -925,6 +925,8 @@ export const en: Messages = {
     fieldCheck: 'Field check',
     fromSample: 'With sample',
     fieldSaved: 'Fresh concrete check saved.',
+    truckTimeHint: 'Time on the delivery note',
+    truck: 'Truck',
     saveField: 'Save check',
     types: {
       cube_150: 'Cube 150 mm',
@@ -972,6 +974,8 @@ export const en: Messages = {
       customer: 'Customer',
       site: 'Site',
       deliveryNote: 'Delivery note no.',
+      truckPlate: 'Truck plate',
+      truckTime: 'Truck time',
       element: 'Structural element',
       location: 'Sampling point',
       slump: 'Slump',
@@ -1000,6 +1004,7 @@ export const en: Messages = {
       specimenType: 'Choose the specimen type.',
       noSpecimens: 'Enter at least one cube / cylinder row.',
       noResults: 'Enter a failure load for at least one specimen.',
+      time: 'Enter the time as HH:MM.',
     },
   },
 };

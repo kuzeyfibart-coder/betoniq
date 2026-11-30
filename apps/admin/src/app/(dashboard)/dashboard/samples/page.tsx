@@ -57,6 +57,7 @@ async function SamplesContent() {
                   <th className="py-2 pr-3 font-medium">{t('samples.f.sampledAt')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.concreteClass')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.site')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('samples.truck')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.slump')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.status')}</th>
                 </tr>
@@ -73,6 +74,9 @@ async function SamplesContent() {
                     <td className="py-2.5 pr-3 font-semibold text-graphite-900">{s.concrete_class ?? '—'}</td>
                     <td className="py-2.5 pr-3 text-graphite-700">
                       {[s.customer_name, s.site_name].filter(Boolean).join(' · ') || '—'}
+                    </td>
+                    <td className="tabular py-2.5 pr-3 text-graphite-700">
+                      {[s.truck_plate, s.truck_time?.slice(0, 5)].filter(Boolean).join(' · ') || '—'}
                     </td>
                     <td className="tabular py-2.5 pr-3 text-graphite-700">
                       {s.field_measurements.slump_mm != null ? `${s.field_measurements.slump_mm} mm` : '—'}
