@@ -17,17 +17,17 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-graphite-950">
       <div className="fixed inset-0" aria-hidden="true">
-        {/* Art direction: landscape on wide screens (pump right, open sky left), portrait on phones. */}
         <Image
-          src="/img/giris-pompa-yatay.jpg"
+          src="/img/pompa-gunbatimi.webp"
           alt=""
           fill
+          loading="eager"
+          fetchPriority="high"
           sizes="100vw"
-          className="hidden object-cover object-[70%_center] lg:block"
+          className="object-cover object-[64%_center] lg:object-[30%_center]"
         />
-        <Image src="/img/giris-pompa.jpg" alt="" fill sizes="100vw" className="object-cover object-[60%_center] lg:hidden" />
         <div className="absolute inset-0 bg-linear-to-t from-graphite-950/70 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/55 via-graphite-950/5 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/65 via-graphite-950/10 to-transparent" />
         <StrengthCurve />
       </div>
 
@@ -50,7 +50,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </div>
-          <span className="hidden lg:block" aria-hidden="true" />
+          <p className="hidden text-[11px] text-white/45 lg:block">Fotoğraf: Yuheng Ouyang, Unsplash</p>
         </section>
 
         <main className="auth-glass w-full rounded-3xl bg-linear-to-b from-white/40 to-white/65 p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.55)] ring-1 ring-white/60 backdrop-blur-[3px] backdrop-saturate-125 sm:p-8 lg:my-6">

@@ -66,7 +66,7 @@ Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
 
 | Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
 | --- | --- | --- | --- | --- |
-| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Abonelik bandı (web + mobil) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
+| `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş, kayıt, şifre ekranları; Abonelik bandı (web + mobil) | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
 | `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama ve Profil bandı, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
 | `dokum-oluk` | Oluktan akan taze beton, ustanın botları | Mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
 | `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | "Saha kontrol" kartı (web + mobil), mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
@@ -88,19 +88,9 @@ Lisans: https://www.pexels.com/license/. İndirme tarihi: 2026-11-30.
 | `mikser-oluk` | Transmikser oluğundan akan taze beton, yakın çekim | "Uygunluk ve DÖF" kartı, şirket kurulumu ekranı (web + mobil) | Life Of Pix | https://www.pexels.com/photo/2469/ |
 | `lab-sicaklik` | Taze betonun sıcaklığının dijital termometreyle ölçülmesi (yalnızca eller) | "Laboratuvar" kartı (web + mobil) | SÀI GÒN CÔNG TY CP SẢN XUẤT - THƯƠNG MẠI | https://www.pexels.com/photo/31945566/ |
 
-### C. Sahibin yapay zekâyla ürettiği görseller
-
-Sahip tarafından Google Gemini ile üretildi (2026-11-30). Google, kullanıcının ürettiği görseller üzerinde sahiplik iddia etmez; kullanım Google'ın üretken yapay zekâ kullanım koşullarına tabidir. Görselde gerçek bir marka logosu yoktur.
-
-| Dosya | Konu | Nerede |
-| --- | --- | --- |
-| `giris-pompa` (dikey, 975 × 1104) | Gün batımında ayakları açık sarı beton pompası, şantiye | Telefon genişliğinde giriş, kayıt, şifre ekranları (web + mobil uygulama) |
-| `giris-pompa-yatay` (yatay, 1376 × 768) | Aynı sahne; pompa sağda, solda boş gökyüzü | Geniş ekranda giriş, kayıt, şifre ekranları |
-
-
 ### Kaldırılan fotoğraflar
 
-2026-11-29'da sahibin internetten bulduğu 4 fotoğraf geçici olarak kullanıldı. Kaynakları ve lisansları belli olmadığı için 2026-11-30'da kaldırıldı; yerlerine yukarıdaki lisansı belli benzerleri kondu.
+2026-11-29'da sahibin internetten bulduğu 4 fotoğraf geçici olarak kullanıldı. Kaynakları ve lisansları belli olmadığı için 2026-11-30'da kaldırıldı; yerlerine yukarıdaki lisansı belli benzerleri kondu. Sahibin Gemini ile ürettiği pompa görseli de denendi; çözünürlüğü düşük (en fazla 1376 px) olduğu için büyük ekranda bozuk göründü ve kaldırıldı.
 
 **Kural:** kaynağı ve lisansı bu belgede yazılı olmayan hiçbir görsel uygulamaya girmez.
 
