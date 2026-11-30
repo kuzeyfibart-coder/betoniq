@@ -42,7 +42,9 @@ Baskı bilgileri sahibin lisanslı nüshalarından alınmıştır (yerel klasör
 | Kalite yönetimi | **TS EN ISO 9001** (Ekim 2015) | DÖF, kayıt yönetimi | M08 |
 | Betonarme tasarım | **TS 500** (Şubat 2000) | Doğrudan kullanılmıyor (bilgi amaçlı) | - |
 
-### Eksik olanlar (temin edilmesi gerekenler)
+### Elimizde olmayanlar
+
+> **Karar (2026-11-30, sahip):** Bu standartlar temin edilmeyecek. Bu konulardaki hesaplar sektörde bilinen genel yöntemle yapılır (ör. elek analizinde geçen yüzde). Sınır değerleri sistem kendisi yazmaz; kullanıcı malzemenin beyanından veya kendi şartnamesinden girer. TS EN 206'ya dayanan kurallar (M05-M07) için TS 13515 ve sahibin saha bilgisi esas alınır; değerler yine sahibe onaylatılır.
 
 | Standart | Neden gerekli | M |
 | --- | --- | --- |

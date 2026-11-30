@@ -32,7 +32,7 @@ Kenar menüde yeni bölüm: **1. Malzeme**
 | Çimento | Tür ve sınıf (ör. CEM I 42,5 R, CEM II/A-LL 42,5 R), torba / dökme, fabrika | TS EN 197-1 |
 | Kimyasal katkı | Katkı türü (akışkanlaştırıcı, süper akışkanlaştırıcı, priz geciktirici, hızlandırıcı, hava sürükleyici vb.), ürün adı, yoğunluk ve kuru madde beyanı | TS EN 934-2+A1 |
 | Mineral katkı | Uçucu kül, silis dumanı, yüksek fırın cürufu; sınıf / kategori | TS EN 450-1, 13263-1+A1, 15167-1 |
-| Su | Kaynak (şebeke, kuyu, geri kazanılmış) | TS EN 1008 (temin edilecek) |
+| Su | Kaynak (şebeke, kuyu, geri kazanılmış) | Kayıt ve analiz raporu eki |
 | Lif | Çelik / polimer, boy, çap | TS EN 14889-1 / -2 |
 
 ### 2.2 Malzeme girişleri
@@ -54,8 +54,8 @@ Ham ölçüm değerleri girilir; sonuç **standardın hesap yöntemiyle otomatik
 | Su içeriği (etüvde kurutma) | TS EN 1097-5 (Nisan 2009) | Elimizde |
 | Tane yoğunluğu ve su emme | TS EN 1097-6 (Mart 2022) | Elimizde |
 | Gevşek / sıkışık yığın yoğunluğu | TS EN 1097-3 (Nisan 1999) | Elimizde |
-| Elek analizi (granülometri) ve ince madde | TS EN 933-1 | **Temin edilecek** |
-| Kum eşdeğeri | TS EN 933-8 | **Temin edilecek** |
+| Elek analizi (granülometri) ve ince madde | Genel yöntem (elekte kalan → geçen yüzde) | Sınırlar kullanıcıdan |
+| Kum eşdeğeri | Genel yöntem (kum yüksekliği / toplam yükseklik × 100) | Sınır kullanıcıdan |
 | Su emme yüksekliği (isteğe bağlı) | TS EN 1097-10 (Ekim 2014) | Elimizde |
 
 - **Granülometri ekranı:** elek açıklıklarına göre geçen yüzde tablosu ve **granülometri eğrisi grafiği**. Eğri, beyan edilen tane sınıfının sınırlarıyla birlikte çizilir.
@@ -107,7 +107,7 @@ Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.write
 1. **Parametre listesi:** Milestone başında her deneyin hesap yöntemi ve sınır değerleri `docs/STANDARDS.md`'ye ⚠️ olarak yazılır. Kaynak: `2026 standartlar/` klasöründeki nüshalar; madde ve çizelge numarasıyla, metin kopyalanmadan.
 2. **Sahibin kontrolü:** Sahip her değeri kendi nüshasından kontrol eder; onaylananlar ✅ olur.
 3. **Kesin değer kuralı:** ⚠️ işaretli bir değer kesin hesapta kullanılmaz; onaylanmadan "uygun / uygun değil" kararı verilmez.
-4. **Eksik standartlar:** Elek analizi ve kum eşdeğeri, standartları (TS EN 933-1, 933-8) temin edilmeden hesaplanmaz. Ekranı hazır olur ama sonuç "doğrulanmadı" olarak işaretlenir.
+4. **Elimizde olmayan standartlar (sahibin kararı, 2026-11-30: temin edilmeyecek):** Elek analizi ve kum eşdeğeri sektörde bilinen genel hesapla yapılır. Sınır değerleri (granülometri zarfı, en az kum eşdeğeri vb.) sistem kendisi koymaz; kullanıcı malzemenin beyanından veya şartnamesinden girer, karşılaştırma bu değerlere göre yapılır.
 
 ---
 
@@ -141,4 +141,4 @@ Mevcut yetkiler (`aggregate.write` vb.) kullanılır; gerekirse `materials.write
 1. **Tesiste hangi agrega deneyleri yapılıyor?** Listedeki tüm deneyler mi, bir kısmı mı? Sıklıkları (her girişte, haftalık, aylık)?
 2. **Çimento ve katkı:** Sadece irsaliye ve sertifika kaydı yeterli mi, yoksa tesiste deney de yapılıyor mu?
 3. **Mobil malzeme kabulü:** Tesis girişinde telefondan hızlı kabul gerekli mi?
-4. **Eksik standartlar:** TS EN 933-1, 933-8, 1008 ve (sonraki modüller için) TS EN 206 temin edilebilir mi?
+4. ~~Eksik standartlar~~ → **Karar verildi (2026-11-30):** Temin edilmeyecek; bkz. bölüm 6, madde 4.
