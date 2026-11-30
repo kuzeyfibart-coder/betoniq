@@ -2,11 +2,12 @@
 
 import { useFormStatus } from 'react-dom';
 
+import { useT } from './i18n-provider';
 import { Button } from './ui';
 
 export function SubmitButton({
   children,
-  pendingLabel = 'İşleniyor…',
+  pendingLabel,
   variant = 'primary',
   className,
 }: {
@@ -16,9 +17,10 @@ export function SubmitButton({
   className?: string;
 }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <Button type="submit" variant={variant} disabled={pending} aria-busy={pending} className={className}>
-      {pending ? pendingLabel : children}
+      {pending ? (pendingLabel ?? t('form.processing')) : children}
     </Button>
   );
 }

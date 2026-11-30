@@ -1,17 +1,18 @@
-import { daysLeft, PLAN_LABELS, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shared';
+import { daysLeft, formatDate, type Locale, type Translator } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { getLocale, getT } from '@/lib/i18n';
 
-export const metadata: Metadata = { title: 'Abonelik' };
-
-function fmt(date: string | null): string {
-  return date ? new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())('subscription.metaTitle') };
 }
 
-function Usage({ label, used, max }: { label: string; used: number; max: number | null }) {
+
+
+function Usage({ label, used, max, t }: { label: string; used: number; max: number | null; t: Translator }) {
   const pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
   const full = max !== null && used >= max;
   return (
@@ -20,7 +21,7 @@ function Usage({ label, used, max }: { label: string; used: number; max: number 
         <span className="text-sm font-medium text-graphite-800">{label}</span>
         <span className="font-display tabular text-lg font-bold text-graphite-900">
           {used}
-          <span className="ml-1 text-sm font-medium text-concrete-500">/ {max ?? 'sınırsız'}</span>
+          <span className="ml-1 text-sm font-medium text-concrete-500">/ {max ?? t('common.unlimited')}</span>
         </span>
       </div>
       {max ? (
@@ -35,15 +36,12 @@ function Usage({ label, used, max }: { label: string; used: number; max: number 
   );
 }
 
-const STEPS = [
-  'BetonIQ mobil uygulamasını telefonunuza indirin.',
-  'Şirket yöneticisi hesabıyla giriş yapın.',
-  'Profil sekmesindeki Abonelik ekranından planınızı seçin.',
-];
+const STEPS = ['subscription.step1', 'subscription.step2', 'subscription.step3'] as const;
 
 async function SubscriptionContent() {
-  const { subscription: s } = await requireActiveCompany();
-  if (!s) return <Alert tone="error">Abonelik bilgisi bulunamadı.</Alert>;
+  const [{ subscription: s }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
+  if (!s) return <Alert tone="error">{t('subscription.notFound')}</Alert>;
+  const fmt = (date: string | null) => formatDate(locale as Locale, date);
   const trialing = s.status === 'trialing';
 
   return (
@@ -51,53 +49,53 @@ async function SubscriptionContent() {
       <PageBand
         image="/img/pompa-gunbatimi.webp"
         imagePosition="object-[30%_center]"
-        title="Abonelik"
-        description="Planınız, deneme süreniz ve kullanım sınırlarınız. Abonelik şirkete bağlanır; bütün ekibiniz web ve mobilde kullanır."
+        title={t('subscription.title')}
+        description={t('subscription.intro')}
         stats={[
-          { label: 'Plan', value: PLAN_LABELS[s.plan] ?? s.plan },
+          { label: t('subscription.statPlan'), value: t(`plans.${s.plan as 'trial' | 'plant_1' | 'plant_3' | 'unlimited'}`) },
           trialing
-            ? { label: 'Denemede kalan', value: daysLeft(s.trial_ends_at), suffix: 'gün' }
-            : { label: 'Dönem sonu', value: fmt(s.current_period_end) },
+            ? { label: t('subscription.statTrialLeft'), value: daysLeft(s.trial_ends_at), suffix: t('subscription.daysUnit') }
+            : { label: t('subscription.statPeriodEnd'), value: fmt(s.current_period_end) },
         ]}
       />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Kullanım"
-            description={trialing ? `Deneme ${fmt(s.trial_ends_at)} tarihinde biter.` : undefined}
+            title={t('subscription.usageTitle')}
+            description={trialing ? t('subscription.trialEnds', { date: fmt(s.trial_ends_at) }) : undefined}
             action={
               <Badge tone={s.writable ? (trialing ? 'warning' : 'success') : 'neutral'}>
-                {SUBSCRIPTION_STATUS_LABELS[s.status] ?? s.status}
+                {t(`subscriptionStatus.${s.status as 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired'}`)}
               </Badge>
             }
           />
           <div className="space-y-6">
-            <Usage label="Aktif tesis" used={Number(s.active_plants)} max={s.max_plants} />
-            <Usage label="Kullanıcı (aktif ve davetli)" used={Number(s.members)} max={s.max_members} />
+            <Usage label={t('subscription.activePlants')} used={Number(s.active_plants)} max={s.max_plants} t={t} />
+            <Usage label={t('subscription.users')} used={Number(s.members)} max={s.max_members} t={t} />
           </div>
           {!s.writable ? (
             <div className="mt-6">
               <Alert tone="error">
-                Şirketiniz salt okunur modda. Verileriniz silinmez; abonelik başladığında kaldığınız yerden devam edersiniz.
+                {t('subscription.readOnly')}
               </Alert>
             </div>
           ) : null}
         </Card>
 
         <Card>
-          <CardHeader title="Abonelik nasıl alınır?" />
+          <CardHeader title={t('subscription.howTitle')} />
           <ol className="space-y-4">
             {STEPS.map((step, i) => (
               <li key={step} className="flex gap-3 text-sm text-graphite-700">
                 <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-graphite-900 text-xs font-bold text-accent-400">
                   {i + 1}
                 </span>
-                <span className="pt-1">{step}</span>
+                <span className="pt-1">{t(step)}</span>
               </li>
             ))}
           </ol>
           <p className="mt-5 border-t border-concrete-200 pt-4 text-xs leading-5 text-concrete-500">
-            Ödeme Google Play veya App Store üzerinden alınır. Mobil uygulamadan satın alma yakında açılacak.
+            {t('subscription.paymentNote')}
           </p>
         </Card>
       </div>

@@ -1,28 +1,15 @@
+import { tr } from './i18n/messages/tr';
 import type { AppRole } from './permissions';
 
 /** Version of the terms/privacy texts users accept at sign-up. Bump when the texts change. */
 export const TERMS_VERSION = '2026-11-28';
 
-export const PLAN_LABELS: Record<string, string> = {
-  trial: 'Deneme',
-  plant_1: '1 Tesis',
-  plant_3: '2-3 Tesis',
-  unlimited: 'Sınırsız',
-};
+/** Turkish label maps kept for existing imports; prefer t('plans.<plan>'). */
+export const PLAN_LABELS: Record<string, string> = tr.plans;
 
-export const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
-  trialing: 'Deneme sürecinde',
-  active: 'Aktif',
-  past_due: 'Ödeme gecikti',
-  canceled: 'İptal edildi',
-  expired: 'Süresi doldu',
-};
+export const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = tr.subscriptionStatus;
 
-export const MEMBER_STATUS_LABELS: Record<string, string> = {
-  invited: 'Davet edildi',
-  active: 'Aktif',
-  disabled: 'Devre dışı',
-};
+export const MEMBER_STATUS_LABELS: Record<string, string> = tr.memberStatus;
 
 /** Roles a company admin may invite in Milestone 02 (customer portal comes later). */
 export const INVITABLE_ROLES: readonly AppRole[] = [

@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
 
+import { getLocale } from '@/lib/i18n';
+
 import { LEGAL } from '../legal';
 
-export const metadata: Metadata = { title: 'KVKK aydınlatma metni' };
+import { KvkkEn } from './en';
 
-export default function KvkkPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLocale()) === 'en' ? 'KVKK privacy notice' : 'KVKK aydınlatma metni' };
+}
+
+/** Turkish text (source). */
+function KvkkTr() {
   return (
     <>
       <h1>KVKK Aydınlatma Metni</h1>
@@ -36,7 +43,7 @@ export default function KvkkPage() {
       <h2>4. Aktarım</h2>
       <p>
         Kişisel verileriniz, Hizmetin sunulması için gerekli olduğu ölçüde barındırma, kimlik doğrulama ve e-posta hizmeti
-        sağlayıcılarına ve uygulama mağazalarına aktarılabilir. Veritabanımız {LEGAL.hostingRegion} bölgesinde barındırılmaktadır;
+        sağlayıcılarına ve uygulama mağazalarına aktarılabilir. Veritabanımız {LEGAL.hostingRegion.tr} bölgesinde barındırılmaktadır;
         yurt dışına aktarım KVKK m. 9 hükümlerine uygun olarak gerçekleştirilir.
       </p>
 
@@ -58,4 +65,8 @@ export default function KvkkPage() {
       </p>
     </>
   );
+}
+
+export default async function KvkkPage() {
+  return (await getLocale()) === 'en' ? <KvkkEn /> : <KvkkTr />;
 }

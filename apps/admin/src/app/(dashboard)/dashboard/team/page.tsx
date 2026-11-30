@@ -5,20 +5,23 @@ import { Suspense } from 'react';
 import { CrewArt, EmptyState } from '@/components/illustrations';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { InviteForm, MemberRow } from './team-forms';
 
-export const metadata: Metadata = { title: 'Ekip' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())('team.metaTitle') };
+}
 
 async function TeamContent() {
-  const { user, company, permissions, subscription } = await requireActiveCompany();
+  const [{ user, company, permissions, subscription }, t] = await Promise.all([requireActiveCompany(), getT()]);
   const supabase = await createSupabaseServerClient();
   const [{ data: members, error }, { data: plants }] = await Promise.all([
     supabase.rpc('company_members', { p_company_id: company.company_id }),
     supabase.from('plants').select('id, name, code').eq('company_id', company.company_id).eq('is_active', true).order('name'),
   ]);
-  if (error) return <Alert tone="error">Ekip listesi yüklenemedi.</Alert>;
+  if (error) return <Alert tone="error">{t('team.loadError')}</Alert>;
 
   const list = (members ?? []) as CompanyMember[];
   const canManage = permissions.has('members.manage');
@@ -32,16 +35,16 @@ async function TeamContent() {
       <PageBand
         image="/img/ayak-doseme.webp"
         imagePosition="object-[center_40%]"
-        title="Ekip"
-        description="Kimin hangi role ve hangi tesise erişimi olduğunu buradan yönetin. Davet edilen kişi e-postasındaki bağlantıyla katılır."
+        title={t('team.title')}
+        description={t('team.intro')}
         stats={[
-          { label: 'Kullanıcı', value: activeCount, suffix: max ? `/ ${max}` : undefined },
-          { label: 'Bekleyen davet', value: invited },
+          { label: t('team.statUsers'), value: activeCount, suffix: max ? `/ ${max}` : undefined },
+          { label: t('team.statPending'), value: invited },
         ]}
       />
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Ekip üyeleri" description="Erişimi kapatılan kişilerin geçmiş kayıtlardaki adı korunur." />
+          <CardHeader title={t('team.membersTitle')} description={t('team.membersIntro')} />
           <ul className="divide-y divide-concrete-200">
             {list.map((m) => (
               <MemberRow key={m.membership_id} member={m} plants={plants ?? []} canManage={canManage} isSelf={m.user_id === user.id} />
@@ -51,18 +54,18 @@ async function TeamContent() {
             <div className="mt-6">
               <EmptyState
                 art={<CrewArt />}
-                title="Henüz ekip arkadaşınız yok"
-                text={canManage ? 'Laborant, saha teknisyeni ve kalite sorumlusunu davet edin; her biri kendi yetkisiyle çalışır.' : 'Ekip arkadaşlarınızı şirket yöneticiniz davet eder.'}
+                title={t('team.emptyTitle')}
+                text={canManage ? t('team.emptyAdmin') : t('team.emptyMember')}
               />
             </div>
           ) : null}
         </Card>
         <Card className="xl:sticky xl:top-24">
-          <CardHeader title="Personel davet et" description="Davet 7 gün geçerlidir. Kabul edilene kadar şirket verisine erişim olmaz." />
+          <CardHeader title={t('team.inviteTitle')} description={t('team.inviteIntro')} />
           {canManage ? (
             <InviteForm plants={plants ?? []} />
           ) : (
-            <EmptyState art={<CrewArt />} title="Yönetici yetkisi gerekir" text="Personel davet etmek şirket yöneticisinin işidir." />
+            <EmptyState art={<CrewArt />} title={t('team.adminRequiredTitle')} text={t('team.adminRequiredInvite')} />
           )}
         </Card>
       </div>

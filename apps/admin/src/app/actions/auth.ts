@@ -9,6 +9,7 @@ import { ACTIVE_COMPANY_COOKIE, getCurrentUser, safeNextPath } from '@/lib/auth'
 import { getSiteUrl } from '@/lib/env';
 import type { FormState } from '@/lib/form-state';
 import { createEmailLinkClient } from '@/lib/supabase/email-links';
+import { getLocale, getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /** Turnstile token from the form (verified by Supabase Auth when CAPTCHA is enabled). */
@@ -23,7 +24,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: captchaOptions(formData) });
-  if (error) return { status: 'error', message: translateAuthError(error.message) };
+  if (error) return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
 
   redirect(safeNextPath(formData.get('next')));
 }
@@ -44,11 +45,12 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/onboarding`,
-      data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION },
+      // locale: sign-up and later auth emails are sent in this language.
+      data: { full_name: parsed.data.full_name, terms_version: TERMS_VERSION, locale: await getLocale() },
       ...captchaOptions(formData),
     },
   });
-  if (error) return { status: 'error', message: translateAuthError(error.message) };
+  if (error) return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
 
   // With email confirmation on, there is no session yet. (For an address that
   // already exists Supabase also answers without a session - same message, so
@@ -57,7 +59,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (data.session) redirect('/login');
   return {
     status: 'success',
-    message: `${parsed.data.email} adresine bir doğrulama bağlantısı gönderdik. Hesabınızı etkinleştirmek için e-postanızdaki bağlantıya tıklayın.`,
+    message: (await getT())('auth.signupSent', { email: parsed.data.email }),
   };
 }
 
@@ -79,18 +81,18 @@ export async function requestPasswordResetAction(_prev: FormState, formData: For
   });
   // Never reveal whether the address exists; surface only rate limiting.
   if (error && /rate|too many/i.test(error.message)) {
-    return { status: 'error', message: translateAuthError(error.message) };
+    return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
   }
   return {
     status: 'success',
-    message: 'Bu e-posta adresi kayıtlıysa, şifre sıfırlama bağlantısı gönderildi. Gelen kutunuzu kontrol edin.',
+    message: (await getT())('auth.resetSent'),
   };
 }
 
 export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) {
-    return { status: 'error', message: 'Bağlantının süresi dolmuş. Lütfen yeniden şifre sıfırlama isteyin.' };
+    return { status: 'error', message: (await getT())('auth.resetLinkExpired') };
   }
   const parsed = updatePasswordSchema.safeParse({
     password: formData.get('password'),
@@ -100,6 +102,6 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { status: 'error', message: translateAuthError(error.message) };
+  if (error) return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
   redirect('/dashboard');
 }

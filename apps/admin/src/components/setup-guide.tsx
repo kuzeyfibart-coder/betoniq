@@ -1,14 +1,16 @@
+import type { MessageKey } from '@betoniq/shared';
 import Link from 'next/link';
 
 import { requireActiveCompany } from '@/lib/auth';
+import { getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { Icons } from './icons';
 import { cx } from './ui';
 
 type Step = {
-  title: string;
-  hint: string;
+  title: MessageKey;
+  hint: MessageKey;
   done: boolean;
   href: string;
   /** Whether the current user can complete this step. */
@@ -51,7 +53,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
  * contact details, logo, report title, plants, team and the user's own profile.
  */
 export async function SetupGuide() {
-  const { user, company, permissions, subscription } = await requireActiveCompany();
+  const [{ user, company, permissions, subscription }, t] = await Promise.all([requireActiveCompany(), getT()]);
   const supabase = await createSupabaseServerClient();
   const [{ data: settings }, { data: profile }] = await Promise.all([
     supabase.from('company_settings').select('logo_path, phone, address, report_title').eq('company_id', company.company_id).single(),
@@ -61,43 +63,43 @@ export async function SetupGuide() {
   const canSettings = permissions.has('settings.manage');
   const steps: Step[] = [
     {
-      title: 'İletişim bilgilerini girin',
-      hint: 'Telefon ve adres raporlarda görünür.',
+      title: 'setup.contact',
+      hint: 'setup.contactHint',
       done: Boolean(settings?.phone || settings?.address),
       href: '/dashboard/settings',
       allowed: canSettings,
     },
     {
-      title: 'Logonuzu yükleyin',
-      hint: 'Raporlarda ve menüde kullanılır.',
+      title: 'setup.logo',
+      hint: 'setup.logoHint',
       done: Boolean(settings?.logo_path),
       href: '/dashboard/settings',
       allowed: canSettings,
     },
     {
-      title: 'Rapor başlığını belirleyin',
-      hint: 'Deney raporlarının üst satırı.',
+      title: 'setup.report',
+      hint: 'setup.reportHint',
       done: Boolean(settings?.report_title),
       href: '/dashboard/settings',
       allowed: canSettings,
     },
     {
-      title: 'Tesislerinizi tanımlayın',
-      hint: 'Numuneler tesise bağlı tutulur.',
+      title: 'setup.plants',
+      hint: 'setup.plantsHint',
       done: Number(subscription?.active_plants ?? 0) > 0,
       href: '/dashboard/plants',
       allowed: permissions.has('plants.manage'),
     },
     {
-      title: 'Ekibinizi davet edin',
-      hint: 'Laborant ve saha personeli.',
+      title: 'setup.team',
+      hint: 'setup.teamHint',
       done: Number(subscription?.members ?? 0) > 1,
       href: '/dashboard/team',
       allowed: permissions.has('members.manage'),
     },
     {
-      title: 'Profilinizi tamamlayın',
-      hint: 'Adınız ve unvanınız kayıtlarda görünür.',
+      title: 'setup.profile',
+      hint: 'setup.profileHint',
       done: Boolean(profile?.full_name && profile?.job_title),
       href: '/dashboard/profile',
       allowed: true,
@@ -112,9 +114,9 @@ export async function SetupGuide() {
         <div className="flex items-center gap-5 lg:w-72 lg:shrink-0">
           <ProgressRing done={done} total={steps.length} />
           <div>
-            <h2 className="text-lg font-bold text-graphite-900">{complete ? 'Kurulum tamamlandı' : 'Başlangıç rehberi'}</h2>
+            <h2 className="text-lg font-bold text-graphite-900">{complete ? t('setup.titleDone') : t('setup.title')}</h2>
             <p className="mt-1 text-sm text-concrete-500">
-              {complete ? 'Şirketiniz kalite modüllerine hazır.' : 'Bu adımlar BetonIQ’yu ekibiniz için hazırlar.'}
+              {complete ? t('setup.introDone') : t('setup.intro')}
             </p>
           </div>
         </div>
@@ -133,11 +135,11 @@ export async function SetupGuide() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={cx('block text-sm font-semibold', s.done ? 'text-concrete-500 line-through decoration-concrete-300' : 'text-graphite-900')}>
-                    {s.title}
-                    <span className="sr-only">{s.done ? ' (tamamlandı)' : ''}</span>
+                    {t(s.title)}
+                    <span className="sr-only">{s.done ? ` ${t('setup.done')}` : ''}</span>
                   </span>
                   <span className="block text-xs text-concrete-500">
-                    {!s.done && !s.allowed ? 'Yöneticiniz tamamlar.' : s.hint}
+                    {!s.done && !s.allowed ? t('setup.adminDoes') : t(s.hint)}
                   </span>
                 </span>
                 {!s.done && s.allowed ? (

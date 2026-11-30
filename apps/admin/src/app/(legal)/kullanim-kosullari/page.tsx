@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
 
+import { getLocale } from '@/lib/i18n';
+
 import { LEGAL } from '../legal';
 
-export const metadata: Metadata = { title: 'Kullanım koşulları' };
+import { TermsEn } from './en';
 
-export default function TermsPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLocale()) === 'en' ? 'Terms of use' : 'Kullanım koşulları' };
+}
+
+/** Turkish text (source). */
+function TermsTr() {
   return (
     <>
       <h1>Kullanım Koşulları</h1>
@@ -78,4 +85,8 @@ export default function TermsPage() {
       <p>Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır.</p>
     </>
   );
+}
+
+export default async function TermsPage() {
+  return (await getLocale()) === 'en' ? <TermsEn /> : <TermsTr />;
 }

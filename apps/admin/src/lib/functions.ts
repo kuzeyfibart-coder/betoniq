@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { localizeError } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /**
@@ -20,21 +21,24 @@ export async function invokeFunction<T = unknown>(
   if (context instanceof Response) {
     try {
       const payload = (await context.clone().json()) as { error?: string };
-      if (payload?.error) return { data: null, error: payload.error };
+      if (payload?.error) return { data: null, error: await localizeError(payload.error) };
     } catch {
       // not JSON - fall through
     }
   }
-  return { data: null, error: 'İşlem şu anda tamamlanamadı. Lütfen biraz sonra tekrar deneyin.' };
+  return { data: null, error: await localizeError('İşlem şu anda tamamlanamadı. Lütfen biraz sonra tekrar deneyin.') };
 }
 
-/** Turns a PostgREST/RPC error into a user-facing Turkish message. */
-export function dbErrorMessage(error: { message: string; code?: string } | null | undefined): string {
-  if (!error) return 'Beklenmeyen bir hata oluştu.';
+/**
+ * Turns a PostgREST/RPC error into a user-facing message in the visitor's
+ * language. Our database functions raise Turkish messages; localizeError()
+ * maps them to the active language.
+ */
+export async function dbErrorMessage(error: { message: string; code?: string } | null | undefined): Promise<string> {
+  if (!error) return localizeError('Beklenmeyen bir hata oluştu.');
   if (/row-level security|permission denied/i.test(error.message)) {
-    return 'Bu işlem için yetkiniz yok veya aboneliğiniz salt okunur durumda.';
+    return localizeError('Bu işlem için yetkiniz yok veya aboneliğiniz salt okunur durumda.');
   }
-  if (/duplicate key|already exists/i.test(error.message)) return 'Bu kayıt zaten mevcut.';
-  // Messages raised by our own database functions are already Turkish.
-  return error.message;
+  if (/duplicate key|already exists/i.test(error.message)) return localizeError('Bu kayıt zaten mevcut.');
+  return localizeError(error.message);
 }

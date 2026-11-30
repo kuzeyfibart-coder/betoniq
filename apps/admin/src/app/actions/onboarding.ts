@@ -1,12 +1,13 @@
 'use server';
 
-import { fieldErrors, onboardingSchema, uuidSchema } from '@betoniq/validation';
+import { onboardingSchema, uuidSchema } from '@betoniq/validation';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { ACTIVE_COMPANY_COOKIE, requireUser } from '@/lib/auth';
 import type { FormState } from '@/lib/form-state';
 import { dbErrorMessage } from '@/lib/functions';
+import { formFieldErrors } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 async function setActiveCompany(userId: string, companyId: string): Promise<void> {
@@ -37,7 +38,7 @@ export async function createCompanyAction(_prev: FormState, formData: FormData):
     city: text(formData, 'city'),
     tax_number: text(formData, 'tax_number'),
   });
-  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { status: 'error', fieldErrors: await formFieldErrors(parsed.error.issues) };
 
   const supabase = await createSupabaseServerClient();
   const { data: companyId, error } = await supabase.rpc('create_company', {
@@ -46,7 +47,7 @@ export async function createCompanyAction(_prev: FormState, formData: FormData):
     p_plant_name: parsed.data.plant_name,
     p_plant_code: parsed.data.plant_code,
   });
-  if (error || !companyId) return { status: 'error', message: dbErrorMessage(error) };
+  if (error || !companyId) return { status: 'error', message: await dbErrorMessage(error) };
 
   // Optional details (best effort - the company already exists).
   if (parsed.data.tax_number) {

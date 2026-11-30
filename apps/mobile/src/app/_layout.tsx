@@ -12,6 +12,7 @@ import { Brand, Notice, Screen } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { CompanyProvider } from '@/providers/company-provider';
+import { I18nProvider, useT } from '@/providers/i18n-provider';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -37,15 +38,16 @@ function RootNavigator() {
 }
 
 function ConfigErrorScreen({ message }: { message: string }) {
+  const t = useT();
   useEffect(() => {
     void SplashScreen.hideAsync();
   }, []);
   return (
     <Screen dark center>
-      <Brand subtitle="Yapılandırma hatası" />
+      <Brand subtitle={t('mobile.configError')} />
       <Notice tone="error">{message}</Notice>
       <Text style={{ color: semantic.onChrome }}>
-        apps/mobile/.env dosyasını .env.example dosyasına göre oluşturun ve uygulamayı yeniden başlatın.
+        {t('mobile.configErrorHelp')}
       </Text>
     </Screen>
   );
@@ -63,14 +65,20 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   if (!envResult.ok) {
-    return <ConfigErrorScreen message={envResult.error} />;
+    return (
+      <I18nProvider>
+        <ConfigErrorScreen message={envResult.error} />
+      </I18nProvider>
+    );
   }
   return (
-    <AuthProvider>
-      <CompanyProvider>
-        <StatusBar style="light" />
-        <RootNavigator />
-      </CompanyProvider>
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <CompanyProvider>
+          <StatusBar style="light" />
+          <RootNavigator />
+        </CompanyProvider>
+      </AuthProvider>
+    </I18nProvider>
   );
 }

@@ -5,21 +5,25 @@ import { signOutAction } from '@/app/actions/auth';
 import { SplitShell } from '@/components/split-shell';
 import { Skeleton } from '@/components/ui';
 import { requireUser } from '@/lib/auth';
+import { getT } from '@/lib/i18n';
 
 import { OnboardingForm } from './onboarding-form';
 
-export const metadata: Metadata = { title: 'Şirket kurulumu' };
-
-async function Greeting() {
-  const user = await requireUser();
-  return <p className="mt-2 text-sm text-concrete-500">{user.email} ile oturum açtınız.</p>;
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())('onboarding.metaTitle') };
 }
 
-export default function OnboardingPage() {
+async function Greeting() {
+  const [user, t] = await Promise.all([requireUser(), getT()]);
+  return <p className="mt-2 text-sm text-concrete-500">{t('onboarding.signedInAs', { email: user.email ?? '' })}</p>;
+}
+
+export default async function OnboardingPage() {
+  const t = await getT();
   return (
-    <SplitShell image="/img/mikser-oluk.jpg" imagePosition="object-[35%_center]" quote="İlk dökümünüzden itibaren her numune kayıt altında.">
+    <SplitShell image="/img/mikser-oluk.jpg" imagePosition="object-[35%_center]" quote={t('onboarding.quote')}>
       <div>
-        <h1 className="text-3xl font-bold text-graphite-900">Şirketinizi kuralım</h1>
+        <h1 className="text-3xl font-bold text-graphite-900">{t('onboarding.title')}</h1>
         <Suspense fallback={<Skeleton className="mt-2 h-4 w-48" />}>
           <Greeting />
         </Suspense>
@@ -29,7 +33,7 @@ export default function OnboardingPage() {
       </Suspense>
       <form action={signOutAction}>
         <button type="submit" className="text-sm font-medium text-concrete-500 hover:text-graphite-900">
-          Farklı bir hesapla giriş yap
+          {t('common.signInOther')}
         </button>
       </form>
     </SplitShell>

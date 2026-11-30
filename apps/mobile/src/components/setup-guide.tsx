@@ -7,6 +7,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
+import { useT } from '@/providers/i18n-provider';
 
 import { Icons } from './icons';
 
@@ -47,6 +48,7 @@ function Ring({ done, total }: { done: number; total: number }) {
 export function SetupGuide() {
   const { session } = useAuth();
   const { activeCompany, subscription } = useCompany();
+  const t = useT();
   const [data, setData] = useState<{ phone: boolean; logo: boolean; report: boolean; profile: boolean } | null>(null);
 
   useEffect(() => {
@@ -73,14 +75,14 @@ export function SetupGuide() {
   }, [activeCompany?.company_id, session?.user.id]);
 
   if (!data) return null;
-  const web = 'Web panelinden tamamlanır.';
+  const web = t('setup.webDoes');
   const steps: Step[] = [
-    { title: 'İletişim bilgileri', hint: web, done: data.phone },
-    { title: 'Şirket logosu', hint: web, done: data.logo },
-    { title: 'Rapor başlığı', hint: web, done: data.report },
-    { title: 'Tesisler', hint: web, done: Number(subscription?.active_plants ?? 0) > 0 },
-    { title: 'Ekip daveti', hint: web, done: Number(subscription?.members ?? 0) > 1 },
-    { title: 'Profiliniz', hint: 'Ad ve unvanınızı girin.', done: data.profile, onPress: () => router.push('/profile') },
+    { title: t('mobile.setupContact'), hint: web, done: data.phone },
+    { title: t('mobile.setupLogo'), hint: web, done: data.logo },
+    { title: t('mobile.setupReport'), hint: web, done: data.report },
+    { title: t('mobile.setupPlants'), hint: web, done: Number(subscription?.active_plants ?? 0) > 0 },
+    { title: t('mobile.setupTeam'), hint: web, done: Number(subscription?.members ?? 0) > 1 },
+    { title: t('mobile.setupProfile'), hint: t('mobile.setupProfileHint'), done: data.profile, onPress: () => router.push('/profile') },
   ];
   const done = steps.filter((s) => s.done).length;
   const complete = done === steps.length;
@@ -90,8 +92,8 @@ export function SetupGuide() {
       <View style={styles.head}>
         <Ring done={done} total={steps.length} />
         <View style={styles.headText}>
-          <Text style={styles.title}>{complete ? 'Kurulum tamamlandı' : 'Başlangıç rehberi'}</Text>
-          <Text style={styles.subtitle}>{complete ? 'Şirketiniz kalite modüllerine hazır.' : 'BetonIQ’yu ekibiniz için hazırlayan adımlar.'}</Text>
+          <Text style={styles.title}>{complete ? t('setup.titleDone') : t('setup.title')}</Text>
+          <Text style={styles.subtitle}>{complete ? t('setup.introDone') : t('mobile.setupIntro')}</Text>
         </View>
       </View>
       {complete ? null : (

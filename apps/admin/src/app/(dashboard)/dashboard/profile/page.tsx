@@ -1,18 +1,20 @@
-import { ROLE_LABELS } from "@betoniq/shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Card, CardHeader, PageBand, Skeleton } from "@/components/ui";
 import { requireActiveCompany } from "@/lib/auth";
+import { getT } from "@/lib/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { DeleteAccountForm } from "./delete-account";
 import { ProfileForm } from "./profile-form";
 
-export const metadata: Metadata = { title: "Profilim" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("profile.metaTitle") };
+}
 
 async function ProfileContent() {
-  const { user, company, companies } = await requireActiveCompany();
+  const [{ user, company, companies }, t] = await Promise.all([requireActiveCompany(), getT()]);
   const supabase = await createSupabaseServerClient();
   const { data: profile } = await supabase
     .from("profiles")
@@ -25,12 +27,12 @@ async function ProfileContent() {
       <PageBand
         image="/img/dokum-donati.webp"
         imagePosition="object-[center_60%]"
-        title={profile?.full_name || "Profilim"}
+        title={profile?.full_name || t("profile.fallbackTitle")}
         description={user.email ?? undefined}
         actions={
           <>
             <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-sm font-semibold text-graphite-950">
-              {ROLE_LABELS[company.role]}
+              {t(`roles.${company.role}`)}
             </span>
             <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm">
               {company.display_name ?? company.company_name}
@@ -41,8 +43,8 @@ async function ProfileContent() {
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Kişisel bilgiler"
-            description="Adınız raporlarda ve kayıt geçmişinde görünür."
+            title={t("profile.personalTitle")}
+            description={t("profile.personalIntro")}
           />
           <ProfileForm
             initial={{
@@ -53,23 +55,23 @@ async function ProfileContent() {
           />
         </Card>
         <Card>
-          <CardHeader title="Hesap" />
+          <CardHeader title={t("profile.accountTitle")} />
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="text-xs text-concrete-400">E-posta</dt>
+              <dt className="text-xs text-concrete-400">{t("profile.email")}</dt>
               <dd className="font-medium text-graphite-900">{user.email}</dd>
             </div>
             <div>
               <dt className="text-xs text-concrete-400">
-                Aktif şirketteki rolünüz
+                {t("profile.activeRole")}
               </dt>
               <dd className="font-medium text-graphite-900">
-                {ROLE_LABELS[company.role]}
+                {t(`roles.${company.role}`)}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-concrete-400">
-                Üye olduğunuz şirketler
+                {t("profile.memberships")}
               </dt>
               <dd>
                 <ul className="mt-1 space-y-1">
@@ -79,7 +81,7 @@ async function ProfileContent() {
                         {c.display_name ?? c.company_name}
                       </span>
                       <span className="block text-xs text-concrete-500">
-                        {ROLE_LABELS[c.role]}
+                        {t(`roles.${c.role}`)}
                       </span>
                     </li>
                   ))}
@@ -90,8 +92,8 @@ async function ProfileContent() {
         </Card>
         <Card className="border-red-200 lg:col-span-3">
           <CardHeader
-            title="Hesabı sil"
-            description="Bu işlem geri alınamaz."
+            title={t("profile.deleteTitle")}
+            description={t("profile.deleteIntro")}
           />
           <DeleteAccountForm />
         </Card>

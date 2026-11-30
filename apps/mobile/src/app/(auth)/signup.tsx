@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, spacing, TERMS_VERSION, translateAuthError } from '@betoniq/shared';
+import { colors, fonts, fontSize, spacing, TERMS_VERSION, translateAuthError, translateFieldErrors } from '@betoniq/shared';
 import { fieldErrors, signUpSchema } from '@betoniq/validation';
 import { Link } from 'expo-router';
 import { useState } from 'react';
@@ -9,10 +9,12 @@ import { Brand, Button, Card, Notice, PhotoHero, Screen, TextField } from '@/com
 import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
+import { useI18n } from '@/providers/i18n-provider';
 
 const webUrl = envResult.ok ? envResult.env.webUrl : null;
 
 export default function SignUpScreen() {
+  const { t, locale } = useI18n();
   const [form, setForm] = useState({ full_name: '', email: '', password: '', confirmPassword: '' });
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -26,12 +28,12 @@ export default function SignUpScreen() {
     setFormError(null);
     const parsed = signUpSchema.safeParse({ ...form, accept_terms: accepted });
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error.issues));
+      setErrors(translateFieldErrors(t, fieldErrors(parsed.error.issues)));
       return;
     }
     setErrors({});
     if (turnstileEnabled && !captcha) {
-      setFormError('Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin.');
+      setFormError(t('auth.captchaWaiting'));
       return;
     }
     setSubmitting(true);
@@ -48,12 +50,12 @@ export default function SignUpScreen() {
     setCaptcha(null);
     setCaptchaKey((k) => k + 1);
     if (error) {
-      setFormError(translateAuthError(error.message));
+      setFormError(translateAuthError(error.message, locale));
       return;
     }
     // With e-mail confirmation there is no session yet; otherwise the navigator switches automatically.
     if (!data.session) {
-      setDone(`${parsed.data.email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra buradan giriş yapın.`);
+      setDone(t('mobile.signupSent', { email: parsed.data.email }));
     }
   }
 
@@ -63,14 +65,14 @@ export default function SignUpScreen() {
         dark
         hero={
           <PhotoHero source={photos.bootsConcrete} height={260}>
-            <Brand subtitle="Hesap oluşturuldu" />
+            <Brand subtitle={t('mobile.signupDoneSubtitle')} />
           </PhotoHero>
         }
       >
         <Card>
           <Notice tone="success">{done}</Notice>
           <Link href="/login" style={styles.link}>
-            Giriş ekranına dön
+            {t('mobile.backToLoginScreen')}
           </Link>
         </Card>
       </Screen>
@@ -84,22 +86,22 @@ export default function SignUpScreen() {
       dark
       hero={
         <PhotoHero source={photos.pourChute} height={220}>
-          <Brand subtitle="14 gün ücretsiz deneyin" />
+          <Brand subtitle={t('mobile.signupSubtitle')} />
         </PhotoHero>
       }
     >
       <Card>
-        <Text style={styles.heading}>Hesap oluşturun</Text>
+        <Text style={styles.heading}>{t('auth.signupTitle')}</Text>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
         <TextField
-          label="Ad soyad"
+          label={t('auth.fullName')}
           value={form.full_name}
           onChangeText={(full_name) => setForm({ ...form, full_name })}
           autoComplete="name"
           error={errors.full_name}
         />
         <TextField
-          label="E-posta"
+          label={t('auth.email')}
           value={form.email}
           onChangeText={(email) => setForm({ ...form, email })}
           autoCapitalize="none"
@@ -109,7 +111,7 @@ export default function SignUpScreen() {
           error={errors.email}
         />
         <TextField
-          label="Şifre (en az 10 karakter, harf ve rakam)"
+          label={t('mobile.passwordWithHint')}
           value={form.password}
           onChangeText={(password) => setForm({ ...form, password })}
           secureTextEntry
@@ -118,7 +120,7 @@ export default function SignUpScreen() {
           error={errors.password}
         />
         <TextField
-          label="Şifre (tekrar)"
+          label={t('auth.passwordRepeat')}
           value={form.confirmPassword}
           onChangeText={(confirmPassword) => setForm({ ...form, confirmPassword })}
           secureTextEntry
@@ -130,27 +132,28 @@ export default function SignUpScreen() {
           <Switch
             value={accepted}
             onValueChange={setAccepted}
-            accessibilityLabel="Kullanım koşullarını ve gizlilik politikasını kabul ediyorum"
+            accessibilityLabel={t('mobile.acceptTermsA11y')}
             trackColor={{ true: colors.amber500, false: colors.concrete300 }}
           />
           <Text style={styles.termsText}>
+            {t('auth.termsPrefix') ? `${t('auth.termsPrefix')} ` : null}
             <Text style={styles.termsLink} onPress={() => open('/kullanim-kosullari')}>
-              Kullanım koşullarını
+              {t('auth.termsLink')}
             </Text>{' '}
-            ve{' '}
+            {t('auth.termsAnd')}{' '}
             <Text style={styles.termsLink} onPress={() => open('/gizlilik')}>
-              gizlilik politikasını
-            </Text>{' '}
-            okudum, kabul ediyorum.
+              {t('auth.privacyLink')}
+            </Text>
+            {t('auth.termsSuffix')}
           </Text>
         </View>
         {errors.accept_terms ? <Text style={styles.error}>{errors.accept_terms}</Text> : null}
         <Turnstile key={captchaKey} onToken={setCaptcha} />
-        <Button label="Ücretsiz deneyin" onPress={onSubmit} loading={submitting} />
+        <Button label={t('auth.tryFree')} onPress={onSubmit} loading={submitting} />
       </Card>
       <Pressable accessibilityRole="link">
         <Link href="/login" style={styles.back}>
-          Zaten hesabınız var mı? Giriş yapın
+          {t('mobile.haveAccountSignIn')}
         </Link>
       </Pressable>
     </Screen>

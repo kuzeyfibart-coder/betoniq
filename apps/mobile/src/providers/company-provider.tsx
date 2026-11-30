@@ -1,5 +1,4 @@
 import type { MyCompany, MyInvitation, MySubscription, Permission } from '@betoniq/shared';
-import { translateAuthError } from '@betoniq/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { requireSupabase } from '@/lib/supabase';
@@ -88,7 +87,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
         setError(null);
       },
       (e: Error) => {
-        if (!cancelled) setError({ userId, message: translateAuthError(e.message) });
+        if (!cancelled) setError({ userId, message: e.message });
       },
     );
     return () => {
@@ -107,7 +106,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       setLoaded(await fetchCompanies(userId));
       setError(null);
     } catch (e) {
-      setError({ userId, message: translateAuthError((e as Error).message) });
+      setError({ userId, message: (e as Error).message });
     } finally {
       setBusy(false);
     }
@@ -127,7 +126,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
         setLoaded((prev) => (prev && prev.userId === userId ? { ...prev, activeId: companyId, ...scoped } : prev));
         setError(null);
       } catch (e) {
-        setError({ userId, message: translateAuthError((e as Error).message) });
+        setError({ userId, message: (e as Error).message });
       }
     },
     [userId],
@@ -151,7 +150,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const acceptInvitation = useCallback(
     async (membershipId: string) => {
       const { data: companyId, error: rpcError } = await requireSupabase().rpc('accept_invitation', { p_membership_id: membershipId });
-      if (rpcError || !companyId) throw new Error(rpcError ? translateAuthError(rpcError.message) : 'Davet kabul edilemedi.');
+      if (rpcError || !companyId) throw new Error(rpcError ? rpcError.message : 'Davet kabul edilemedi.');
       await reloadAndSelect(companyId);
     },
     [reloadAndSelect],
@@ -160,7 +159,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const declineInvitation = useCallback(
     async (membershipId: string) => {
       const { error: rpcError } = await requireSupabase().rpc('decline_invitation', { p_membership_id: membershipId });
-      if (rpcError) throw new Error(translateAuthError(rpcError.message));
+      if (rpcError) throw new Error(rpcError.message);
       await refresh();
     },
     [refresh],
@@ -174,7 +173,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
         p_plant_name: input.plant_name,
         p_plant_code: input.plant_code,
       });
-      if (rpcError || !companyId) throw new Error(rpcError ? translateAuthError(rpcError.message) : 'Şirket oluşturulamadı.');
+      if (rpcError || !companyId) throw new Error(rpcError ? rpcError.message : 'Şirket oluşturulamadı.');
       await reloadAndSelect(companyId);
     },
     [reloadAndSelect],

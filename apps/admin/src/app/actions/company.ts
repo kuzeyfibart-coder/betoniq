@@ -1,7 +1,9 @@
 'use server';
 
 import { translateAuthError } from '@betoniq/shared';
-import { companySettingsSchema, fieldErrors, profileUpdateSchema, uuidSchema } from '@betoniq/validation';
+
+import { formFieldErrors, getLocale, getT } from '@/lib/i18n';
+import { companySettingsSchema, profileUpdateSchema, uuidSchema } from '@betoniq/validation';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { refresh } from 'next/cache';
@@ -40,7 +42,7 @@ function text(formData: FormData, key: string): string {
 export async function updateCompanySettingsAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { company, permissions } = await requireActiveCompany();
   if (!permissions.has('settings.manage')) {
-    return { status: 'error', message: 'Şirket ayarlarını değiştirme yetkiniz yok.' };
+    return { status: 'error', message: (await getT())('settings.noSettingsPermission') };
   }
 
   const signatories = text(formData, 'signatory_labels')
@@ -63,7 +65,7 @@ export async function updateCompanySettingsAction(_prev: FormState, formData: Fo
     brand_primary_color: text(formData, 'brand_primary_color') || undefined,
     brand_secondary_color: text(formData, 'brand_secondary_color') || undefined,
   });
-  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { status: 'error', fieldErrors: await formFieldErrors(parsed.error.issues) };
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -71,12 +73,12 @@ export async function updateCompanySettingsAction(_prev: FormState, formData: Fo
     .update(parsed.data)
     .eq('company_id', company.company_id)
     .select('id');
-  if (error) return { status: 'error', message: translateAuthError(error.message) };
+  if (error) return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
   // RLS filters rows the user may not update: zero rows means "not allowed".
-  if (!data || data.length === 0) return { status: 'error', message: 'Bu işlem için yetkiniz yok.' };
+  if (!data || data.length === 0) return { status: 'error', message: (await getT())('authErrors.forbidden') };
 
   refresh();
-  return { status: 'success', message: 'Şirket ayarları kaydedildi.' };
+  return { status: 'success', message: (await getT())('settings.saved') };
 }
 
 export async function updateProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -86,7 +88,7 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
     phone: text(formData, 'phone'),
     job_title: text(formData, 'job_title'),
   });
-  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error.issues) };
+  if (!parsed.success) return { status: 'error', fieldErrors: await formFieldErrors(parsed.error.issues) };
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
@@ -97,8 +99,8 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
       job_title: parsed.data.job_title ?? null,
     })
     .eq('id', user.id);
-  if (error) return { status: 'error', message: translateAuthError(error.message) };
+  if (error) return { status: 'error', message: translateAuthError(error.message, await getLocale()) };
 
   refresh();
-  return { status: 'success', message: 'Profiliniz güncellendi.' };
+  return { status: 'success', message: (await getT())('profile.updated') };
 }

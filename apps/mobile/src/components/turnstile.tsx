@@ -1,6 +1,8 @@
 import { colors, fontSize } from '@betoniq/shared';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+
+import { useT } from '@/providers/i18n-provider';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 const SITE_KEY = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null;
@@ -31,6 +33,7 @@ function onTurnstileLoad(){
  * new token after a submission, change the component's `key`.
  */
 export function Turnstile({ onToken }: { onToken: (token: string | null) => void }) {
+  const t = useT();
   const html = useMemo(() => (SITE_KEY ? page(SITE_KEY) : ''), []);
   if (!SITE_KEY) return null;
 
@@ -44,7 +47,7 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
   }
 
   return (
-    <View style={styles.wrap} accessibilityLabel="Güvenlik doğrulaması">
+    <View style={styles.wrap} accessibilityLabel={t('mobile.captchaA11y')}>
       <WebView
         source={{ html, baseUrl: BASE_URL }}
         originWhitelist={['*']}
@@ -54,7 +57,7 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
         style={styles.webview}
         setSupportMultipleWindows={false}
       />
-      <Text style={styles.hint}>Güvenlik doğrulaması otomatik yapılır.</Text>
+      <Text style={styles.hint}>{t('auth.captchaAuto')}</Text>
     </View>
   );
 }

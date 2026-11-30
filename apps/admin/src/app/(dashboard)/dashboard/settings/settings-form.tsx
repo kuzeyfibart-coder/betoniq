@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 
 import { updateCompanySettingsAction } from '@/app/actions/company';
+import { useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Card, CardHeader, Field, Input, Textarea } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
@@ -26,6 +27,8 @@ export type SettingsValues = {
 export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsValues; canEdit: boolean }) {
   const [state, formAction] = useActionState(updateCompanySettingsAction, initialFormState);
   const err = state.fieldErrors ?? {};
+  const t = useT();
+  const m = useMessage();
 
   return (
     <form action={formAction} noValidate>
@@ -33,34 +36,34 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
         {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'error'}>{state.message}</Alert> : null}
 
         <Card>
-          <CardHeader title="Genel bilgiler" description="Raporlarda ve uygulamada görünen şirket bilgileri" />
+          <CardHeader title={t('settings.generalTitle')} description={t('settings.generalIntro')} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Field label="Görünen ad" name="display_name" error={err.display_name}>
+              <Field label={t('settings.displayName')} name="display_name" error={m(err.display_name)}>
                 <Input name="display_name" defaultValue={initial.display_name} required invalid={Boolean(err.display_name)} />
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label="Adres" name="address" error={err.address}>
+              <Field label={t('fields.address')} name="address" error={m(err.address)}>
                 <Input name="address" defaultValue={initial.address} autoComplete="street-address" invalid={Boolean(err.address)} />
               </Field>
             </div>
-            <Field label="İl" name="city" error={err.city}>
+            <Field label={t('fields.city')} name="city" error={m(err.city)}>
               <Input name="city" defaultValue={initial.city} invalid={Boolean(err.city)} />
             </Field>
-            <Field label="İlçe" name="district" error={err.district}>
+            <Field label={t('fields.district')} name="district" error={m(err.district)}>
               <Input name="district" defaultValue={initial.district} invalid={Boolean(err.district)} />
             </Field>
-            <Field label="Posta kodu" name="postal_code" error={err.postal_code}>
+            <Field label={t('settings.postalCode')} name="postal_code" error={m(err.postal_code)}>
               <Input name="postal_code" defaultValue={initial.postal_code} inputMode="numeric" maxLength={5} invalid={Boolean(err.postal_code)} />
             </Field>
-            <Field label="Telefon" name="phone" error={err.phone}>
+            <Field label={t('fields.phone')} name="phone" error={m(err.phone)}>
               <Input name="phone" type="tel" defaultValue={initial.phone} invalid={Boolean(err.phone)} />
             </Field>
-            <Field label="E-posta" name="email" error={err.email}>
+            <Field label={t('settings.email')} name="email" error={m(err.email)}>
               <Input name="email" type="email" defaultValue={initial.email} invalid={Boolean(err.email)} />
             </Field>
-            <Field label="Web sitesi" name="website" error={err.website}>
+            <Field label={t('settings.website')} name="website" error={m(err.website)}>
               <Input name="website" type="url" defaultValue={initial.website} placeholder="https://" invalid={Boolean(err.website)} />
             </Field>
           </div>
@@ -68,35 +71,35 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
 
         <Card>
           <CardHeader
-            title="Rapor markalama"
-            description="Deney raporlarınızın görünümü: başlık, alt bilgi, imza alanları ve şirketinizin renkleri."
+            title={t('settings.brandingTitle')}
+            description={t('settings.brandingIntro')}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Field label="Rapor başlığı" name="report_title" error={err.report_title}>
-                <Input name="report_title" defaultValue={initial.report_title} placeholder="Beton Deney Raporu" invalid={Boolean(err.report_title)} />
+              <Field label={t('settings.reportTitle')} name="report_title" error={m(err.report_title)}>
+                <Input name="report_title" defaultValue={initial.report_title} placeholder={t('settings.reportTitleExample')} invalid={Boolean(err.report_title)} />
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label="Rapor alt bilgisi" name="report_footer" error={err.report_footer}>
+              <Field label={t('settings.reportFooter')} name="report_footer" error={m(err.report_footer)}>
                 <Textarea name="report_footer" rows={2} defaultValue={initial.report_footer} invalid={Boolean(err.report_footer)} />
               </Field>
             </div>
             <div className="sm:col-span-2">
               <Field
-                label="İmza etiketleri"
+                label={t('settings.signatories')}
                 name="signatory_labels"
-                error={err.signatory_labels}
-                hint="Her satıra bir etiket (en fazla 6). Örn: Hazırlayan, Kontrol Eden, Onaylayan"
+                error={m(err.signatory_labels)}
+                hint={t('settings.signatoriesHint')}
               >
                 <Textarea name="signatory_labels" rows={3} defaultValue={initial.signatory_labels} invalid={Boolean(err.signatory_labels)} />
               </Field>
             </div>
             <Field
-              label="Raporun ana rengi"
+              label={t('settings.primaryColor')}
               name="brand_primary_color"
-              error={err.brand_primary_color}
-              hint="Raporun en üstündeki renkli şerit. Genelde şirket logonuzun rengi seçilir."
+              error={m(err.brand_primary_color)}
+              hint={t('settings.primaryColorHint')}
             >
               <Input
                 name="brand_primary_color"
@@ -107,10 +110,10 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
               />
             </Field>
             <Field
-              label="Raporun ikincil rengi"
+              label={t('settings.secondaryColor')}
               name="brand_secondary_color"
-              error={err.brand_secondary_color}
-              hint="Raporun en altındaki alt bilgi şeridi. Kaydedince sağdaki rapor görünümünde görürsünüz."
+              error={m(err.brand_secondary_color)}
+              hint={t('settings.secondaryColorHint')}
             >
               <Input
                 name="brand_secondary_color"
@@ -125,7 +128,7 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
 
         {canEdit ? (
           <div className="flex justify-end">
-            <SubmitButton pendingLabel="Kaydediliyor…">Ayarları kaydet</SubmitButton>
+            <SubmitButton pendingLabel={t('common.saving')}>{t('settings.saveSettings')}</SubmitButton>
           </div>
         ) : null}
       </fieldset>

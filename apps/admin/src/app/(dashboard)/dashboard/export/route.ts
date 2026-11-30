@@ -1,6 +1,7 @@
-import { companyTypeLabel, MEMBER_STATUS_LABELS, ROLE_LABELS, type CompanyMember } from '@betoniq/shared';
+import { companyTypeLabel, type CompanyMember } from '@betoniq/shared';
 
 import { requireActiveCompany } from '@/lib/auth';
+import { getLocale, getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /** CSV-escape one value (RFC 4180) and neutralise spreadsheet formula injection. */
@@ -19,7 +20,7 @@ function rows(header: string[], data: unknown[][]): string {
  * so RLS limits the export to what the user may see.
  */
 export async function GET() {
-  const { company } = await requireActiveCompany();
+  const [{ company }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
   const supabase = await createSupabaseServerClient();
   const [{ data: info }, { data: settings }, { data: plants }, { data: members }] = await Promise.all([
     supabase.from('companies').select('name, legal_name, company_type, tax_number, tax_office, created_at').eq('id', company.company_id).single(),
@@ -29,14 +30,14 @@ export async function GET() {
   ]);
 
   const sections = [
-    'ŞİRKET',
+    t('csv.company'),
     rows(
-      ['Ad', 'Ticari unvan', 'Tür', 'Vergi no', 'Vergi dairesi', 'Görünen ad', 'Adres', 'İl', 'İlçe', 'Telefon', 'E-posta', 'Web', 'Oluşturulma'],
+      [t('csv.name'), t('csv.tradeName'), t('csv.type'), t('csv.taxNo'), t('csv.taxOffice'), t('csv.displayName'), t('csv.address'), t('csv.city'), t('csv.district'), t('csv.phone'), t('csv.email'), t('csv.web'), t('csv.createdAt')],
       [
         [
           info?.name,
           info?.legal_name,
-          info ? companyTypeLabel(info.company_type) : '',
+          info ? companyTypeLabel(info.company_type, locale) : '',
           info?.tax_number,
           info?.tax_office,
           settings?.display_name,
@@ -51,20 +52,20 @@ export async function GET() {
       ],
     ),
     '',
-    'TESİSLER',
+    t('csv.plants'),
     rows(
-      ['Kod', 'Ad', 'Adres', 'İl', 'İlçe', 'Telefon', 'Durum', 'Oluşturulma'],
-      (plants ?? []).map((p) => [p.code, p.name, p.address, p.city, p.district, p.phone, p.is_active ? 'Aktif' : 'Arşivde', p.created_at]),
+      [t('csv.code'), t('csv.name'), t('csv.address'), t('csv.city'), t('csv.district'), t('csv.phone'), t('csv.status'), t('csv.createdAt')],
+      (plants ?? []).map((p) => [p.code, p.name, p.address, p.city, p.district, p.phone, p.is_active ? t('csv.active') : t('csv.archived'), p.created_at]),
     ),
     '',
-    'EKİP',
+    t('csv.team'),
     rows(
-      ['Ad soyad', 'E-posta', 'Rol', 'Durum', 'Davet', 'Aktifleşme', 'Devre dışı', 'Son giriş'],
+      [t('csv.fullName'), t('csv.email'), t('csv.role'), t('csv.status'), t('csv.invited'), t('csv.activated'), t('csv.disabled'), t('csv.lastSignIn')],
       ((members ?? []) as CompanyMember[]).map((m) => [
         m.full_name,
         m.email,
-        ROLE_LABELS[m.role],
-        MEMBER_STATUS_LABELS[m.status] ?? m.status,
+        t(`roles.${m.role}`),
+        t(`memberStatus.${m.status as 'invited' | 'active' | 'disabled'}`),
         m.invited_at,
         m.activated_at,
         m.disabled_at,

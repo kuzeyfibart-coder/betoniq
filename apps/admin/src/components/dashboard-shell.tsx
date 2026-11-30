@@ -4,17 +4,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
+import { useT } from './i18n-provider';
 import { Icons } from './icons';
 import { NAVIGATION } from './navigation';
 import { BrandMark, cx } from './ui';
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const t = useT();
   return (
-    <nav aria-label="Ana menü" className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+    <nav aria-label={t('nav.mainMenu')} className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
       {NAVIGATION.map((section) => (
         <div key={section.title}>
-          <p className="px-3 pb-2 text-xs font-medium text-concrete-400">{section.title}</p>
+          <p className="px-3 pb-2 text-xs font-medium text-concrete-400">{t(section.title)}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = Icons[item.icon];
@@ -24,12 +26,12 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   <li key={item.href}>
                     <span
                       aria-disabled="true"
-                      title="Bu modül sonraki sürümde eklenecek"
+                      title={t('nav.soonHint')}
                       className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-concrete-500/80"
                     >
                       <Icon />
-                      <span className="flex-1">{item.label}</span>
-                      <span className="text-[11px] text-concrete-500">yakında</span>
+                      <span className="flex-1">{t(item.label)}</span>
+                      <span className="text-[11px] text-concrete-500">{t('common.soonLower')}</span>
                     </span>
                   </li>
                 );
@@ -47,7 +49,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     {active ? <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-accent-500 shadow-[0_0_12px_rgb(33_196_196/0.6)]" /> : null}
                     <Icon />
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               );
@@ -69,6 +71,7 @@ function SidebarFrame({ children }: { children: ReactNode }) {
  */
 export function DashboardShell({ topbar, children }: { topbar: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
 
   return (
     <div className="flex min-h-screen">
@@ -78,15 +81,15 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
             <BrandMark inverted />
           </div>
           <SidebarNav />
-          <p className="px-6 py-4 text-[11px] text-concrete-500">Betonunuzun zekâsı</p>
+          <p className="px-6 py-4 text-[11px] text-concrete-500">{t('common.appTagline')}</p>
         </SidebarFrame>
       </aside>
 
       {open ? (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menü">
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
           <button
             type="button"
-            aria-label="Menüyü kapat"
+            aria-label={t('nav.closeMenu')}
             className="absolute inset-0 bg-graphite-950/60"
             onClick={() => setOpen(false)}
           />
@@ -94,7 +97,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
             <SidebarFrame>
               <div className="flex h-16 items-center justify-between px-6">
                 <BrandMark inverted />
-                <button type="button" aria-label="Menüyü kapat" className="text-concrete-300" onClick={() => setOpen(false)}>
+                <button type="button" aria-label={t('nav.closeMenu')} className="text-concrete-300" onClick={() => setOpen(false)}>
                   <Icons.close />
                 </button>
               </div>
@@ -108,7 +111,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-concrete-200 bg-white/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
-            aria-label="Menüyü aç"
+            aria-label={t('nav.openMenu')}
             className="rounded-md p-2 text-graphite-700 hover:bg-concrete-100 lg:hidden"
             onClick={() => setOpen(true)}
           >

@@ -298,10 +298,10 @@
       // {{ .ConfirmationURL }} kullanır ve uygulamanın verdiği redirect_to
       // adresine (/auth/callback) döner; her tarayıcıda çalışır.
       "template": {
-        "confirmation": { "subject": "BetonIQ - E-posta adresinizi doğrulayın", "content_path": "./supabase/templates/confirmation.html" },
-        "invite": { "subject": "BetonIQ'ya davet edildiniz", "content_path": "./supabase/templates/invite.html" },
-        "recovery": { "subject": "BetonIQ - Şifre sıfırlama", "content_path": "./supabase/templates/recovery.html" },
-        "email_change": { "subject": "BetonIQ - E-posta değişikliğini onaylayın", "content_path": "./supabase/templates/email_change.html" }
+        "confirmation": { "subject": "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}BetonIQ - Confirm your email address{{ else }}BetonIQ - E-posta adresinizi doğrulayın{{ end }}", "content_path": "./supabase/templates/confirmation.html" },
+        "invite": { "subject": "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}You have been invited to BetonIQ{{ else }}BetonIQ'ya davet edildiniz{{ end }}", "content_path": "./supabase/templates/invite.html" },
+        "recovery": { "subject": "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}BetonIQ - Reset your password{{ else }}BetonIQ - Şifre sıfırlama{{ end }}", "content_path": "./supabase/templates/recovery.html" },
+        "email_change": { "subject": "{{ if eq (printf \"%v\" .Data.locale) \"en\" }}BetonIQ - Confirm your email change{{ else }}BetonIQ - E-posta değişikliğini onaylayın{{ end }}", "content_path": "./supabase/templates/email_change.html" }
       },
 
       // Uncomment to customize notification email template

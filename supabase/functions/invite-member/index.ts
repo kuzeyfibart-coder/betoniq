@@ -28,6 +28,8 @@ type Body = {
   redirect_to?: unknown;
   resend?: unknown;
   membership_id?: unknown;
+  /** Inviter's interface language; the invitation email is sent in it ('tr' | 'en'). */
+  locale?: unknown;
 };
 
 function safeRedirect(value: unknown): string | undefined {
@@ -56,6 +58,8 @@ Deno.serve(async (req) => {
   if (!isUuid(body.company_id)) return fail('Geçersiz şirket.');
   const companyId = body.company_id;
   const redirectTo = safeRedirect(body.redirect_to);
+  // Stored in the invitee's auth metadata: the email templates read .Data.locale.
+  const locale = body.locale === 'en' ? 'en' : 'tr';
 
   const { data: perms, error: permError } = await userClient.rpc('my_permissions', { p_company_id: companyId });
   if (permError) return fail(dbMessage(permError), 500);
@@ -77,7 +81,7 @@ Deno.serve(async (req) => {
     const { data: target } = await adminClient.auth.admin.getUserById(m.user_id);
     if (target?.user?.email && !target.user.email_confirmed_at) {
       // Not yet registered -> send the invitation e-mail again.
-      const { error } = await adminClient.auth.admin.inviteUserByEmail(target.user.email, { redirectTo });
+      const { error } = await adminClient.auth.admin.inviteUserByEmail(target.user.email, { redirectTo, data: { locale } });
       if (error && !/already/i.test(error.message)) return fail('Davet e-postası gönderilemedi. Lütfen biraz sonra tekrar deneyin.', 502);
     }
     const { error } = await userClient
@@ -110,7 +114,7 @@ Deno.serve(async (req) => {
     userId = existing.id;
     status = 'existing_user';
   } else {
-    const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, { redirectTo });
+    const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, { redirectTo, data: { locale } });
     if (error || !data.user) {
       if (/rate limit|too many/i.test(error?.message ?? '')) return fail('Çok fazla e-posta gönderildi. Lütfen biraz sonra tekrar deneyin.', 429);
       return fail('Davet e-postası gönderilemedi. Lütfen biraz sonra tekrar deneyin.', 502);

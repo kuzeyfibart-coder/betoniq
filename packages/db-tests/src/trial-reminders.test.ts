@@ -90,4 +90,15 @@ describe('trial reminders', () => {
     const [e] = await db.admin<{ subject: string }>(`select subject from private.trial_notice_content('X', 'trial_expired', 0)`);
     expect(e?.subject).toBe('BetonIQ - Deneme süreniz sona erdi');
   });
+
+  it('renders English for an en-US recipient', async () => {
+    const [c] = await db.admin<{ subject: string; html: string }>(
+      `select * from private.trial_notice_content('Acme', 'trial_7d', 7, 'en-US')`,
+    );
+    expect(c?.subject).toBe('BetonIQ - 7 days left in your trial');
+    expect(c?.html).toContain('<html lang="en">');
+    expect(c?.html).toContain('Profile → Subscription');
+    const [e] = await db.admin<{ subject: string }>(`select subject from private.trial_notice_content('X', 'trial_expired', 0, 'en')`);
+    expect(e?.subject).toBe('BetonIQ - Your trial has ended');
+  });
 });

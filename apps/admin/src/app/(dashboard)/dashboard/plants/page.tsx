@@ -4,14 +4,17 @@ import { Suspense } from 'react';
 import { CrewArt, EmptyState, MixerArt } from '@/components/illustrations';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { NewPlantForm, PlantRow, type PlantView } from './plant-forms';
 
-export const metadata: Metadata = { title: 'Tesisler' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())('plants.metaTitle') };
+}
 
 async function PlantsContent() {
-  const { company, permissions, subscription } = await requireActiveCompany();
+  const [{ company, permissions, subscription }, t] = await Promise.all([requireActiveCompany(), getT()]);
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('plants')
@@ -19,7 +22,7 @@ async function PlantsContent() {
     .eq('company_id', company.company_id)
     .order('is_active', { ascending: false })
     .order('name');
-  if (error) return <Alert tone="error">Tesisler yüklenemedi.</Alert>;
+  if (error) return <Alert tone="error">{t('plants.loadError')}</Alert>;
 
   const plants = (data ?? []) as PlantView[];
   const canManage = permissions.has('plants.manage');
@@ -34,21 +37,21 @@ async function PlantsContent() {
       <PageBand
         image="/img/mikser-santiye.jpg"
         imagePosition="object-[center_45%]"
-        title="Tesisler"
-        description="Hazır beton tesisleriniz, şubeleriniz ve laboratuvarlarınız. Numuneler ve kayıtlar tesise bağlı tutulur."
+        title={t('plants.title')}
+        description={t('plants.intro')}
         stats={[
-          { label: 'Aktif tesis', value: active, suffix: max ? `/ ${max}` : undefined },
-          { label: 'Arşivde', value: archived },
+          { label: t('plants.statActive'), value: active, suffix: max ? `/ ${max}` : undefined },
+          { label: t('plants.statArchived'), value: archived },
         ]}
       />
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Tesis listesi" description="Arşivlenen tesisin geçmiş kayıtları silinmez." />
+          <CardHeader title={t('plants.listTitle')} description={t('plants.listIntro')} />
           {plants.length === 0 ? (
             <EmptyState
               art={<MixerArt />}
-              title="Henüz tesis yok"
-              text={canManage ? 'Sağdaki formdan ilk tesisinizi ekleyin; numuneler ve kayıtlar tesise bağlı tutulur.' : 'Tesisleri şirket yöneticiniz ekler.'}
+              title={t('plants.emptyTitle')}
+              text={canManage ? t('plants.emptyAdmin') : t('plants.emptyMember')}
             />
           ) : (
             <ul className="divide-y divide-concrete-200">
@@ -59,11 +62,11 @@ async function PlantsContent() {
           )}
         </Card>
         <Card className="xl:sticky xl:top-24">
-          <CardHeader title="Yeni tesis" description="Tesis, şube veya laboratuvar ekleyin." />
+          <CardHeader title={t('plants.newTitle')} description={t('plants.newIntro')} />
           {!canManage ? (
-            <EmptyState art={<CrewArt />} title="Yönetici yetkisi gerekir" text="Tesis eklemek ve düzenlemek şirket yöneticisinin işidir." />
+            <EmptyState art={<CrewArt />} title={t('team.adminRequiredTitle')} text={t('plants.adminRequired')} />
           ) : atLimit ? (
-            <Alert tone="warning">Planınızın tesis sınırına ulaştınız. Yeni tesis için bir tesisi arşivleyin veya planınızı yükseltin.</Alert>
+            <Alert tone="warning">{t('plants.limitReached')}</Alert>
           ) : (
             <NewPlantForm />
           )}

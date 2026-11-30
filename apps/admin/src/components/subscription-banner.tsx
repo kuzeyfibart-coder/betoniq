@@ -2,24 +2,24 @@ import { daysLeft } from '@betoniq/shared';
 import Link from 'next/link';
 
 import { requireActiveCompany } from '@/lib/auth';
+import { getT } from '@/lib/i18n';
 
 /** Trial countdown / read-only notice. Reads the session - render inside <Suspense>. */
 export async function SubscriptionBanner() {
-  const { subscription, company } = await requireActiveCompany();
+  const [{ subscription, company }, t] = await Promise.all([requireActiveCompany(), getT()]);
   if (!subscription) return null;
   const isAdmin = company.role === 'company_admin';
 
   if (!subscription.writable) {
     return (
       <div role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-        <strong>Salt okunur mod.</strong> Aboneliğinizin süresi doldu; kayıtlarınızı görüntüleyebilir ve dışa aktarabilirsiniz, yeni kayıt
-        girilemez.{' '}
+        <strong>{t('banner.readOnlyTitle')}</strong> {t('banner.readOnlyText')}{' '}
         {isAdmin ? (
           <Link href="/dashboard/subscription" className="font-semibold underline">
-            Abonelik
+            {t('banner.subscriptionLink')}
           </Link>
         ) : (
-          'Şirket yöneticinizle iletişime geçin.'
+          t('banner.contactAdmin')
         )}
       </div>
     );
@@ -30,10 +30,10 @@ export async function SubscriptionBanner() {
     if (days > 7) return null;
     return (
       <div role="status" className="mb-6 rounded-md border border-accent-400/50 bg-accent-100 px-4 py-3 text-sm text-graphite-800">
-        Deneme sürenizin bitmesine <strong>{days} gün</strong> kaldı.{' '}
+        <strong>{t('banner.trialEndsIn', { days })}</strong>{' '}
         {isAdmin ? (
           <Link href="/dashboard/subscription" className="font-semibold underline">
-            Abonelik seçenekleri
+            {t('banner.subscriptionOptions')}
           </Link>
         ) : null}
       </div>

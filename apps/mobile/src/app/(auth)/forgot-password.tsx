@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, translateAuthError } from '@betoniq/shared';
+import { colors, fonts, fontSize, translateAuthError, translateFieldErrors } from '@betoniq/shared';
 import { fieldErrors, forgotPasswordSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -9,8 +9,10 @@ import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from
 import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
+import { useI18n } from '@/providers/i18n-provider';
 
 export default function ForgotPasswordScreen() {
+  const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
@@ -23,12 +25,12 @@ export default function ForgotPasswordScreen() {
     setFormError(null);
     const parsed = forgotPasswordSchema.safeParse({ email });
     if (!parsed.success) {
-      setError(fieldErrors(parsed.error.issues).email);
+      setError(translateFieldErrors(t, fieldErrors(parsed.error.issues)).email);
       return;
     }
     setError(undefined);
     if (turnstileEnabled && !captcha) {
-      setFormError('Güvenlik doğrulamasının tamamlanmasını bekleyin ve tekrar deneyin.');
+      setFormError(t('auth.captchaWaiting'));
       return;
     }
     setSubmitting(true);
@@ -43,7 +45,7 @@ export default function ForgotPasswordScreen() {
     setCaptchaKey((k) => k + 1);
     // Do not reveal whether the address exists; only surface transport/rate errors.
     if (resetError && /rate|network|fetch|captcha/i.test(resetError.message)) {
-      setFormError(translateAuthError(resetError.message));
+      setFormError(translateAuthError(resetError.message, locale));
       return;
     }
     setSent(true);
@@ -54,37 +56,37 @@ export default function ForgotPasswordScreen() {
       dark
       hero={
         <PhotoHero source={photos.bootsSlab} height={220}>
-          <Brand subtitle="Şifre sıfırlama" />
+          <Brand subtitle={t('mobile.resetSubtitle')} />
         </PhotoHero>
       }
     >
       <Card>
-        <Text style={styles.heading}>Şifremi Unuttum</Text>
+        <Text style={styles.heading}>{t('mobile.forgotTitle')}</Text>
         {sent ? (
           <>
             <Notice tone="success">
-              Bu e-posta adresi kayıtlıysa, şifre sıfırlama bağlantısı gönderildi. Gelen kutunuzu (ve istenmeyen klasörünü) kontrol edin.
+              {t('mobile.resetSent')}
             </Notice>
-            <Button label="Girişe dön" variant="secondary" onPress={() => router.back()} />
+            <Button label={t('auth.backToSignIn')} variant="secondary" onPress={() => router.back()} />
           </>
         ) : (
           <>
-            <Muted>Hesabınıza ait e-posta adresini girin. Şifrenizi yenilemeniz için bir bağlantı göndereceğiz.</Muted>
+            <Muted>{t('mobile.forgotIntro')}</Muted>
             {formError ? <Notice tone="error">{formError}</Notice> : null}
             <TextField
-              label="E-posta"
+              label={t('auth.email')}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
-              placeholder="ornek@firma.com.tr"
+              placeholder={t('auth.emailPlaceholder')}
               error={error}
               onSubmitEditing={onSubmit}
             />
             <Turnstile key={captchaKey} onToken={setCaptcha} />
-            <Button label="Bağlantı Gönder" onPress={onSubmit} loading={submitting} />
-            <Button label="Girişe dön" variant="ghost" onPress={() => router.back()} />
+            <Button label={t('mobile.sendLink')} onPress={onSubmit} loading={submitting} />
+            <Button label={t('auth.backToSignIn')} variant="ghost" onPress={() => router.back()} />
           </>
         )}
       </Card>

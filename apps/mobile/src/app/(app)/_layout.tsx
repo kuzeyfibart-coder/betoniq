@@ -3,12 +3,14 @@ import { Stack } from 'expo-router';
 
 import { LoadingView } from '@/components/ui';
 import { useCompany } from '@/providers/company-provider';
+import { useT } from '@/providers/i18n-provider';
 
 /** Signed-in area: a company must be selected before the main tabs open. */
 export default function AppLayout() {
   const { activeCompany, loading, companies } = useCompany();
+  const t = useT();
 
-  if (loading && companies.length === 0) return <LoadingView label="Şirketleriniz yükleniyor…" />;
+  if (loading && companies.length === 0) return <LoadingView label={t('mobile.loadingCompanies')} />;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.background } }}>
@@ -18,7 +20,7 @@ export default function AppLayout() {
       </Stack.Protected>
       <Stack.Protected guard={!!activeCompany}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="subscription" options={{ headerShown: true, title: 'Abonelik', headerBackTitle: 'Geri' }} />
+        <Stack.Screen name="subscription" options={{ headerShown: true, title: t('mobile.subscriptionTitle'), headerBackTitle: t('common.back') }} />
       </Stack.Protected>
     </Stack>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { INVITABLE_ROLES, MEMBER_STATUS_LABELS, ROLE_LABELS, type CompanyMember } from '@betoniq/shared';
+import { formatDate, INVITABLE_ROLES, type CompanyMember } from '@betoniq/shared';
 import { useActionState } from 'react';
 
 import {
@@ -11,6 +11,7 @@ import {
   resendInvitationAction,
   setMemberPlantsAction,
 } from '@/app/actions/team';
+import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Avatar, Badge, Field, Input, cx } from '@/components/ui';
 import { initialFormState, type FormState } from '@/lib/form-state';
@@ -45,39 +46,38 @@ function PlantChecklist({ plants, selected }: { plants: PlantOption[]; selected:
 
 export function InviteForm({ plants }: { plants: PlantOption[] }) {
   const [state, formAction] = useActionState(inviteMemberAction, initialFormState);
+  const t = useT();
+  const m = useMessage();
   const e = state.fieldErrors ?? {};
   return (
     <form action={formAction} className="space-y-4" noValidate key={state.status === 'success' ? state.message : 'invite'}>
       <Feedback state={state} />
-      <Field label="E-posta" name="email" error={e.email}>
-        <Input name="email" type="email" placeholder="personel@firma.com.tr" required invalid={Boolean(e.email)} />
+      <Field label={t('team.email')} name="email" error={m(e.email)}>
+        <Input name="email" type="email" placeholder={t('team.emailPlaceholder')} required invalid={Boolean(e.email)} />
       </Field>
-      <Field label="Rol" name="role" error={e.role}>
+      <Field label={t('team.role')} name="role" error={m(e.role)}>
         <select id="role" name="role" defaultValue="laboratory_technician" className={selectClass}>
           {INVITABLE_ROLES.map((r) => (
             <option key={r} value={r}>
-              {ROLE_LABELS[r]}
+              {t(`roles.${r}`)}
             </option>
           ))}
         </select>
       </Field>
       {plants.length > 1 ? (
         <div className="space-y-1.5">
-          <p className="text-sm font-medium text-graphite-800">Tesis kısıtı (isteğe bağlı)</p>
+          <p className="text-sm font-medium text-graphite-800">{t('team.plantRestrictionOptional')}</p>
           <PlantChecklist plants={plants} selected={[]} />
-          <p className="text-xs text-concrete-500">Hiçbiri seçilmezse tüm tesislere erişir.</p>
+          <p className="text-xs text-concrete-500">{t('team.plantRestrictionHint')}</p>
         </div>
       ) : null}
-      <SubmitButton className="w-full" pendingLabel="Davet gönderiliyor…">
-        Davet gönder
+      <SubmitButton className="w-full" pendingLabel={t('team.sendingInvite')}>
+        {t('team.sendInvite')}
       </SubmitButton>
     </form>
   );
 }
 
-function fmtDate(value: string | null): string {
-  return value ? new Date(value).toLocaleDateString('tr-TR') : '—';
-}
 
 export function MemberRow({
   member,
@@ -95,6 +95,10 @@ export function MemberRow({
   const [disableState, disableAction] = useActionState(disableMemberAction, initialFormState);
   const [enableState, enableAction] = useActionState(enableMemberAction, initialFormState);
   const [resendState, resendAction] = useActionState(resendInvitationAction, initialFormState);
+  const t = useT();
+  const m = useMessage();
+  const locale = useLocale();
+  const fmtDate = (value: string | null) => formatDate(locale, value, 'short');
 
   const restricted = member.plant_ids.length > 0;
   const plantNames = plants.filter((p) => member.plant_ids.includes(p.id)).map((p) => p.name);
@@ -107,29 +111,29 @@ export function MemberRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className={cx('font-semibold', member.status === 'disabled' ? 'text-concrete-500' : 'text-graphite-900')}>
-              {member.full_name || member.email || 'İsimsiz kullanıcı'}
-              {isSelf ? <span className="ml-1.5 text-xs font-normal text-concrete-500">(siz)</span> : null}
+              {member.full_name || member.email || t('team.unnamed')}
+              {isSelf ? <span className="ml-1.5 text-xs font-normal text-concrete-500">({t('common.you')})</span> : null}
             </p>
             <Badge tone={member.status === 'active' ? 'success' : member.status === 'invited' ? 'warning' : 'neutral'}>
-              {MEMBER_STATUS_LABELS[member.status] ?? member.status}
+              {t(`memberStatus.${member.status as 'invited' | 'active' | 'disabled'}`)}
             </Badge>
           </div>
           <p className="mt-0.5 truncate text-sm text-concrete-500">{member.email ?? '—'}</p>
           <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-concrete-400">Rol</dt>
+              <dt className="text-xs text-concrete-400">{t('team.role')}</dt>
               <dd className="font-medium text-graphite-800">
-                {ROLE_LABELS[member.role]}
+                {t(`roles.${member.role}`)}
                 {member.job_title ? <span className="block text-xs font-normal text-concrete-500">{member.job_title}</span> : null}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-concrete-400">Tesis erişimi</dt>
-              <dd className="font-medium text-graphite-800">{restricted ? plantNames.join(', ') : 'Tüm tesisler'}</dd>
+              <dt className="text-xs text-concrete-400">{t('team.plantAccess')}</dt>
+              <dd className="font-medium text-graphite-800">{restricted ? plantNames.join(', ') : t('team.allPlants')}</dd>
             </div>
             <div>
               <dt className="text-xs text-concrete-400">
-                {member.status === 'invited' ? 'Davet son günü' : member.status === 'disabled' ? 'Devre dışı' : 'Son giriş'}
+                {member.status === 'invited' ? t('team.inviteDeadline') : member.status === 'disabled' ? t('team.disabledOn') : t('team.lastSignIn')}
               </dt>
               <dd className="tabular font-medium text-graphite-800">
                 {member.status === 'invited'
@@ -149,8 +153,8 @@ export function MemberRow({
       {editable ? (
         <details className="group mt-4 ml-14 rounded-xl border border-concrete-200 bg-concrete-50 px-4 py-2.5 [&[open]]:pb-4">
           <summary className="cursor-pointer list-none text-sm font-semibold text-accent-700 marker:hidden hover:text-accent-600">
-            <span className="group-open:hidden">Üyeyi yönet</span>
-            <span className="hidden group-open:inline">Kapat</span>
+            <span className="group-open:hidden">{t('team.manage')}</span>
+            <span className="hidden group-open:inline">{t('common.close')}</span>
           </summary>
           <div className="mt-4 space-y-5">
             {member.status !== 'disabled' ? (
@@ -158,18 +162,18 @@ export function MemberRow({
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={roleState} />
                 <label htmlFor={`role-${member.membership_id}`} className="block text-sm font-medium text-graphite-800">
-                  Rol
+                  {t('team.role')}
                 </label>
                 <div className="flex gap-2">
                   <select id={`role-${member.membership_id}`} name="role" defaultValue={member.role} className={selectClass}>
                     {INVITABLE_ROLES.map((r) => (
                       <option key={r} value={r}>
-                        {ROLE_LABELS[r]}
+                        {t(`roles.${r}`)}
                       </option>
                     ))}
                   </select>
                   <SubmitButton variant="secondary" pendingLabel="…">
-                    Kaydet
+                    {t('common.save')}
                   </SubmitButton>
                 </div>
               </form>
@@ -179,11 +183,11 @@ export function MemberRow({
               <form action={plantAction} className="space-y-2">
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={plantState} />
-                <p className="text-sm font-medium text-graphite-800">Tesis kısıtı</p>
+                <p className="text-sm font-medium text-graphite-800">{t('team.plantRestriction')}</p>
                 <PlantChecklist plants={plants} selected={member.plant_ids} />
-                <p className="text-xs text-concrete-500">Hiçbiri seçilmezse tüm tesislere erişir.</p>
+                <p className="text-xs text-concrete-500">{t('team.plantRestrictionHint')}</p>
                 <SubmitButton variant="secondary" pendingLabel="…">
-                  Tesisleri kaydet
+                  {t('team.savePlants')}
                 </SubmitButton>
               </form>
             ) : null}
@@ -192,8 +196,8 @@ export function MemberRow({
               <form action={resendAction} className="space-y-2">
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={resendState} />
-                <SubmitButton variant="secondary" pendingLabel="Gönderiliyor…">
-                  Daveti yeniden gönder
+                <SubmitButton variant="secondary" pendingLabel={t('team.sending')}>
+                  {t('team.resendInvite')}
                 </SubmitButton>
               </form>
             ) : null}
@@ -203,7 +207,7 @@ export function MemberRow({
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={enableState} />
                 <SubmitButton variant="secondary" pendingLabel="…">
-                  Erişimi yeniden aç
+                  {t('team.reenable')}
                 </SubmitButton>
               </form>
             ) : (
@@ -211,15 +215,15 @@ export function MemberRow({
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={disableState} />
                 <Field
-                  label={member.status === 'invited' ? 'Daveti iptal et' : 'Erişimi kapat'}
+                  label={member.status === 'invited' ? t('team.cancelInvite') : t('team.disableAccess')}
                   name={`reason-${member.membership_id}`}
-                  error={disableState.fieldErrors?.reason}
-                  hint="Kayıt silinmez; kişi şirkete erişemez. Geçmiş kayıtlarda adı görünmeye devam eder."
+                  error={m(disableState.fieldErrors?.reason)}
+                  hint={t('team.disableHint')}
                 >
-                  <Input id={`reason-${member.membership_id}`} name="reason" placeholder="Gerekçe (örn. işten ayrıldı)" />
+                  <Input id={`reason-${member.membership_id}`} name="reason" placeholder={t('team.reasonPlaceholder')} />
                 </Field>
                 <SubmitButton variant="dark" pendingLabel="…">
-                  {member.status === 'invited' ? 'Daveti iptal et' : 'Erişimi kapat'}
+                  {member.status === 'invited' ? t('team.cancelInvite') : t('team.disableAccess')}
                 </SubmitButton>
               </form>
             )}

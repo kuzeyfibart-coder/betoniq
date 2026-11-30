@@ -1,8 +1,9 @@
-import { colors, daysLeft, fonts, fontSize, PLAN_LABELS, spacing, SUBSCRIPTION_STATUS_LABELS } from '@betoniq/shared';
+import { colors, daysLeft, fonts, fontSize, formatDate, spacing } from '@betoniq/shared';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Muted, Notice, PhotoBand, Screen } from '@/components/ui';
 import { photos } from '@/lib/photos';
+import { useI18n } from '@/providers/i18n-provider';
 import { useCompany } from '@/providers/company-provider';
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -14,9 +15,6 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function fmt(date: string | null): string {
-  return date ? new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-}
 
 /**
  * Subscription status. In-store purchase (Google Play / App Store) is added in
@@ -24,50 +22,53 @@ function fmt(date: string | null): string {
  */
 export default function SubscriptionScreen() {
   const { subscription: s, activeCompany } = useCompany();
+  const { t, locale } = useI18n();
+  const fmt = (date: string | null) => formatDate(locale, date);
   if (!s) {
     return (
       <Screen>
-        <Notice tone="error">Abonelik bilgisi bulunamadı.</Notice>
+        <Notice tone="error">{t('subscription.notFound')}</Notice>
       </Screen>
     );
   }
   const isAdmin = activeCompany?.role === 'company_admin';
   const trialing = s.status === 'trialing';
+  const planLabel = t(`plans.${s.plan as 'trial' | 'plant_1' | 'plant_3' | 'unlimited'}`);
 
   return (
     <Screen>
       <PhotoBand
         source={photos.pumpSunset}
-        title="Abonelik"
-        subtitle="Abonelik şirkete bağlanır; bütün ekibiniz web ve mobilde kullanır."
+        title={t('subscription.title')}
+        subtitle={t('mobile.subscriptionIntro')}
         stats={[
-          { label: 'Plan', value: PLAN_LABELS[s.plan] ?? s.plan },
+          { label: t('subscription.statPlan'), value: planLabel },
           trialing
-            ? { label: 'Denemede kalan', value: daysLeft(s.trial_ends_at), suffix: 'gün' }
-            : { label: 'Dönem sonu', value: fmt(s.current_period_end) },
+            ? { label: t('subscription.statTrialLeft'), value: daysLeft(s.trial_ends_at), suffix: t('subscription.daysUnit') }
+            : { label: t('subscription.statPeriodEnd'), value: fmt(s.current_period_end) },
         ]}
       />
       {!s.writable ? (
-        <Notice tone="error">Aboneliğinizin süresi doldu. Kayıtlarınızı görüntüleyebilirsiniz; yeni kayıt girilemez.</Notice>
+        <Notice tone="error">{t('mobile.expiredNotice')}</Notice>
       ) : null}
       <Card>
-        <Row label="Plan" value={PLAN_LABELS[s.plan] ?? s.plan} />
-        <Row label="Durum" value={SUBSCRIPTION_STATUS_LABELS[s.status] ?? s.status} />
+        <Row label={t('subscription.statPlan')} value={planLabel} />
+        <Row label={t('mobile.status')} value={t(`subscriptionStatus.${s.status as 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired'}`)} />
         <Row
-          label={trialing ? 'Deneme bitişi' : 'Dönem sonu'}
-          value={`${fmt(trialing ? s.trial_ends_at : s.current_period_end)}${trialing ? ` (${daysLeft(s.trial_ends_at)} gün)` : ''}`}
+          label={trialing ? t('mobile.trialEnd') : t('subscription.statPeriodEnd')}
+          value={`${fmt(trialing ? s.trial_ends_at : s.current_period_end)}${trialing ? ` (${t('common.days', { count: daysLeft(s.trial_ends_at) })})` : ''}`}
         />
-        <Row label="Aktif tesis" value={`${s.active_plants} / ${s.max_plants ?? 'Sınırsız'}`} />
-        <Row label="Kullanıcı" value={`${s.members} / ${s.max_members ?? 'Sınırsız'}`} />
+        <Row label={t('subscription.activePlants')} value={`${s.active_plants} / ${s.max_plants ?? t('common.unlimited')}`} />
+        <Row label={t('mobile.users')} value={`${s.members} / ${s.max_members ?? t('common.unlimited')}`} />
       </Card>
       {isAdmin ? (
         <Card>
-          <Text style={styles.heading}>Abone ol</Text>
-          <Muted>Abonelik Google Play / App Store üzerinden alınır ve şirketinize bağlanır. Uygulama içi satın alma yakında açılacak.</Muted>
-          <Button label="Abone ol (yakında)" onPress={() => undefined} disabled />
+          <Text style={styles.heading}>{t('mobile.subscribeTitle')}</Text>
+          <Muted>{t('mobile.subscribeText')}</Muted>
+          <Button label={t('mobile.subscribeSoon')} onPress={() => undefined} disabled />
         </Card>
       ) : (
-        <Muted>Aboneliği şirket yöneticiniz yönetir.</Muted>
+        <Muted>{t('mobile.adminManages')}</Muted>
       )}
     </Screen>
   );

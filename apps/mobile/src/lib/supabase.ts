@@ -35,6 +35,6 @@ function create(): BetonSupabase | null {
 export const supabase: BetonSupabase | null = create();
 
 export function requireSupabase(): BetonSupabase {
-  if (!supabase) throw new Error('Supabase yapılandırılmadı.');
+  if (!supabase) throw new Error('Supabase is not configured (missing EXPO_PUBLIC_SUPABASE_* env).');
   return supabase;
 }

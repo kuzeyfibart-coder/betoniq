@@ -1,12 +1,14 @@
-import { COMPANY_TYPES } from '@betoniq/shared';
+import { COMPANY_TYPES, type MessageKey } from '@betoniq/shared';
 import { z } from 'zod';
 
+import { msg } from './messages';
+
 /** Optional free text: trims, empty string -> null, enforces max length. */
-const optionalText = (max: number, label: string) =>
+const optionalText = (max: number, field: MessageKey) =>
   z
     .string()
     .trim()
-    .max(max, { error: `${label} en fazla ${max} karakter olabilir.` })
+    .max(max, { error: msg('validation.textMax', { field, max }) })
     .transform((v) => (v === '' ? null : v))
     .nullable()
     .optional();
@@ -23,26 +25,26 @@ const optionalPattern = (pattern: RegExp, message: string) =>
 const hexColor = z
   .string()
   .trim()
-  .regex(/^#[0-9A-Fa-f]{6}$/, { error: 'Renk #RRGGBB biçiminde olmalıdır.' });
+  .regex(/^#[0-9A-Fa-f]{6}$/, { error: msg('validation.colorHex') });
 
 export const companySettingsSchema = z.object({
   display_name: z
     .string()
     .trim()
-    .min(2, { error: 'Görünen ad en az 2 karakter olmalıdır.' })
-    .max(200, { error: 'Görünen ad en fazla 200 karakter olabilir.' }),
-  address: optionalText(500, 'Adres'),
-  city: optionalText(80, 'İl'),
-  district: optionalText(80, 'İlçe'),
-  postal_code: optionalPattern(/^[0-9]{5}$/, 'Posta kodu 5 haneli olmalıdır.'),
-  phone: optionalText(30, 'Telefon'),
-  email: optionalPattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'Geçerli bir e-posta adresi girin.'),
-  website: optionalPattern(/^https?:\/\//i, 'Web adresi http:// veya https:// ile başlamalıdır.'),
-  report_title: optionalText(200, 'Rapor başlığı'),
-  report_footer: optionalText(1000, 'Rapor alt bilgisi'),
+    .min(2, { error: msg('validation.textMin', { field: 'fields.displayName', min: 2 }) })
+    .max(200, { error: msg('validation.textMax', { field: 'fields.displayName', max: 200 }) }),
+  address: optionalText(500, 'fields.address'),
+  city: optionalText(80, 'fields.city'),
+  district: optionalText(80, 'fields.district'),
+  postal_code: optionalPattern(/^[0-9]{5}$/, msg('validation.postalCode')),
+  phone: optionalText(30, 'fields.phone'),
+  email: optionalPattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, msg('validation.emailInvalid')),
+  website: optionalPattern(/^https?:\/\//i, msg('validation.website')),
+  report_title: optionalText(200, 'fields.reportTitle'),
+  report_footer: optionalText(1000, 'fields.reportFooter'),
   signatory_labels: z
-    .array(z.string().trim().min(1).max(60, { error: 'İmza etiketi en fazla 60 karakter olabilir.' }))
-    .max(6, { error: 'En fazla 6 imza etiketi tanımlanabilir.' })
+    .array(z.string().trim().min(1).max(60, { error: msg('validation.signatoryMaxLength') }))
+    .max(6, { error: msg('validation.signatoryMaxCount') })
     .optional(),
   brand_primary_color: hexColor.optional(),
   brand_secondary_color: hexColor.optional(),
@@ -53,20 +55,20 @@ export const createCompanySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, { error: 'Şirket adı en az 2 karakter olmalıdır.' })
-    .max(200, { error: 'Şirket adı en fazla 200 karakter olabilir.' }),
-  company_type: z.enum(COMPANY_TYPES, { error: 'Şirket türünü seçin.' }),
-  plant_name: optionalText(200, 'Tesis adı'),
-  plant_code: optionalPattern(/^[A-Za-z0-9_-]{1,20}$/, 'Tesis kodu harf, rakam, - ve _ içerebilir (en fazla 20).'),
+    .min(2, { error: msg('validation.textMin', { field: 'fields.companyName', min: 2 }) })
+    .max(200, { error: msg('validation.textMax', { field: 'fields.companyName', max: 200 }) }),
+  company_type: z.enum(COMPANY_TYPES, { error: msg('validation.companyType') }),
+  plant_name: optionalText(200, 'fields.plantName'),
+  plant_code: optionalPattern(/^[A-Za-z0-9_-]{1,20}$/, msg('validation.plantCode')),
 });
 export type CreateCompanyInput = z.infer<typeof createCompanySchema>;
 
 export const profileUpdateSchema = z.object({
-  full_name: optionalText(200, 'Ad soyad'),
-  phone: optionalText(30, 'Telefon'),
-  job_title: optionalText(120, 'Unvan'),
+  full_name: optionalText(200, 'fields.fullName'),
+  phone: optionalText(30, 'fields.phone'),
+  job_title: optionalText(120, 'fields.jobTitle'),
 });
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 
 /** Accepts only RFC 4122 UUIDs - used for ids coming from cookies / params. */
-export const uuidSchema = z.uuid({ error: 'Geçersiz kimlik.' });
+export const uuidSchema = z.uuid({ error: msg('validation.invalidId') });

@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
+import { msg } from './messages';
+
 const email = z
-  .string({ error: 'E-posta adresi zorunludur.' })
+  .string({ error: msg('validation.emailRequired') })
   .trim()
   .toLowerCase()
-  .pipe(z.email({ error: 'Geçerli bir e-posta adresi girin.' }));
+  .pipe(z.email({ error: msg('validation.emailInvalid') }));
 
 export const loginSchema = z.object({
   email,
-  password: z.string({ error: 'Şifre zorunludur.' }).min(1, { error: 'Şifre zorunludur.' }),
+  password: z.string({ error: msg('validation.passwordRequired') }).min(1, { error: msg('validation.passwordRequired') }),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
@@ -19,10 +21,10 @@ export const PASSWORD_MIN_LENGTH = 10;
 
 export const newPasswordSchema = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, { error: `Şifre en az ${PASSWORD_MIN_LENGTH} karakter olmalıdır.` })
-  .max(72, { error: 'Şifre en fazla 72 karakter olabilir.' })
-  .regex(/[A-Za-zÇĞİÖŞÜçğıöşü]/, { error: 'Şifre en az bir harf içermelidir.' })
-  .regex(/[0-9]/, { error: 'Şifre en az bir rakam içermelidir.' });
+  .min(PASSWORD_MIN_LENGTH, { error: msg('validation.passwordMin', { min: PASSWORD_MIN_LENGTH }) })
+  .max(72, { error: msg('validation.passwordMax') })
+  .regex(/[A-Za-zÇĞİÖŞÜçğıöşü]/, { error: msg('validation.passwordLetter') })
+  .regex(/[0-9]/, { error: msg('validation.passwordDigit') });
 
 export const updatePasswordSchema = z
   .object({
@@ -31,6 +33,6 @@ export const updatePasswordSchema = z
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ['confirmPassword'],
-    error: 'Şifreler eşleşmiyor.',
+    error: msg('validation.passwordsMismatch'),
   });
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;

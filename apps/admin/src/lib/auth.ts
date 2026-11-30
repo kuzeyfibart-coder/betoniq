@@ -35,14 +35,14 @@ export async function requireUser(): Promise<CurrentUser> {
 export const getMyCompanies = cache(async (): Promise<MyCompany[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc('my_companies');
-  if (error) throw new Error(`Şirket listesi alınamadı: ${error.message}`);
+  if (error) throw new Error(`Could not load companies: ${error.message}`);
   return data ?? [];
 });
 
 export const getMyInvitations = cache(async (): Promise<MyInvitation[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc('my_invitations');
-  if (error) throw new Error(`Davetler alınamadı: ${error.message}`);
+  if (error) throw new Error(`Could not load invitations: ${error.message}`);
   return data ?? [];
 });
 
@@ -77,8 +77,8 @@ export const requireActiveCompany = cache(async (): Promise<ActiveContext> => {
     supabase.rpc('my_permissions', { p_company_id: company.company_id }),
     supabase.rpc('my_subscription', { p_company_id: company.company_id }),
   ]);
-  if (error) throw new Error(`Yetkiler alınamadı: ${error.message}`);
-  if (subError) throw new Error(`Abonelik bilgisi alınamadı: ${subError.message}`);
+  if (error) throw new Error(`Could not load permissions: ${error.message}`);
+  if (subError) throw new Error(`Could not load subscription: ${subError.message}`);
 
   return {
     user,

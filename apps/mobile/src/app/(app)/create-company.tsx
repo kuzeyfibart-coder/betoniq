@@ -1,4 +1,4 @@
-import { colors, COMPANY_TYPE_LABELS, COMPANY_TYPES, fonts, fontSize, radius, spacing } from '@betoniq/shared';
+import { colors, COMPANY_TYPES, fonts, fontSize, friendlyError, radius, spacing, translateFieldErrors } from '@betoniq/shared';
 import { fieldErrors, onboardingSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -6,11 +6,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
 import { photos } from '@/lib/photos';
+import { useI18n } from '@/providers/i18n-provider';
 import { useCompany } from '@/providers/company-provider';
 
 /** Self-service company set-up (the trial starts when the company is created). */
 export default function CreateCompanyScreen() {
   const { createCompany, companies, invitations } = useCompany();
+  const { t, locale } = useI18n();
   const [form, setForm] = useState({ name: '', company_type: 'ready_mix_plant', plant_name: 'Merkez Tesis', plant_code: 'MERKEZ' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export default function CreateCompanyScreen() {
     setFormError(null);
     const parsed = onboardingSchema.safeParse(form);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error.issues));
+      setErrors(translateFieldErrors(t, fieldErrors(parsed.error.issues)));
       return;
     }
     setErrors({});
@@ -34,7 +36,7 @@ export default function CreateCompanyScreen() {
       });
       // The navigator switches to the tabs as soon as the company is selected.
     } catch (e) {
-      setFormError((e as Error).message);
+      setFormError(friendlyError((e as Error).message, locale));
     } finally {
       setSaving(false);
     }
@@ -45,52 +47,52 @@ export default function CreateCompanyScreen() {
       dark
       hero={
         <PhotoHero source={photos.mixerChute} height={240}>
-          <Brand subtitle="Şirket kurulumu" />
+          <Brand subtitle={t('mobile.createSubtitle')} />
         </PhotoHero>
       }
     >
       <Card>
-        <Text style={styles.heading}>Şirketinizi oluşturun</Text>
-        <Muted>Şirketinizi oluşturduğunuzda 14 günlük ücretsiz deneme süreniz başlar.</Muted>
+        <Text style={styles.heading}>{t('mobile.createTitle')}</Text>
+        <Muted>{t('mobile.createIntro')}</Muted>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
 
-        <TextField label="Şirket adı" value={form.name} onChangeText={(name) => setForm({ ...form, name })} error={errors.name} />
+        <TextField label={t('onboarding.companyName')} value={form.name} onChangeText={(name) => setForm({ ...form, name })} error={errors.name} />
 
-        <Text style={styles.label}>Şirket türü</Text>
+        <Text style={styles.label}>{t('onboarding.companyType')}</Text>
         <View style={styles.types}>
-          {COMPANY_TYPES.map((t) => {
-            const selected = form.company_type === t;
+          {COMPANY_TYPES.map((type) => {
+            const selected = form.company_type === type;
             return (
               <Pressable
-                key={t}
+                key={type}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
-                onPress={() => setForm({ ...form, company_type: t })}
+                onPress={() => setForm({ ...form, company_type: type })}
                 style={[styles.type, selected && styles.typeSelected]}
               >
-                <Text style={[styles.typeText, selected && styles.typeTextSelected]}>{COMPANY_TYPE_LABELS[t]}</Text>
+                <Text style={[styles.typeText, selected && styles.typeTextSelected]}>{t(`companyTypes.${type}`)}</Text>
               </Pressable>
             );
           })}
         </View>
 
         <TextField
-          label="İlk tesisin adı"
+          label={t('mobile.firstPlantName')}
           value={form.plant_name}
           onChangeText={(plant_name) => setForm({ ...form, plant_name })}
           error={errors.plant_name}
         />
         <TextField
-          label="Tesis kodu (sonradan değiştirilemez)"
+          label={t('mobile.plantCodeImmutable')}
           value={form.plant_code}
           onChangeText={(plant_code) => setForm({ ...form, plant_code: plant_code.toUpperCase() })}
           autoCapitalize="characters"
           maxLength={20}
           error={errors.plant_code}
         />
-        <Button label="Şirketi oluştur" onPress={onSubmit} loading={saving} />
+        <Button label={t('mobile.createButton')} onPress={onSubmit} loading={saving} />
       </Card>
-      {companies.length > 0 || invitations.length > 0 ? <Button label="Geri" variant="ghost" onPress={() => router.back()} /> : null}
+      {companies.length > 0 || invitations.length > 0 ? <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
     </Screen>
   );
 }

@@ -3,6 +3,8 @@
 import Script from 'next/script';
 import { useEffect, useRef, useState } from 'react';
 
+import { useLocale } from './i18n-provider';
+
 type TurnstileApi = {
   render: (el: HTMLElement, options: Record<string, unknown>) => string;
   reset: (widgetId?: string) => void;
@@ -28,6 +30,7 @@ export function Turnstile({ resetKey }: { resetKey?: unknown }) {
   const container = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const widgetId = useRef<string | null>(null);
+  const locale = useLocale();
   const [ready, setReady] = useState(() => typeof window !== 'undefined' && Boolean(window.turnstile));
 
   useEffect(() => {
@@ -37,7 +40,7 @@ export function Turnstile({ resetKey }: { resetKey?: unknown }) {
     };
     widgetId.current = window.turnstile.render(container.current, {
       sitekey: SITE_KEY,
-      language: 'tr',
+      language: locale,
       theme: 'light',
       callback: setToken,
       'expired-callback': () => setToken(''),
@@ -47,7 +50,7 @@ export function Turnstile({ resetKey }: { resetKey?: unknown }) {
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
     };
-  }, [ready]);
+  }, [ready, locale]);
 
   useEffect(() => {
     if (resetKey === undefined || !widgetId.current || !window.turnstile) return;

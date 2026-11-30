@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { useT } from '@/components/i18n-provider';
 import { Alert, BrandMark } from '@/components/ui';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 
@@ -17,6 +18,7 @@ function safeNext(value: string | null): string {
  */
 export default function AuthCallbackPage() {
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   useEffect(() => {
     /** Returns an error message, or null when a redirect has been started. */
@@ -26,7 +28,7 @@ export default function AuthCallbackPage() {
       const next = safeNext(query.get('next'));
 
       if (hash.get('error') || hash.get('error_description')) {
-        return 'Bağlantı geçersiz veya süresi dolmuş (bağlantılar tek kullanımlıktır). Lütfen yeni bir bağlantı isteyin.';
+        return t('callback.invalidLink');
       }
       if (query.get('code') || query.get('token_hash')) {
         window.location.replace(`/auth/confirm${window.location.search}`);
@@ -34,13 +36,13 @@ export default function AuthCallbackPage() {
       }
       const accessToken = hash.get('access_token');
       const refreshToken = hash.get('refresh_token');
-      if (!accessToken || !refreshToken) return 'Bağlantı eksik veya hatalı. E-postadaki bağlantıyı yeniden açın.';
+      if (!accessToken || !refreshToken) return t('callback.incompleteLink');
 
       const { error: sessionError } = await createSupabaseBrowserClient().auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,
       });
-      if (sessionError) return 'Oturum açılamadı. Bağlantının süresi dolmuş olabilir.';
+      if (sessionError) return t('callback.sessionFailed');
       // Drop the tokens from the address bar/history, then continue on the server.
       window.history.replaceState(null, '', window.location.pathname);
       window.location.replace(next);
@@ -49,7 +51,7 @@ export default function AuthCallbackPage() {
     void run().then((message) => {
       if (message) setError(message);
     });
-  }, []);
+  }, [t]);
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
@@ -59,7 +61,7 @@ export default function AuthCallbackPage() {
           <Alert tone="error">{error}</Alert>
         ) : (
           <p className="text-sm text-concrete-500" role="status">
-            Oturumunuz hazırlanıyor…
+            {t('callback.preparing')}
           </p>
         )}
       </div>

@@ -104,6 +104,20 @@ Sahip birini seçer veya karışım ister. Seçilen yön ayrıntılandırılarak
 
 ---
 
+## 4.1 Durum (2026-11-30)
+
+| # | Durum |
+| --- | --- |
+| 1 | ✅ Yön C, simge "Numune & grafik", Space Grotesk + Inter, dayanım eğrisi imza öğesi |
+| 2 | ✅ Bütün web sayfaları yeni tasarımda |
+| 3 | ✅ Mobil ekranlar yeni tasarımda; yeni simge ve açılış ekranı (mağaza simgesi native build ile, M04) |
+| 4 | ✅ Lisansı belli fotoğraflar; kaynaklar `docs/BRAND.md` |
+| 5 | ✅ Türkçe + İngilizce; web'de TR/EN düğmesi, mobilde Profil → Dil |
+| 6 | ✅ Auth e-postaları ve deneme hatırlatmaları kullanıcının dilinde (davet: davet edenin dili) |
+| 7 | ✅ İngilizce gizlilik (GDPR bölümüyle), kullanım koşulları ve KVKK taslakları; hukukçu incelemesi gerekir |
+| 8 | ✅ Testler geçiyor; çeviri eksikleri için otomatik test (`packages/validation/src/i18n.test.ts`) |
+| 9 | ✅ `docs/BRAND.md` ve `docs/I18N.md` |
+
 ## 5. Karar bekleyenler
 
 1. ~~Tasarım yönü~~ → **Karar verildi (2026-11-29): Yön C "Mühendislik Zekâsı"** (gece mavisi, camgöbeği, limon; Space Grotesk + Inter). Ayrıntılar: `docs/design/marka-c.html`.

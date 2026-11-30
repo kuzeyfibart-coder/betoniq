@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
 
+import { getLocale } from '@/lib/i18n';
+
 import { LEGAL } from '../legal';
 
-export const metadata: Metadata = { title: 'Gizlilik politikası' };
+import { PrivacyEn } from './en';
 
-export default function PrivacyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLocale()) === 'en' ? 'Privacy policy' : 'Gizlilik politikası' };
+}
+
+/** Turkish text (source). */
+function PrivacyTr() {
   return (
     <>
       <h1>Gizlilik Politikası</h1>
@@ -34,7 +41,7 @@ export default function PrivacyPage() {
       <h2>3. Kimlerle paylaşıyoruz?</h2>
       <p>Hizmeti sunabilmek için aşağıdaki hizmet sağlayıcılarla, yalnızca gerekli ölçüde paylaşırız:</p>
       <ul>
-        <li><strong>Supabase</strong> - veritabanı, kimlik doğrulama ve dosya depolama ({LEGAL.hostingRegion}),</li>
+        <li><strong>Supabase</strong> - veritabanı, kimlik doğrulama ve dosya depolama ({LEGAL.hostingRegion.tr}),</li>
         <li><strong>E-posta hizmet sağlayıcısı</strong> - hizmet e-postalarının gönderimi,</li>
         <li><strong>Google / Apple</strong> - uygulama mağazası ve abonelik ödemeleri,</li>
         <li><strong>Cloudflare</strong> - kayıt formunda bot koruması.</li>
@@ -76,4 +83,8 @@ export default function PrivacyPage() {
       <p>Bu politikayı güncellediğimizde yeni sürümü bu sayfada yayımlar, önemli değişiklikleri e-postayla bildiririz.</p>
     </>
   );
+}
+
+export default async function PrivacyPage() {
+  return (await getLocale()) === 'en' ? <PrivacyEn /> : <PrivacyTr />;
 }
