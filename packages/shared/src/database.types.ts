@@ -23,15 +23,15 @@ export type Database = {
           deleted_by: string | null
           id: string
           is_active: boolean
+          limits: Json
           material_type: string
           name: string
-          limits: Json
-          test_interval_days: number | null
           notes: string | null
           plant_id: string | null
           quarry_location: string | null
           size_fraction: string | null
           supplier_name: string | null
+          test_interval_days: number | null
           updated_at: string
           updated_by: string | null
         }
@@ -43,15 +43,15 @@ export type Database = {
           deleted_by?: string | null
           id?: string
           is_active?: boolean
+          limits?: Json
           material_type: string
           name: string
-          limits?: Json
-          test_interval_days?: number | null
           notes?: string | null
           plant_id?: string | null
           quarry_location?: string | null
           size_fraction?: string | null
           supplier_name?: string | null
+          test_interval_days?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -63,15 +63,15 @@ export type Database = {
           deleted_by?: string | null
           id?: string
           is_active?: boolean
+          limits?: Json
           material_type?: string
           name?: string
-          limits?: Json
-          test_interval_days?: number | null
           notes?: string | null
           plant_id?: string | null
           quarry_location?: string | null
           size_fraction?: string | null
           supplier_name?: string | null
+          test_interval_days?: number | null
           updated_at?: string
           updated_by?: string | null
         }

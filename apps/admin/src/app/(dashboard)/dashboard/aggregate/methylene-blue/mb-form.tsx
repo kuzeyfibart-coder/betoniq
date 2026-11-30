@@ -11,6 +11,7 @@ import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { Icons } from '@/components/icons';
 import { Alert, Badge, Field, Input, Textarea } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
+import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 import { selectClass } from '../aggregate-forms';
 import { SaveButtons, today, type AggregateOption } from '../sieve/sieve-form';
@@ -23,7 +24,7 @@ const toNum = (v: string): number | null => {
 };
 
 function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: AggregateOption[]; initialAggregate: string; onSaved: () => void }) {
-  const [state, formAction] = useActionState(async (prev: Parameters<typeof saveMethyleneBlueTestAction>[0], fd: FormData) => {
+  const [state, formAction, pending] = useActionState(async (prev: Parameters<typeof saveMethyleneBlueTestAction>[0], fd: FormData) => {
     const r = await saveMethyleneBlueTestAction(prev, fd);
     if (r.status === 'success') onSaved();
     return r;
@@ -51,7 +52,7 @@ function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: Ag
   const limit = aggregate?.limits.maxMbValue ?? null;
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-2" noValidate>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="grid gap-6 lg:grid-cols-2" noValidate>
       <div className="space-y-5">
         {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
         <Field label={t('aggregate.f.aggregate')} name="aggregate_id" error={m(e.aggregate_id)}>
@@ -81,7 +82,7 @@ function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: Ag
         <Field label={t('aggregate.f.notes')} name="notes" error={m(e.notes)}>
           <Textarea name="notes" rows={2} invalid={Boolean(e.notes)} />
         </Field>
-        <SaveButtons />
+        <SaveButtons pending={pending} />
       </div>
 
       <div className="flex flex-col justify-between gap-4 rounded-2xl bg-graphite-950 p-6 text-white">

@@ -11,7 +11,6 @@ import {
 import type { MessageKey } from '@betoniq/shared';
 import Link from 'next/link';
 import { useActionState, useMemo, useState } from 'react';
-import { useFormStatus } from 'react-dom';
 
 import { saveSieveTestAction } from '@/app/actions/aggregate';
 import { GradingChart, formatNumber, formatSize } from '@/components/aggregate-charts';
@@ -19,6 +18,7 @@ import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { Icons } from '@/components/icons';
 import { Alert, Badge, Button, Field, Input, Textarea } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
+import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 import { selectClass } from '../aggregate-forms';
 
@@ -31,8 +31,7 @@ const toNum = (v: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export function SaveButtons() {
-  const { pending } = useFormStatus();
+export function SaveButtons({ pending }: { pending: boolean }) {
   const t = useT();
   return (
     <div className="flex flex-wrap gap-3">
@@ -53,7 +52,7 @@ export function today(): string {
 }
 
 function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: AggregateOption[]; initialAggregate: string; onSaved: () => void }) {
-  const [state, formAction] = useActionState(async (prev: Parameters<typeof saveSieveTestAction>[0], fd: FormData) => {
+  const [state, formAction, pending] = useActionState(async (prev: Parameters<typeof saveSieveTestAction>[0], fd: FormData) => {
     const r = await saveSieveTestAction(prev, fd);
     if (r.status === 'success') onSaved();
     return r;
@@ -103,7 +102,7 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
   const addable = STANDARD_SIEVES_MM.filter((s) => !sieves.includes(s));
 
   return (
-    <form action={formAction} className="grid gap-6 xl:grid-cols-5" noValidate>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="grid gap-6 xl:grid-cols-5" noValidate>
       <div className="space-y-5 xl:col-span-2">
         {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
         {Object.keys(e).length > 0 && !state.message ? <Alert tone="error">{t('aggregate.fixErrors')}</Alert> : null}
@@ -222,7 +221,7 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
         <Field label={t('aggregate.f.notes')} name="notes" error={m(e.notes)}>
           <Textarea name="notes" rows={2} invalid={Boolean(e.notes)} />
         </Field>
-        <SaveButtons />
+        <SaveButtons pending={pending} />
       </div>
 
       <div className="space-y-4 xl:col-span-3">

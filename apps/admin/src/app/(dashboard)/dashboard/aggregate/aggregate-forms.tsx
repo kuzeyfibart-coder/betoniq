@@ -10,6 +10,7 @@ import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Field, Input, Textarea, cx } from '@/components/ui';
 import { initialFormState, type FormState } from '@/lib/form-state';
+import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 export const AGGREGATE_TYPE_KEYS = ['natural_sand', 'crushed_sand', 'crushed_stone', 'gravel', 'filler', 'other'] as const;
 
@@ -107,30 +108,30 @@ function AggregateFields({ value, state, plants }: { value?: AggregateFormValue;
 }
 
 export function NewAggregateForm({ plants }: { plants: PlantOption[] }) {
-  const [state, formAction] = useActionState(createAggregateAction, initialFormState);
+  const [state, formAction, pending] = useActionState(createAggregateAction, initialFormState);
   const t = useT();
   return (
-    <form action={formAction} className="space-y-4" noValidate key={state.status === 'success' ? state.message : 'new'}>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate key={state.status === 'success' ? state.message : 'new'}>
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
       {state.status === 'success' ? <Alert tone="success">{state.message}</Alert> : null}
       <AggregateFields state={state} plants={plants} />
-      <SubmitButton pendingLabel={t('common.saving')}>{t('aggregate.add')}</SubmitButton>
+      <SubmitButton pending={pending} pendingLabel={t('common.saving')}>{t('aggregate.add')}</SubmitButton>
     </form>
   );
 }
 
 export function EditAggregateForm({ value, plants }: { value: AggregateFormValue; plants: PlantOption[] }) {
-  const [state, formAction] = useActionState(updateAggregateAction, initialFormState);
+  const [state, formAction, pending] = useActionState(updateAggregateAction, initialFormState);
   const [toggleState, toggleAction] = useActionState(setAggregateActiveAction, initialFormState);
   const t = useT();
   return (
     <div className="space-y-4">
-      <form action={formAction} className="space-y-4" noValidate>
+      <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate>
         {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
         {state.status === 'success' ? <Alert tone="success">{state.message}</Alert> : null}
         <input type="hidden" name="id" value={value.id} />
         <AggregateFields value={value} state={state} plants={plants} />
-        <SubmitButton pendingLabel={t('common.saving')}>{t('common.save')}</SubmitButton>
+        <SubmitButton pending={pending} pendingLabel={t('common.saving')}>{t('common.save')}</SubmitButton>
       </form>
       <form action={toggleAction} className="border-t border-concrete-200 pt-4">
         {toggleState.status === 'error' ? <Alert tone="error">{toggleState.message}</Alert> : null}
@@ -146,7 +147,7 @@ export function EditAggregateForm({ value, plants }: { value: AggregateFormValue
 
 /** Limits from the supplier declaration / own specification, per sieve. */
 export function LimitsForm({ value, readOnly }: { value: AggregateFormValue; readOnly: boolean }) {
-  const [state, formAction] = useActionState(saveLimitsAction, initialFormState);
+  const [state, formAction, pending] = useActionState(saveLimitsAction, initialFormState);
   const t = useT();
   const locale = useLocale();
   const upper = fraction(value.size_fraction).upper;
@@ -155,7 +156,7 @@ export function LimitsForm({ value, readOnly }: { value: AggregateFormValue; rea
   const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : formatNumber(v, locale, 2));
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form onSubmit={keepValuesOnSubmit(formAction)} className="space-y-4" noValidate>
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
       {state.status === 'success' ? <Alert tone="success">{state.message}</Alert> : null}
       <input type="hidden" name="id" value={value.id} />
@@ -215,7 +216,7 @@ export function LimitsForm({ value, readOnly }: { value: AggregateFormValue; rea
         </Field>
       </div>
       {readOnly ? null : (
-        <SubmitButton pendingLabel={t('common.saving')} className={cx('w-full sm:w-auto')}>
+        <SubmitButton pending={pending} pendingLabel={t('common.saving')} className={cx('w-full sm:w-auto')}>
           {t('aggregate.saveLimits')}
         </SubmitButton>
       )}
