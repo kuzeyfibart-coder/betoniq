@@ -1,0 +1,156 @@
+/**
+ * Samples, specimens and compressive tests (create_sample / record_compressive_tests).
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestDb, type TestDb } from './db.js';
+import { seedFixture, U, type Fixture } from './fixtures.js';
+
+let db: TestDb;
+let f: Fixture;
+
+beforeAll(async () => {
+  db = await createTestDb();
+  f = await seedFixture(db);
+});
+
+afterAll(async () => {
+  await db?.close();
+});
+
+const PLAN = JSON.stringify([
+  { count: 3, type: 'cube_150', age: 7 },
+  { count: 3, type: 'cube_150', age: 28 },
+]);
+
+async function createSample(userId: string, company = f.companyA, plant: string | null = f.plantA1) {
+  const sample = JSON.stringify({
+    company_id: company,
+    plant_id: plant,
+    concrete_class: 'C30/37',
+    sampled_at: '2026-11-01T09:00:00Z',
+    customer_name: 'Yapı A.Ş.',
+    site_name: 'Konut şantiyesi',
+    delivery_note_no: 'IRS-1001',
+    field_measurements: { slump_mm: 150, concrete_temp_c: 18 },
+  });
+  const rows = await db.as<{ id: string }>(userId, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [sample, PLAN]);
+  return rows[0]!.id;
+}
+
+describe('create_sample', () => {
+  it('field operator registers a sample with numbered specimens in one go', async () => {
+    const id = await createSample(U.frank);
+    const s = await db.as<{ sample_no: string; status: string; customer_name: string; sampled_by: string }>(
+      U.frank,
+      `select sample_no, status, customer_name, sampled_by from public.samples where id = $1`,
+      [id],
+    );
+    expect(s[0]).toMatchObject({ status: 'curing', customer_name: 'Yapı A.Ş.', sampled_by: U.frank });
+    expect(s[0]?.sample_no).toMatch(/^NMN-\d{4}-\d{5}$/);
+    const sp = await db.as<{ specimen_no: number; planned_test_age_days: number }>(
+      U.frank,
+      `select specimen_no, planned_test_age_days from public.sample_specimens where sample_id = $1 order by specimen_no`,
+      [id],
+    );
+    expect(sp.map((x) => x.planned_test_age_days)).toEqual([7, 7, 7, 28, 28, 28]);
+    expect(sp.map((x) => x.specimen_no)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('is all-or-nothing: an invalid specimen row leaves no sample behind', async () => {
+    const before = await db.admin<{ n: number }>(`select count(*)::int as n from public.samples`);
+    await expect(
+      db.as(U.frank, `select public.create_sample($1::jsonb, $2::jsonb)`, [
+        JSON.stringify({ company_id: f.companyA, plant_id: f.plantA1, sampled_at: '2026-11-01T09:00:00Z' }),
+        JSON.stringify([{ count: 50, type: 'cube_150', age: 7 }]),
+      ]),
+    ).rejects.toThrow(/1 ile 12/);
+    const after = await db.admin<{ n: number }>(`select count(*)::int as n from public.samples`);
+    expect(after[0]?.n).toBe(before[0]?.n);
+  });
+
+  it('respects tenant, permission and plant restrictions', async () => {
+    await expect(createSample(U.erin, f.companyA)).rejects.toThrow(/row-level security|Numara üretme/i);
+    await expect(createSample(U.paul)).rejects.toThrow(/row-level security|Numara üretme/i); // production operator
+    await expect(createSample(U.frank, f.companyA, f.plantA2)).rejects.toThrow(/row-level security/i); // plant A1 only
+  });
+});
+
+describe('record_compressive_tests', () => {
+  it('lab technician records the 7-day tests; specimens become tested and the sample in testing', async () => {
+    const id = await createSample(U.bob);
+    const specimens = await db.as<{ id: string }>(
+      U.bob,
+      `select id from public.sample_specimens where sample_id = $1 and planned_test_age_days = 7 order by specimen_no`,
+      [id],
+    );
+    const results = specimens.map((s, i) => ({ specimen_id: s.id, raw: { max_load_kn: 800 + i }, value: [35.6, 35.7, 35.8][i], details: {} }));
+    await db.as(U.bob, `select public.record_compressive_tests($1, 7, now(), 'compressive_strength', '2.0.0', $2::jsonb)`, [
+      id,
+      JSON.stringify(results),
+    ]);
+    const s = await db.as<{ status: string }>(U.bob, `select status from public.samples where id = $1`, [id]);
+    expect(s[0]?.status).toBe('in_testing');
+    const tested = await db.as<{ n: number }>(
+      U.bob,
+      `select count(*)::int as n from public.sample_specimens where sample_id = $1 and status = 'tested'`,
+      [id],
+    );
+    expect(tested[0]?.n).toBe(3);
+    const values = await db.as<{ calc_value: string; status: string }>(
+      U.bob,
+      `select r.calc_value, r.status from public.test_results r join public.test_sessions ts on ts.id = r.test_session_id
+        where ts.sample_id = $1 order by r.sequence_no`,
+      [id],
+    );
+    expect(values.map((v) => Number(v.calc_value))).toEqual([35.6, 35.7, 35.8]);
+    expect(values.every((v) => v.status === 'final')).toBe(true);
+
+    // A specimen cannot be tested twice.
+    await expect(
+      db.as(U.bob, `select public.record_compressive_tests($1, 7, now(), 'compressive_strength', '2.0.0', $2::jsonb)`, [
+        id,
+        JSON.stringify([results[0]]),
+      ]),
+    ).rejects.toThrow(/zaten kırılmış/);
+  });
+
+  it('a final result can only change with a reason (revision kept)', async () => {
+    const id = await createSample(U.bob);
+    const [sp] = await db.as<{ id: string }>(U.bob, `select id from public.sample_specimens where sample_id = $1 limit 1`, [id]);
+    await db.as(U.bob, `select public.record_compressive_tests($1, 7, now(), 'compressive_strength', '2.0.0', $2::jsonb)`, [
+      id,
+      JSON.stringify([{ specimen_id: sp!.id, raw: { max_load_kn: 800 }, value: 35.6, details: {} }]),
+    ]);
+    const [r] = await db.as<{ id: string }>(U.bob, `select id from public.test_results where sample_specimen_id = $1`, [sp!.id]);
+    await expect(db.as(U.bob, `update public.test_results set calc_value = 40 where id = $1`, [r!.id])).rejects.toThrow(/gerekçesi/);
+    await db.as(U.bob, `update public.test_results set calc_value = 40, change_reason = 'Yük yanlış okundu' where id = $1`, [r!.id]);
+    const rev = await db.admin<{ n: number }>(`select count(*)::int as n from public.test_result_revisions where test_result_id = $1`, [r!.id]);
+    expect(rev[0]?.n).toBe(1);
+  });
+
+  it('only lab.approve may approve a session', async () => {
+    const id = await createSample(U.bob);
+    const [sp] = await db.as<{ id: string }>(U.bob, `select id from public.sample_specimens where sample_id = $1 limit 1`, [id]);
+    const [row] = await db.as<{ s: string }>(
+      U.bob,
+      `select public.record_compressive_tests($1, 7, now(), 'compressive_strength', '2.0.0', $2::jsonb) as s`,
+      [id, JSON.stringify([{ specimen_id: sp!.id, raw: { max_load_kn: 800 }, value: 35.6, details: {} }])],
+    );
+    await expect(
+      db.as(U.bob, `update public.test_sessions set status = 'approved', approved_by = $2, approved_at = now() where id = $1`, [row!.s, U.bob]),
+    ).rejects.toThrow(/onaylama yetkiniz yok/);
+    const ok = await db.as<{ status: string }>(
+      U.alice,
+      `update public.test_sessions set status = 'approved', approved_by = $2, approved_at = now() where id = $1 returning status`,
+      [row!.s, U.alice],
+    );
+    expect(ok[0]?.status).toBe('approved');
+  });
+
+  it('another company cannot record tests on this sample', async () => {
+    const id = await createSample(U.bob);
+    await expect(
+      db.as(U.erin, `select public.record_compressive_tests($1, 7, now(), 'compressive_strength', '2.0.0', '[{}]'::jsonb)`, [id]),
+    ).rejects.toThrow(/Numune bulunamadı/);
+  });
+});

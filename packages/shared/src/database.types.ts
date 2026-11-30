@@ -2336,9 +2336,11 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_id: string | null
+          customer_name: string | null
           deleted_at: string | null
           deleted_by: string | null
           delivery_id: string | null
+          delivery_note_no: string | null
           exposure_class: string | null
           external_reference: string | null
           external_source_name: string | null
@@ -2352,6 +2354,7 @@ export type Database = {
           sampled_at: string
           sampled_by: string | null
           sampling_location: string | null
+          site_name: string | null
           source_type: string
           status: string
           structural_element: string | null
@@ -2364,9 +2367,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          customer_name?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_id?: string | null
+          delivery_note_no?: string | null
           exposure_class?: string | null
           external_reference?: string | null
           external_source_name?: string | null
@@ -2380,6 +2385,7 @@ export type Database = {
           sampled_at: string
           sampled_by?: string | null
           sampling_location?: string | null
+          site_name?: string | null
           source_type?: string
           status?: string
           structural_element?: string | null
@@ -2392,9 +2398,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
+          customer_name?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_id?: string | null
+          delivery_note_no?: string | null
           exposure_class?: string | null
           external_reference?: string | null
           external_source_name?: string | null
@@ -2408,6 +2416,7 @@ export type Database = {
           sampled_at?: string
           sampled_by?: string | null
           sampling_location?: string | null
+          site_name?: string | null
           source_type?: string
           status?: string
           structural_element?: string | null
@@ -2900,6 +2909,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_sample: {
+        Args: { p_sample: Json; p_specimens: Json }
+        Returns: string
+      }
       decline_invitation: {
         Args: { p_membership_id: string }
         Returns: undefined
@@ -2943,6 +2956,18 @@ export type Database = {
         }[]
       }
       prepare_account_deletion: { Args: never; Returns: undefined }
+      record_compressive_tests: {
+        Args: {
+          p_age_days: number
+          p_method: string
+          p_notes?: string
+          p_results: Json
+          p_sample_id: string
+          p_tested_at: string
+          p_version: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role:
