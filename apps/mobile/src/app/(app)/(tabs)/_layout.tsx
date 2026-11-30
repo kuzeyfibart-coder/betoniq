@@ -15,6 +15,14 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('mobile.tabDashboard')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="dashboard" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="sample">
+        <NativeTabs.Trigger.Label>{t('mobile.sampleTab')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="cube.box" md="science" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="lab">
+        <NativeTabs.Trigger.Label>{t('mobile.labTab')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="hammer" md="construction" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Label>{t('mobile.tabProfile')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />

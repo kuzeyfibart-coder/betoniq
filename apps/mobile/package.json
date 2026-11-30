@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@betoniq/calculations": "0.1.0",
     "@betoniq/shared": "0.1.0",
     "@betoniq/validation": "0.1.0",
     "@expo-google-fonts/inter": "^0.4.2",
