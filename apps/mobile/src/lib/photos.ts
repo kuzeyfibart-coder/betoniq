@@ -11,6 +11,5 @@ export const photos = {
   bootsConcrete: require('../../assets/images/photos/ayak-beton.jpg'),
   bootsSlab: require('../../assets/images/photos/ayak-doseme.jpg'),
   cubes: require('../../assets/images/photos/kupler.jpg'),
-  testMachine: require('../../assets/images/photos/lab-test-makinesi.jpg'),
-  fieldBoots: require('../../assets/images/photos/saha-cizme.jpg'),
+  concreteTemp: require('../../assets/images/photos/lab-sicaklik.jpg'),
 } satisfies Record<string, ImageSourcePropType>;

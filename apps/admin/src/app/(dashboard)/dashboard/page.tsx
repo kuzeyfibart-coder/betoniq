@@ -26,14 +26,14 @@ const MODULES = [
   {
     title: 'Laboratuvar',
     text: 'Kırım sonuçları, cihaz kalibrasyonu ve değiştirilemez kayıtlar.',
-    image: '/img/lab-test-makinesi.jpg',
+    image: '/img/lab-sicaklik.jpg',
     position: 'object-center',
   },
   {
     title: 'Saha kontrol',
     text: 'Çökme, sıcaklık ve hava içeriği ölçümlerini sahada kaydedin.',
-    image: '/img/saha-cizme.jpg',
-    position: 'object-[60%_center]',
+    image: '/img/ayak-beton.webp',
+    position: 'object-[center_70%]',
   },
   {
     title: 'Uygunluk ve DÖF',

@@ -53,8 +53,7 @@ Lisans: https://unsplash.com/license. İndirme tarihi: 2026-11-29.
 | `pompa-gunbatimi` | Gün batımında beton pompası bomu ve ustalar (siluet) | Web ve mobil giriş ekranı | Yuheng Ouyang | https://unsplash.com/photos/Js03-hENuCI |
 | `dokum-donati` | Donatı üzerine dökülen taze beton, yakın çekim | Web panel karşılama, mobil ana ekran üst kart | d c | https://unsplash.com/photos/jOqPbUzv-PY |
 | `dokum-oluk` | Oluktan akan taze beton, ustanın botları | "Uygunluk ve DÖF" kartı (web + mobil), mobil kayıt ekranı | Samuel Cruz | https://unsplash.com/photos/m7JngCMSQvc |
-| `lab-test-makinesi` | Yükleme cihazında deney (üstteki marka logosu kırpıldı) | "Laboratuvar" kartı (web + mobil) | Renan da Silva Guedes | https://unsplash.com/photos/VsEBqJ7NNtM |
-| `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | Mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
+| `ayak-beton` | Taze betonun içinde çalışan ustanın bacakları | "Saha kontrol" kartı (web + mobil), mobil "hesap oluşturuldu" ekranı | d c | https://unsplash.com/photos/YbWBs64I0cI |
 | `ayak-doseme` | Döşeme dökümünde donatı üzerinde usta ayakları | Mobil şifre sıfırlama ekranı | d c | https://unsplash.com/photos/rnqRdfYyywM |
 
 ### B. Pexels fotoğrafları (lisansı belli)
@@ -68,7 +67,7 @@ Lisans: https://www.pexels.com/license/. İndirme tarihi: 2026-11-30.
 | Dosya | Konu | Nerede | Fotoğrafçı | Kaynak |
 | --- | --- | --- | --- | --- |
 | `kupler` | Üst üste yığılmış beton küp bloklar | "Numuneler" kartı (web + mobil) | Juan García | https://www.pexels.com/photo/40188545/ |
-| `saha-cizme` | Taze beton yüzeyde çizmeli usta (yüz görünmüyor) | "Saha kontrol" kartı (web + mobil) | Nothing Ahead | https://www.pexels.com/photo/5777354/ |
+| `lab-sicaklik` | Taze betonun sıcaklığının dijital termometreyle ölçülmesi (yalnızca eller) | "Laboratuvar" kartı (web + mobil) | SÀI GÒN CÔNG TY CP SẢN XUẤT - THƯƠNG MẠI | https://www.pexels.com/photo/31945566/ |
 
 ### Kaldırılan fotoğraflar
 

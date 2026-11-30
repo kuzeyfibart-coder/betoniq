@@ -18,8 +18,8 @@ const UPCOMING = [
 
 const MODULES = [
   { title: 'Numuneler', text: 'Döküm anında numune, kür ve kırım takvimi.', source: photos.cubes },
-  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.testMachine },
-  { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.fieldBoots },
+  { title: 'Laboratuvar', text: 'Kırım sonuçları ve cihaz kayıtları.', source: photos.concreteTemp },
+  { title: 'Saha kontrol', text: 'Çökme, sıcaklık ve hava içeriği ölçümleri.', source: photos.bootsConcrete },
   { title: 'Uygunluk ve DÖF', text: 'Dayanım uygunluğu ve düzeltici faaliyetler.', source: photos.pourChute },
 ];
 
