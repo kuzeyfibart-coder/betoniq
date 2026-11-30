@@ -6,15 +6,19 @@ import { useState, type ReactNode } from 'react';
 
 import { useT } from './i18n-provider';
 import { Icons } from './icons';
-import { NAVIGATION } from './navigation';
+import { useNavPermissions } from './nav-permissions';
+import { navigationFor } from './navigation';
 import { BrandMark, cx } from './ui';
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const t = useT();
+  const permissions = useNavPermissions();
+  // Until the member's permissions arrive, only the general items are shown.
+  const sections = navigationFor(permissions ?? []).filter((s) => permissions !== null || s.title === 'nav.general');
   return (
     <nav aria-label={t('nav.mainMenu')} className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-      {NAVIGATION.map((section) => (
+      {sections.map((section) => (
         <div key={section.title}>
           <p className="px-3 pb-2 text-xs font-medium text-concrete-400">{t(section.title)}</p>
           <ul className="space-y-0.5">
@@ -28,21 +32,6 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       (pathname.startsWith(`${item.href}/`) &&
                         !section.items.some((other) => other !== item && pathname.startsWith(other.href)))
                     : pathname.startsWith(item.href);
-              if (item.soon) {
-                return (
-                  <li key={item.href}>
-                    <span
-                      aria-disabled="true"
-                      title={t('nav.soonHint')}
-                      className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-concrete-500/80"
-                    >
-                      <Icon />
-                      <span className="flex-1">{t(item.label)}</span>
-                      <span className="text-[11px] text-concrete-500">{t('common.soonLower')}</span>
-                    </span>
-                  </li>
-                );
-              }
               return (
                 <li key={item.href}>
                   <Link

@@ -7,16 +7,18 @@ import { getLocale, getT } from '@/lib/i18n';
 
 import { Icons } from './icons';
 import { LocaleSwitcher } from './locale-switcher';
+import { PublishPermissions } from './nav-permissions';
 import { Skeleton } from './ui';
 
 /** Reads the session - must be rendered inside <Suspense>. */
 export async function Topbar() {
-  const [{ user, company, companies }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
+  const [{ user, company, companies, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
   const name = company.display_name ?? company.company_name;
   const logoUrl = await signedAssetUrl(company.logo_path);
 
   return (
     <div className="flex items-center justify-between gap-4">
+      <PublishPermissions permissions={[...permissions]} />
       <div className="flex min-w-0 items-center gap-3">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage

@@ -60,6 +60,7 @@ const MODULES: { title: MessageKey; icon: IconName; text: MessageKey; image: str
     icon: 'quality' as IconName,
     text: 'dashboard.moduleQualityText' as MessageKey,
     image: '/img/mikser-oluk.jpg',
+    href: '/dashboard/quality',
     position: 'object-[35%_center]',
   },
 ];

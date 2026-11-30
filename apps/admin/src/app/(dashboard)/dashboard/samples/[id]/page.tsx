@@ -1,4 +1,4 @@
-import { checkSlump, evaluateGroup, evaluateSet, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
+import { checkSlump, evaluateGroup, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -10,6 +10,7 @@ import { formatNumber } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
 import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { setResults } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
 import { STATUS_TONE, dueOn, getMaxTruckMinutes, getSample, listSameVolume, todayTr } from '@/lib/samples';
 
@@ -18,30 +19,6 @@ import { ExcludeButton } from './exclude-button';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('samples.detailTitle') };
-}
-
-type Res = { sample_specimen_id: string | null; calc_value: number | string | null; status: string };
-
-/** Set results per age for one sample (the 7-day result feeds the 28-day rule). */
-function setResults(
-  specimens: { id: string; planned_test_age_days: number | null }[],
-  sessions: { test_age_days: number | null; results?: Res[]; test_results?: Res[] }[],
-): Map<number, SetResult> {
-  const valueOf = new Map<string, number>();
-  for (const s of sessions) {
-    for (const r of s.results ?? s.test_results ?? []) {
-      if (r.sample_specimen_id && r.status !== 'invalidated' && r.calc_value !== null) valueOf.set(r.sample_specimen_id, Number(r.calc_value));
-    }
-  }
-  const ages = [...new Set(specimens.map((s) => s.planned_test_age_days).filter((a): a is number => a !== null))].sort((a, b) => a - b);
-  const out = new Map<number, SetResult>();
-  for (const age of ages) {
-    const values = specimens.filter((s) => s.planned_test_age_days === age && valueOf.has(s.id)).map((s) => valueOf.get(s.id)!);
-    if (!values.length) continue;
-    const seven = age === 28 && out.get(7)?.valid ? out.get(7)!.fci : null;
-    out.set(age, evaluateSet(values, seven));
-  }
-  return out;
 }
 
 async function SampleDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; tested?: string }> }) {
@@ -88,12 +65,30 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
         <Link href="/dashboard/samples" className="inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
           <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('samples.title')}
         </Link>
+        <span className="flex flex-wrap gap-2">
+          {permissions.has('ebis.write') ? (
+            <Link
+              href={`/dashboard/ebis?sample=${sample.id}`}
+              className="press inline-flex h-9 items-center gap-2 rounded-lg border border-concrete-300 bg-white px-3 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
+            >
+              <Icons.ebis width={16} height={16} /> {t('samples.ebisRecord')}
+            </Link>
+          ) : null}
+          {permissions.has('quality.write') ? (
+            <Link
+              href={`/dashboard/quality?sample=${sample.id}&title=${encodeURIComponent(t('samples.ncTitleFor', { no: sample.sample_no }))}`}
+              className="press inline-flex h-9 items-center gap-2 rounded-lg border border-concrete-300 bg-white px-3 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
+            >
+              <Icons.quality width={16} height={16} /> {t('samples.openNc')}
+            </Link>
+          ) : null}
         <Link
           href={`/dashboard/samples/${sample.id}/report`}
           className="press inline-flex h-9 items-center gap-2 rounded-lg border border-concrete-300 bg-white px-3 text-sm font-semibold text-graphite-900 hover:bg-concrete-100"
         >
           <Icons.report width={16} height={16} /> {t('samples.report')}
         </Link>
+        </span>
       </div>
       {sp.created ? (
         <div className="mb-4">

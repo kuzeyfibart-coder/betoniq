@@ -209,3 +209,22 @@ export async function listSameVolume(companyId: string, sample: SampleRow) {
     test_sessions: { test_age_days: number | null; test_results: { sample_specimen_id: string | null; calc_value: number | string | null; status: string }[] }[];
   }[];
 }
+
+/** Samples of the last `days` days with specimens and results (conformity overview). */
+export async function listForConformity(companyId: string, days = 120) {
+  const supabase = await createSupabaseServerClient();
+  const from = new Date(Date.now() - days * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from('samples')
+    .select(
+      'id, sample_no, sampled_at, concrete_class, site_name, customer_name, sample_specimens(id, specimen_type, planned_test_age_days, status), test_sessions(test_age_days, test_results(sample_specimen_id, calc_value, status))',
+    )
+    .eq('company_id', companyId)
+    .is('deleted_at', null)
+    .neq('status', 'cancelled')
+    .gte('sampled_at', from)
+    .order('sampled_at', { ascending: false })
+    .limit(1000);
+  if (error) return null;
+  return (data ?? []) as unknown as import('./conformity').VolumeSample[];
+}

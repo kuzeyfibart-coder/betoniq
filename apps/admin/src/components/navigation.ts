@@ -1,4 +1,4 @@
-import type { MessageKey } from '@betoniq/shared';
+import type { MessageKey, Permission } from '@betoniq/shared';
 
 import type { IconName } from './icons';
 
@@ -7,41 +7,47 @@ export type NavItem = {
   label: MessageKey;
   href: string;
   icon: IconName;
-  /** Not built yet in Milestone 01 - rendered disabled with a "Yakında" badge */
-  soon?: boolean;
   /** Active only on this exact path (not on sub-pages that have their own item). */
   exact?: boolean;
+  /** Shown only to members with at least one of these permissions (omit = everyone). */
+  anyOf?: Permission[];
 };
 
 export type NavSection = { title: MessageKey; items: NavItem[] };
 
+/**
+ * Menu by "who does the work, where": site → laboratory → quality → management.
+ * Each member only sees what their role can use (the database still enforces
+ * every permission; this only keeps the menu short).
+ */
 export const NAVIGATION: NavSection[] = [
   {
     title: 'nav.general',
     items: [{ label: 'nav.dashboard', href: '/dashboard', icon: 'dashboard' }],
   },
   {
-    title: 'aggregate.nav.section',
+    title: 'nav.site',
     items: [
-      { label: 'aggregate.nav.aggregates', href: '/dashboard/aggregate', icon: 'aggregate', exact: true },
-      { label: 'aggregate.nav.sieve', href: '/dashboard/aggregate/sieve', icon: 'sieve' },
-      { label: 'aggregate.nav.mb', href: '/dashboard/aggregate/methylene-blue', icon: 'drop' },
+      { label: 'nav.samples', href: '/dashboard/samples', icon: 'sample', anyOf: ['samples.write', 'lab.write', 'lab.approve', 'quality.write'] },
+      { label: 'nav.field', href: '/dashboard/field', icon: 'field', anyOf: ['field.write', 'samples.write', 'quality.write'] },
     ],
   },
   {
-    title: 'nav.qualityControl',
+    title: 'nav.lab',
     items: [
-      { label: 'nav.samples', href: '/dashboard/samples', icon: 'sample' },
-      { label: 'nav.laboratory', href: '/dashboard/laboratory', icon: 'lab' },
-      { label: 'nav.field', href: '/dashboard/field', icon: 'field' },
-      { label: 'nav.quality', href: '/dashboard/quality', icon: 'quality', soon: true },
+      { label: 'nav.crushing', href: '/dashboard/laboratory', icon: 'lab', anyOf: ['lab.write', 'lab.approve'] },
+      { label: 'aggregate.nav.aggregates', href: '/dashboard/aggregate', icon: 'aggregate', exact: true, anyOf: ['aggregate.write', 'lab.approve'] },
+      { label: 'aggregate.nav.sieve', href: '/dashboard/aggregate/sieve', icon: 'sieve', anyOf: ['aggregate.write', 'lab.approve'] },
+      { label: 'aggregate.nav.mb', href: '/dashboard/aggregate/methylene-blue', icon: 'drop', anyOf: ['aggregate.write', 'lab.approve'] },
     ],
   },
   {
-    title: 'nav.recordsReports',
+    title: 'nav.qualitySection',
     items: [
-      { label: 'nav.reports', href: '/dashboard/reports', icon: 'report', soon: true },
-      { label: 'nav.ebis', href: '/dashboard/ebis', icon: 'ebis', soon: true },
+      { label: 'nav.conformity', href: '/dashboard/conformity', icon: 'check', anyOf: ['lab.approve', 'quality.write', 'reports.run'] },
+      { label: 'nav.quality', href: '/dashboard/quality', icon: 'quality', anyOf: ['quality.write'] },
+      { label: 'nav.reports', href: '/dashboard/reports', icon: 'report', anyOf: ['reports.run', 'reports.manage', 'lab.approve'] },
+      { label: 'nav.ebis', href: '/dashboard/ebis', icon: 'ebis', anyOf: ['ebis.write'] },
     ],
   },
   {
@@ -49,9 +55,17 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { label: 'nav.team', href: '/dashboard/team', icon: 'team' },
       { label: 'nav.plants', href: '/dashboard/plants', icon: 'plant' },
-      { label: 'nav.settings', href: '/dashboard/settings', icon: 'settings' },
+      { label: 'nav.settings', href: '/dashboard/settings', icon: 'settings', anyOf: ['settings.manage', 'company.manage'] },
       { label: 'nav.subscription', href: '/dashboard/subscription', icon: 'card' },
       { label: 'nav.profile', href: '/dashboard/profile', icon: 'user' },
     ],
   },
 ];
+
+/** Menu for one member: items they may use, empty sections removed. */
+export function navigationFor(permissions: readonly string[]): NavSection[] {
+  const has = new Set(permissions);
+  return NAVIGATION.map((s) => ({ ...s, items: s.items.filter((i) => !i.anyOf || i.anyOf.some((p) => has.has(p))) })).filter(
+    (s) => s.items.length > 0,
+  );
+}
