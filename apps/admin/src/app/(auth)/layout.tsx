@@ -26,8 +26,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           sizes="100vw"
           className="object-cover object-[64%_center] lg:object-[30%_center]"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-graphite-950/95 via-graphite-950/40 to-graphite-950/10" />
-        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/80 via-graphite-950/30 to-graphite-950/55" />
+        <div className="absolute inset-0 bg-linear-to-t from-graphite-950/70 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-graphite-950/65 via-graphite-950/10 to-transparent" />
         <StrengthCurve />
       </div>
 
@@ -53,7 +53,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <p className="hidden text-[11px] text-white/45 lg:block">Fotoğraf: Yuheng Ouyang, Unsplash</p>
         </section>
 
-        <main className="auth-glass w-full rounded-2xl bg-graphite-950/35 p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.7)] ring-1 ring-white/20 backdrop-blur-[6px] backdrop-saturate-150 sm:p-8 lg:my-6">
+        <main className="auth-glass w-full rounded-3xl bg-linear-to-b from-white/40 to-white/65 p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.55)] ring-1 ring-white/60 backdrop-blur-[3px] backdrop-saturate-125 sm:p-8 lg:my-6">
           {children}
         </main>
       </div>
