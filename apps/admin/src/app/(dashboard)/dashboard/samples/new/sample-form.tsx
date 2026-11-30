@@ -68,7 +68,7 @@ export function SampleForm({
   const [recipeId, setRecipeId] = useState('');
   const [cls, setCls] = useState('C30/37');
   const [consistency, setConsistency] = useState('S4');
-  const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/s+/g, ' ');
+  const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
   const sites = customers.find((c) => norm(c.name) === norm(customer))?.sites ?? [];
   const [plan, setPlan] = useState<PlanRow[]>([
     { key: 1, count: '3', type: 'cube_150', age: '7', curing: 'water_tank' },
