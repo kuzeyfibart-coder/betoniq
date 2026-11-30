@@ -38,7 +38,7 @@ export function Turnstile({ resetKey }: { resetKey?: unknown }) {
     widgetId.current = window.turnstile.render(container.current, {
       sitekey: SITE_KEY,
       language: 'tr',
-      theme: 'light',
+      theme: 'dark',
       callback: setToken,
       'expired-callback': () => setToken(''),
       'error-callback': () => setToken(''),

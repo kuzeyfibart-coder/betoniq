@@ -135,3 +135,25 @@ h1, h2, h3, .font-display {
     transform: none;
   }
 }
+
+/* Auth screens: the form sits on dark frosted glass over the photograph.
+   Text turns light; form controls keep their own white surface. */
+.auth-glass {
+  color: #fff;
+}
+.auth-glass :is(h1, h2, h3, label, legend),
+.auth-glass :not(input, textarea, select):is(.text-graphite-900, .text-graphite-800, .text-graphite-700) {
+  color: #fff;
+}
+.auth-glass :not(input, textarea, select):is(.text-concrete-500, .text-concrete-400) {
+  color: rgb(219 229 236 / 0.82);
+}
+.auth-glass :is(.text-accent-600, .text-accent-700) {
+  color: var(--color-accent-400);
+}
+.auth-glass .text-red-600 {
+  color: #fca5a5;
+}
+.auth-glass :is(.border-concrete-200, .border-concrete-300):not(input, textarea, select) {
+  border-color: rgb(255 255 255 / 0.18);
+}
