@@ -107,6 +107,8 @@ export async function SetupGuide() {
   ];
   const done = steps.filter((s) => s.done).length;
   const complete = done === steps.length;
+  // Once everything is set up the guide steps aside for the daily panel.
+  if (complete) return null;
 
   return (
     <section className="mb-8 rounded-2xl border border-concrete-200 bg-white p-6">

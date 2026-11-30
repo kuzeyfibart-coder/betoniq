@@ -157,3 +157,56 @@ describe('record_compressive_tests', () => {
     ).rejects.toThrow(/Numune bulunamadı/);
   });
 });
+
+describe('recipes and deliveries -> sample', () => {
+  it('production operator adds customer, site and delivery; the sample takes its details from the delivery', async () => {
+    const [cust] = await db.as<{ id: string }>(
+      U.paul,
+      `insert into public.customers (company_id, name) values ($1, 'Parasayar İnşaat') returning id`,
+      [f.companyA],
+    );
+    const [proj] = await db.as<{ id: string }>(
+      U.paul,
+      `insert into public.projects (company_id, customer_id, name) values ($1, $2, 'PARASAYAR RESİDANCE') returning id`,
+      [f.companyA, cust!.id],
+    );
+    const [rec] = await db.as<{ id: string }>(
+      U.alice,
+      `insert into public.recipes (company_id, code, concrete_class, consistency_class, cement_kg, water_kg) values ($1, 'R-30-S4', 'C30/37', 'S4', 350, 175) returning id`,
+      [f.companyA],
+    );
+    await expect(
+      db.as(U.paul, `insert into public.recipes (company_id, code, concrete_class) values ($1, 'X', 'C25/30')`, [f.companyA]),
+    ).rejects.toThrow(/row-level security/i);
+    const [del] = await db.as<{ id: string }>(
+      U.paul,
+      `insert into public.deliveries (company_id, plant_id, customer_id, project_id, recipe_id, delivery_no, delivered_at, arrived_at,
+         concrete_class, consistency_class, truck_plate, quantity_m3)
+       values ($1, $2, $3, $4, $5, 'IRS-77', '2026-12-01T05:40:00Z', '2026-12-01T06:25:00Z', 'C30/37', 'S4', '33 ABC 123', 9) returning id`,
+      [f.companyA, f.plantA1, cust!.id, proj!.id, rec!.id],
+    );
+    const [s] = await db.as<{ id: string }>(U.frank, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [
+      JSON.stringify({ company_id: f.companyA, delivery_id: del!.id, sampled_at: '2026-12-01T06:40:00Z', site_name: 'yanlış yazım' }),
+      JSON.stringify([{ count: 3, type: 'cube_150', age: 28 }]),
+    ]);
+    const row = await db.as<Record<string, string>>(
+      U.frank,
+      `select delivery_id, customer_name, site_name, delivery_note_no, truck_plate, concrete_class, consistency_class,
+              truck_departure_time::text as dep, truck_arrival_time::text as arr, plant_id
+         from public.samples where id = $1`,
+      [s!.id],
+    );
+    expect(row[0]).toMatchObject({
+      delivery_id: del!.id,
+      customer_name: 'Parasayar İnşaat',
+      site_name: 'PARASAYAR RESİDANCE',
+      delivery_note_no: 'IRS-77',
+      truck_plate: '33 ABC 123',
+      concrete_class: 'C30/37',
+      consistency_class: 'S4',
+      dep: '08:40:00',
+      arr: '09:25:00',
+      plant_id: f.plantA1,
+    });
+  });
+});

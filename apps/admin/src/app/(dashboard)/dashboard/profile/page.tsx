@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { DeleteAccountForm } from "./delete-account";
+import { NotifyForm } from "./notify-form";
 import { ProfileForm } from "./profile-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,7 @@ async function ProfileContent() {
   const supabase = await createSupabaseServerClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, phone, job_title")
+    .select("full_name, phone, job_title, notify_email")
     .eq("id", user.id)
     .single();
 
@@ -89,6 +90,10 @@ async function ProfileContent() {
               </dd>
             </div>
           </dl>
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader title={t("profile.notifyTitle")} description={t("profile.notifyIntro")} />
+          <NotifyForm enabled={profile?.notify_email ?? true} />
         </Card>
         <Card className="border-red-200 lg:col-span-3">
           <CardHeader

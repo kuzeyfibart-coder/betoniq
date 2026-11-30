@@ -738,6 +738,8 @@ export type Database = {
           delivery_no: string
           driver_name: string | null
           id: string
+          recipe_id: string | null
+          arrived_at: string | null
           notes: string | null
           plant_id: string
           project_id: string | null
@@ -761,6 +763,8 @@ export type Database = {
           delivery_no: string
           driver_name?: string | null
           id?: string
+          recipe_id?: string | null
+          arrived_at?: string | null
           notes?: string | null
           plant_id: string
           project_id?: string | null
@@ -784,6 +788,8 @@ export type Database = {
           delivery_no?: string
           driver_name?: string | null
           id?: string
+          recipe_id?: string | null
+          arrived_at?: string | null
           notes?: string | null
           plant_id?: string
           project_id?: string | null
@@ -1821,6 +1827,7 @@ export type Database = {
           job_title: string | null
           last_company_id: string | null
           locale: string
+          notify_email: boolean
           phone: string | null
           terms_accepted_at: string | null
           terms_version: string | null
@@ -1836,6 +1843,7 @@ export type Database = {
           job_title?: string | null
           last_company_id?: string | null
           locale?: string
+          notify_email?: boolean
           phone?: string | null
           terms_accepted_at?: string | null
           terms_version?: string | null
@@ -1851,6 +1859,7 @@ export type Database = {
           job_title?: string | null
           last_company_id?: string | null
           locale?: string
+          notify_email?: boolean
           phone?: string | null
           terms_accepted_at?: string | null
           terms_version?: string | null
@@ -1970,6 +1979,90 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      recipes: {
+        Row: {
+          id: string
+          company_id: string
+          plant_id: string | null
+          code: string
+          name: string | null
+          concrete_class: string
+          consistency_class: string | null
+          exposure_class: string | null
+          dmax_mm: number | null
+          cement_type: string | null
+          cement_kg: number | null
+          water_kg: number | null
+          mineral_admixture: string | null
+          mineral_admixture_kg: number | null
+          chemical_admixture: string | null
+          chemical_admixture_kg: number | null
+          aggregates: Json
+          notes: string | null
+          is_active: boolean
+          deleted_at: string | null
+          deleted_by: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          company_id: string
+          plant_id?: string | null
+          code: string
+          name?: string | null
+          concrete_class: string
+          consistency_class?: string | null
+          exposure_class?: string | null
+          dmax_mm?: number | null
+          cement_type?: string | null
+          cement_kg?: number | null
+          water_kg?: number | null
+          mineral_admixture?: string | null
+          mineral_admixture_kg?: number | null
+          chemical_admixture?: string | null
+          chemical_admixture_kg?: number | null
+          aggregates?: Json
+          notes?: string | null
+          is_active?: boolean
+          deleted_at?: string | null
+          deleted_by?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          company_id?: string
+          plant_id?: string | null
+          code?: string
+          name?: string | null
+          concrete_class?: string
+          consistency_class?: string | null
+          exposure_class?: string | null
+          dmax_mm?: number | null
+          cement_type?: string | null
+          cement_kg?: number | null
+          water_kg?: number | null
+          mineral_admixture?: string | null
+          mineral_admixture_kg?: number | null
+          chemical_admixture?: string | null
+          chemical_admixture_kg?: number | null
+          aggregates?: Json
+          notes?: string | null
+          is_active?: boolean
+          deleted_at?: string | null
+          deleted_by?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       report_runs: {
         Row: {

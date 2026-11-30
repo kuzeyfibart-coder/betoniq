@@ -121,3 +121,35 @@ export function travelMinutes(departure: string | null | undefined, arrival: str
   if (!departure || !arrival) return null;
   return (toMin(arrival) - toMin(departure) + 1440) % 1440;
 }
+
+// ---------------------------------------------------------------------------
+// 7 → 28 day prediction from the company's OWN history (statistical estimate,
+// not a standard value). Without enough history nothing is predicted.
+// ---------------------------------------------------------------------------
+export const MIN_RATIO_PAIRS = 5;
+
+export type RatioStats = { n: number; mean: number; sd: number };
+
+/** Ratio f7 / f28 over samples that have valid 7- and 28-day set results. */
+export function ratioStats(pairs: { f7: number; f28: number }[]): RatioStats | null {
+  const r = pairs.filter((p) => p.f28 > 0 && p.f7 > 0).map((p) => p.f7 / p.f28);
+  if (r.length < MIN_RATIO_PAIRS) return null;
+  const mean = r.reduce((s, x) => s + x, 0) / r.length;
+  const sd = Math.sqrt(r.reduce((s, x) => s + (x - mean) ** 2, 0) / (r.length - 1));
+  return { n: r.length, mean: round(mean, 3), sd: round(sd, 3) };
+}
+
+export type Prediction = {
+  predicted: number;
+  /** Cautious estimate (≈ 95 % one-sided, normal approximation of the ratio) */
+  low: number;
+  risk: 'ok' | 'watch' | 'high';
+};
+
+/** Predicted 28-day result from a 7-day set result; risk against fck. */
+export function predict28(f7: number, stats: RatioStats, fck: number | null): Prediction {
+  const predicted = round(f7 / stats.mean, 1);
+  const low = round(f7 / (stats.mean + 1.645 * stats.sd), 1);
+  const risk = fck === null ? 'ok' : predicted < fck ? 'high' : low < fck ? 'watch' : 'ok';
+  return { predicted, low, risk };
+}

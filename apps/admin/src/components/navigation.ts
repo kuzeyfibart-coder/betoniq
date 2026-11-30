@@ -26,6 +26,14 @@ export const NAVIGATION: NavSection[] = [
     items: [{ label: 'nav.dashboard', href: '/dashboard', icon: 'dashboard' }],
   },
   {
+    title: 'nav.production',
+    items: [
+      { label: 'nav.deliveries', href: '/dashboard/deliveries', icon: 'plant', anyOf: ['deliveries.write', 'samples.write', 'quality.write'] },
+      { label: 'nav.recipes', href: '/dashboard/recipes', icon: 'report', anyOf: ['quality.write', 'deliveries.write', 'lab.approve'] },
+      { label: 'nav.customers', href: '/dashboard/customers', icon: 'team', anyOf: ['customers.write', 'projects.write', 'deliveries.write'] },
+    ],
+  },
+  {
     title: 'nav.site',
     items: [
       { label: 'nav.samples', href: '/dashboard/samples', icon: 'sample', anyOf: ['samples.write', 'lab.write', 'lab.approve', 'quality.write'] },
@@ -45,6 +53,7 @@ export const NAVIGATION: NavSection[] = [
     title: 'nav.qualitySection',
     items: [
       { label: 'nav.conformity', href: '/dashboard/conformity', icon: 'check', anyOf: ['lab.approve', 'quality.write', 'reports.run'] },
+      { label: 'nav.strength', href: '/dashboard/strength', icon: 'report', anyOf: ['lab.approve', 'quality.write', 'reports.run', 'lab.write'] },
       { label: 'nav.quality', href: '/dashboard/quality', icon: 'quality', anyOf: ['quality.write'] },
       { label: 'nav.reports', href: '/dashboard/reports', icon: 'report', anyOf: ['reports.run', 'reports.manage', 'lab.approve'] },
       { label: 'nav.ebis', href: '/dashboard/ebis', icon: 'ebis', anyOf: ['ebis.write'] },

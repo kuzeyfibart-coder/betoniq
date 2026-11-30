@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkSlump, evaluateGroup, evaluateSet, fckFor, parseConcreteClass, travelMinutes } from './index';
+import { checkSlump, evaluateGroup, evaluateSet, fckFor, parseConcreteClass, predict28, ratioStats, travelMinutes } from './index';
 
 describe('TS 13515 Ek B1 - set result', () => {
   it('owner\'s table B1.2 examples: range > 15 % of the mean is invalid', () => {
@@ -60,5 +60,27 @@ describe('classes and checks', () => {
     expect(travelMinutes('08:40', '09:25')).toBe(45);
     expect(travelMinutes('23:30', '00:20')).toBe(50);
     expect(travelMinutes(null, '09:00')).toBeNull();
+  });
+});
+
+describe('7 → 28 day prediction (company history)', () => {
+  const pairs = [
+    { f7: 28, f28: 40 },
+    { f7: 27, f28: 39 },
+    { f7: 29, f28: 41 },
+    { f7: 26.5, f28: 38 },
+    { f7: 28.5, f28: 40.5 },
+  ];
+  it('needs at least 5 pairs', () => {
+    expect(ratioStats(pairs.slice(0, 4))).toBeNull();
+  });
+  it('learns the ratio and predicts', () => {
+    const s = ratioStats(pairs)!;
+    expect(s.n).toBe(5);
+    expect(s.mean).toBeCloseTo(0.7, 2);
+    const p = predict28(28, s, 37);
+    expect(p.predicted).toBeCloseTo(40, 0);
+    expect(p.risk).toBe('ok');
+    expect(predict28(24, s, 37).risk).toBe('high'); // ≈ 34.3 < 37
   });
 });

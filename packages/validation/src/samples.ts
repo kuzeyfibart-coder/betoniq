@@ -34,6 +34,10 @@ export const specimenPlanRowSchema = z.object({
 });
 
 export const sampleSchema = z.object({
+  delivery_id: z
+    .string()
+    .transform((v) => (v === '' ? null : v))
+    .pipe(z.uuid({ error: msg('validation.invalidId') }).nullable()),
   sampled_at: dateTime,
   plant_id: z
     .string()

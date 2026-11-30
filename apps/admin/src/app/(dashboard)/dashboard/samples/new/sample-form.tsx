@@ -47,7 +47,21 @@ export function FreshFields({ errors }: { errors: Record<string, string> }) {
   );
 }
 
-export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string; name: string }[]; now: string; defaultPlant: string }) {
+export function SampleForm({
+  plants,
+  now,
+  defaultPlant,
+  deliveries,
+  defaultDelivery,
+}: {
+  plants: { id: string; name: string }[];
+  now: string;
+  defaultPlant: string;
+  deliveries: { id: string; label: string; sampled: boolean }[];
+  defaultDelivery: string;
+}) {
+  const [deliveryId, setDeliveryId] = useState(defaultDelivery);
+  const linked = deliveryId !== '';
   const [state, formAction, pending] = useActionState(createSampleAction, initialFormState);
   const t = useT();
   const m = useMessage();
@@ -64,11 +78,27 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
       {state.status === 'error' && state.message ? <Alert tone="error">{state.message}</Alert> : null}
 
       <Card>
+        <CardHeader title={t('samples.deliveryTitle')} description={t('samples.deliveryIntro')} />
+        <select id="delivery_id" name="delivery_id" aria-label={t('samples.deliveryTitle')} value={deliveryId} onChange={(ev) => setDeliveryId(ev.target.value)} className={selectClass}>
+          <option value="">{t('samples.noDelivery')}</option>
+          {deliveries.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.label}
+              {d.sampled ? ` (${t('samples.alreadySampled')})` : ''}
+            </option>
+          ))}
+        </select>
+        {linked ? <p className="mt-2 text-xs text-emerald-700">{t('samples.fromDelivery')}</p> : null}
+      </Card>
+
+      <Card>
         <CardHeader title={t('samples.sectionSample')} description={t('samples.sectionSampleIntro')} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t('samples.f.sampledAt')} name="sampled_at" error={m(e.sampled_at)}>
             <Input autoComplete="off" name="sampled_at" type="datetime-local" defaultValue={now} invalid={Boolean(e.sampled_at)} />
           </Field>
+          {linked ? null : (
+          <>
           <Field label={t('aggregate.f.plant')} name="plant_id" error={m(e.plant_id)}>
             <select id="plant_id" name="plant_id" defaultValue={defaultPlant} className={selectClass}>
               {plants.map((p) => (
@@ -116,6 +146,8 @@ export function SampleForm({ plants, now, defaultPlant }: { plants: { id: string
           <Field label={t('samples.f.truckArrival')} name="truck_arrival_time" error={m(e.truck_arrival_time)}>
             <Input autoComplete="off" name="truck_arrival_time" type="time" invalid={Boolean(e.truck_arrival_time)} />
           </Field>
+          </>
+          )}
           <Field label={t('samples.f.element')} name="structural_element" error={m(e.structural_element)} hint={t('samples.elementHint')}>
             <Input autoComplete="off" name="structural_element" invalid={Boolean(e.structural_element)} />
           </Field>

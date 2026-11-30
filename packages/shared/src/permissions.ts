@@ -74,7 +74,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AppRole, readonly Permission[]>> 
     'ebis.write',
   ],
   field_operator: ['samples.write', 'field.write', 'quality.write', 'documents.write'],
-  production_operator: ['deliveries.write', 'documents.write'],
+  production_operator: ['customers.write', 'projects.write', 'deliveries.write', 'documents.write'],
   independent_lab_user: [
     'customers.write',
     'projects.write',

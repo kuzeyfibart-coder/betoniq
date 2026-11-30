@@ -105,3 +105,15 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
   refresh();
   return { status: 'success', message: (await getT())('profile.updated') };
 }
+
+/** Turn the daily e-mail digest on or off for the current user. */
+export async function setNotifyEmailAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const enabled = formData.get('enabled') === 'true';
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from('profiles').update({ notify_email: enabled }).eq('id', user.id);
+  const t = await getT();
+  if (error) return { status: 'error', message: t('authErrors.failed') };
+  refresh();
+  return { status: 'success', message: t(enabled ? 'profile.notifySavedOn' : 'profile.notifySavedOff') };
+}

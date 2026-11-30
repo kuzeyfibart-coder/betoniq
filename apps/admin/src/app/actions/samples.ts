@@ -55,6 +55,7 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
   const ages = texts(formData, 'plan_age');
   const curings = texts(formData, 'plan_curing');
   const parsed = sampleSchema.safeParse({
+    delivery_id: text(formData, 'delivery_id'),
     sampled_at: text(formData, 'sampled_at'),
     plant_id: text(formData, 'plant_id'),
     concrete_class: text(formData, 'concrete_class'),
@@ -85,6 +86,7 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
   const { data, error } = await supabase.rpc('create_sample', {
     p_sample: {
       company_id: company.company_id,
+      delivery_id: d.delivery_id,
       plant_id: d.plant_id,
       concrete_class: d.concrete_class,
       structural_element: d.structural_element,
