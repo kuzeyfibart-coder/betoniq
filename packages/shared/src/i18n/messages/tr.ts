@@ -596,6 +596,7 @@ export const tr = {
     questions: 'Sorularınız için:',
   },
   mobile: {
+    webHint: 'Agrega deneyleri, uygunluk, DÖF ve raporlar web panelinde.',
     sampleTab: 'Numune al',
     sampleIntro: 'Şantiyede numuneyi ve taze beton ölçümlerini girin. Numune numarası ve kırım tarihleri otomatik oluşur.',
     cubesTitle: 'Küpler (150 mm)',

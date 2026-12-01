@@ -4,26 +4,65 @@
     {
       "name": "admin",
       "runtimeExecutable": "npm.cmd",
-      "runtimeArgs": ["run", "dev:admin"],
+      "runtimeArgs": [
+        "run",
+        "dev:admin"
+      ],
       "port": 3000
     },
     {
       "name": "mobile",
       "runtimeExecutable": "npm.cmd",
-      "runtimeArgs": ["run", "start", "-w", "@betoniq/mobile", "--", "--lan", "--port", "8081"],
+      "runtimeArgs": [
+        "run",
+        "start",
+        "-w",
+        "@betoniq/mobile",
+        "--",
+        "--lan",
+        "--port",
+        "8081"
+      ],
       "port": 8081
     },
     {
       "name": "mobile-web",
       "runtimeExecutable": "npm.cmd",
-      "runtimeArgs": ["run", "web", "-w", "@betoniq/mobile", "--", "--port", "8081"],
+      "runtimeArgs": [
+        "run",
+        "web",
+        "-w",
+        "@betoniq/mobile",
+        "--",
+        "--port",
+        "8081"
+      ],
       "port": 8081
     },
     {
       "name": "design",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-static.mjs", "docs/design", "4100"],
+      "runtimeArgs": [
+        "scripts/serve-static.mjs",
+        "docs/design",
+        "4100"
+      ],
       "port": 4100
+    },
+    {
+      "name": "mobile-tunnel",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "-w",
+        "@betoniq/mobile",
+        "--",
+        "--tunnel",
+        "--port",
+        "8081"
+      ],
+      "port": 8081
     }
   ]
 }
