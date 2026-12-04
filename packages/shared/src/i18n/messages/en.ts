@@ -1,4 +1,4 @@
-import type { Messages } from './tr';
+﻿import type { Messages } from './tr';
 
 /** English. Must contain exactly the keys of `tr` (the type enforces it). */
 export const en: Messages = {
@@ -738,9 +738,14 @@ export const en: Messages = {
     confEmpty: 'No sample with a concrete class yet.',
     confSamples: '{count} samples',
     repTitle: 'Monthly summary',
-    repIntro: 'Samples, CAPA and aggregate summary for the chosen month. Printable reports are in the web panel.',
+    repIntro: 'Samples, CAPA and aggregate summary for the chosen month. You can share it as a PDF; detailed sample reports are in the web panel.',
     repPrev: 'Previous month',
     repNext: 'Next month',
+    repPdfButton: 'Share as PDF',
+    repPdfError: 'Could not create the PDF. Try again.',
+    repPdfUnavailable: 'Sharing is not available on this device.',
+    repPdfTitle: 'Monthly summary',
+    repPdfGenerated: 'Generated',
     cubesAddAge: 'Add another day',
     cubesAgeLabel: 'Day',
     cubesCountLabel: 'Count',

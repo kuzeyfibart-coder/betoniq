@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Turkish - the source language. Every key here must exist in every other
  * language file (enforced by the `Messages` type). Use {name} for variables.
  */
@@ -739,9 +739,14 @@ export const tr = {
     confEmpty: 'Henüz beton sınıfı seçilmiş numune yok.',
     confSamples: '{count} numune',
     repTitle: 'Aylık özet',
-    repIntro: 'Seçilen ay için numune, DÖF ve agrega özeti. Yazdırılabilir raporlar web panelindedir.',
+    repIntro: 'Seçilen ay için numune, DÖF ve agrega özeti. PDF olarak paylaşabilirsiniz; ayrıntılı numune raporları web panelindedir.',
     repPrev: 'Önceki ay',
     repNext: 'Sonraki ay',
+    repPdfButton: 'PDF olarak paylaş',
+    repPdfError: 'PDF oluşturulamadı. Tekrar deneyin.',
+    repPdfUnavailable: 'Bu cihazda paylaşım kullanılamıyor.',
+    repPdfTitle: 'Aylık Özet',
+    repPdfGenerated: 'Oluşturulma',
     cubesAddAge: 'Başka gün ekle',
     cubesAgeLabel: 'Gün',
     cubesCountLabel: 'Adet',

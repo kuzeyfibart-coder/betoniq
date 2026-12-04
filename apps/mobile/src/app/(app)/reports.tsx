@@ -1,9 +1,12 @@
-﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+import { File, Paths } from 'expo-file-system';
+import * as Print from 'expo-print';
 import { router, useFocusEffect } from 'expo-router';
+import * as Sharing from 'expo-sharing';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Notice, Screen } from '@/components/ui';
+import { Button, Notice, Screen } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -57,6 +60,57 @@ export default function ReportsScreen() {
   };
   const monthLabel = new Date(Date.UTC(ym.y, ym.m, 15)).toLocaleDateString(locale === 'en' ? 'en-US' : 'tr-TR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const isCurrent = ym.y === now.getUTCFullYear() && ym.m === now.getUTCMonth();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  async function sharePdf() {
+    if (!data || !activeCompany) return;
+    setPdfError(null);
+    setPdfBusy(true);
+    try {
+      if (!(await Sharing.isAvailableAsync())) throw new Error(t('mobile.repPdfUnavailable'));
+      const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rows = data.ncList
+        .map((nc) => `<tr><td>${esc(nc.nc_no)}</td><td>${esc(nc.title)}</td><td>${esc(t(`quality.status.${nc.status}` as never))}</td></tr>`)
+        .join('');
+      const html = `<html><head><meta charset="utf-8"/><style>
+        body{font-family:Helvetica,Arial,sans-serif;color:#14262E;padding:24px}
+        h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 8px}
+        .sub{color:#555;font-size:13px;margin:4px 0 18px}
+        .kpis{display:flex;gap:12px}.kpi{flex:1;border:1px solid #bbb;border-radius:8px;padding:10px}
+        .kpi b{font-size:24px;display:block}.kpi span{font-size:12px;color:#555}
+        table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
+        .foot{margin-top:28px;font-size:11px;color:#777}
+      </style></head><body>
+        <h1>${esc(activeCompany.display_name ?? activeCompany.company_name)}</h1>
+        <div class="sub">${esc(t('mobile.repPdfTitle'))} · ${esc(monthLabel)}</div>
+        <div class="kpis">
+          <div class="kpi"><b>${data.samples}</b><span>${esc(t('reports.kpiSamples'))}</span></div>
+          <div class="kpi"><b>${data.ncs}</b><span>${esc(t('reports.kpiNcs'))}</span></div>
+          <div class="kpi"><b>${data.agg}</b><span>${esc(t('reports.kpiAgg'))}</span></div>
+        </div>
+        ${data.agg > 0 ? `<p>${esc(t('reports.aggLine', { total: data.agg, bad: data.aggBad }))}</p>` : ''}
+        <h2>${esc(t('reports.ncTitle'))}</h2>
+        ${data.ncList.length === 0 ? `<p>${esc(t('reports.noNc'))}</p>` : `<table>${rows}</table>`}
+        <div class="foot">${esc(t('mobile.repPdfGenerated'))}: ${esc(formatDate(locale, new Date()))} · BetonIQ</div>
+      </body></html>`;
+      // Write the PDF bytes into our own cache file: the print path itself is not shareable in Expo Go.
+      const { base64 } = await Print.printToFileAsync({ html, base64: true });
+      if (!base64) throw new Error(t('mobile.repPdfError'));
+      const raw = atob(base64);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+      const target = new File(Paths.cache, `BetonIQ-Ozet-${ym.y}-${String(ym.m + 1).padStart(2, '0')}.pdf`);
+      if (target.exists) target.delete();
+      target.create();
+      await target.write(bytes);
+      await Sharing.shareAsync(target.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: t('mobile.repPdfTitle') });
+    } catch (e) {
+      setPdfError((e as Error).message || t('mobile.repPdfError'));
+    } finally {
+      setPdfBusy(false);
+    }
+  }
 
   return (
     <Screen underHeader>
@@ -88,6 +142,8 @@ export default function ReportsScreen() {
           <Text style={styles.ncStatus}>{t(`quality.status.${nc.status}` as never)}</Text>
         </Pressable>
       ))}
+      {pdfError ? <Notice tone="error">{pdfError}</Notice> : null}
+      <Button label={t('mobile.repPdfButton')} variant="secondary" onPress={sharePdf} loading={pdfBusy} disabled={!data || pdfBusy} />
     </Screen>
   );
 }
