@@ -50,20 +50,33 @@ export const fonts = {
   bodySemibold: 'Inter_600SemiBold',
 } as const;
 
+/**
+ * Mobile app palette: dark navy surfaces, ice text, cyan interaction, lime highlights.
+ * (The web dashboard keeps its own light CSS variables.)
+ */
 export const semantic = {
-  background: colors.concrete100,
-  surface: colors.white,
-  surfaceAlt: colors.concrete50,
-  border: colors.concrete200,
-  text: colors.graphite900,
-  textMuted: colors.concrete500,
+  background: '#0A1622',
+  surface: '#102238',
+  surfaceAlt: '#16304B',
+  surfacePressed: '#1B3A5C',
+  border: '#24425F',
+  text: '#F1F7FA',
+  textSoft: '#C4D6E3',
+  textMuted: '#93AABD',
+  link: colors.amber400,
+  accentSoft: '#0F3A47',
   primary: colors.amber500,
   primaryPressed: colors.amber400,
   onPrimary: colors.graphite950,
   chrome: colors.graphite900,
   onChrome: colors.concrete100,
-  danger: colors.danger600,
-  success: colors.success600,
+  highlight: colors.lime400,
+  danger: '#F87171',
+  success: '#4ADE80',
+  warning: '#FBBF24',
+  dangerSoft: '#3A1A22',
+  successSoft: '#12352A',
+  warningSoft: '#3A2E12',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

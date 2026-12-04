@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -102,21 +102,21 @@ function Kpi({ value, label }: { value: number | undefined; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500, lineHeight: 20 },
+  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted, lineHeight: 20 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  navBtn: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.concrete300, backgroundColor: semantic.surface, alignItems: 'center', justifyContent: 'center' },
+  navBtn: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: semantic.border, backgroundColor: semantic.surface, alignItems: 'center', justifyContent: 'center' },
   navOff: { opacity: 0.35 },
-  navText: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900, lineHeight: fontSize.xl + 4 },
-  month: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.graphite900, textTransform: 'capitalize' },
+  navText: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text, lineHeight: fontSize.xl + 4 },
+  month: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.highlight, textTransform: 'capitalize' },
   kpis: { flexDirection: 'row', gap: spacing.sm },
   kpi: { flex: 1, backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md },
-  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
-  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
-  line: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.graphite700 },
-  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900, marginTop: spacing.sm },
-  empty: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },
+  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
+  line: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textSoft },
+  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.text, marginTop: spacing.sm },
+  empty: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
   nc: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md, gap: 2 },
-  ncNo: { fontFamily: fonts.display, fontSize: fontSize.sm, color: colors.concrete500 },
+  ncNo: { fontFamily: fonts.display, fontSize: fontSize.sm, color: semantic.textMuted },
   ncTitle: { fontFamily: fonts.bodyMedium, fontSize: fontSize.md, color: semantic.text },
-  ncStatus: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.amber600 },
+  ncStatus: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.link },
 });

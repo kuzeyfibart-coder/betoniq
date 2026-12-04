@@ -1,4 +1,4 @@
-import { colors, companyTypeLabel, fonts, fontSize, friendlyError, radius, spacing } from '@betoniq/shared';
+﻿import { colors, companyTypeLabel, fonts, fontSize, friendlyError, radius, spacing, semantic } from '@betoniq/shared';
 import type { MyCompany, MyInvitation } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -124,22 +124,22 @@ export default function SelectCompanyScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: semantic.text },
   list: { gap: spacing.sm, marginTop: spacing.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.concrete200,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     overflow: 'hidden',
-    backgroundColor: colors.white,
+    backgroundColor: semantic.surface,
     minHeight: 64,
   },
-  rowPressed: { backgroundColor: colors.concrete100 },
+  rowPressed: { backgroundColor: semantic.surfaceAlt },
   rowAccent: { width: 4, alignSelf: 'stretch', backgroundColor: colors.amber500 },
   rowBody: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, gap: 2 },
-  rowTitle: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
-  rowMeta: { fontSize: fontSize.xs, color: colors.concrete500 },
-  chevron: { fontSize: 28, color: colors.concrete400, paddingHorizontal: spacing.md },
+  rowTitle: { fontSize: fontSize.md, fontFamily: fonts.display, color: semantic.text },
+  rowMeta: { fontSize: fontSize.xs, color: semantic.textMuted },
+  chevron: { fontSize: 28, color: semantic.textMuted, paddingHorizontal: spacing.md },
 });

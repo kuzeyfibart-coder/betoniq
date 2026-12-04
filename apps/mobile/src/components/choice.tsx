@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, spacing, semantic } from '@betoniq/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 /** A short list of choices (up to ~7) shown as wrapping chips; one is always selected. */
@@ -32,10 +32,10 @@ export function ChoiceChips<T extends string>({
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  label: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: colors.graphite900 },
+  label: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: semantic.text },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1, borderColor: colors.concrete300, borderRadius: 999, paddingHorizontal: spacing.md, backgroundColor: colors.white },
-  chipOn: { backgroundColor: colors.graphite900, borderColor: colors.graphite900 },
-  text: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite700 },
-  textOn: { color: colors.white },
+  chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1, borderColor: semantic.border, borderRadius: 999, paddingHorizontal: spacing.md, backgroundColor: semantic.surface },
+  chipOn: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
+  text: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.textSoft },
+  textOn: { color: colors.graphite950 },
 });

@@ -1,5 +1,5 @@
 ﻿import { METHYLENE_BLUE, calculateMethyleneBlue, effectiveMbMax, evaluateMethyleneBlue } from '@betoniq/calculations';
-import { colors, fonts, fontSize, friendlyError, spacing } from '@betoniq/shared';
+import { colors, fonts, fontSize, friendlyError, spacing, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
@@ -106,11 +106,11 @@ export default function AggregateMb() {
           {calc?.result ? (
             <Card>
               <Text style={styles.kpiLabel}>{t('aggregate.mbValue')}</Text>
-              <Text style={[styles.kpiValue, bad && { color: '#B91C1C' }]}>{calc.result.mbValue.toLocaleString('tr-TR')} g/kg</Text>
+              <Text style={[styles.kpiValue, bad && { color: semantic.danger }]}>{calc.result.mbValue.toLocaleString('tr-TR')} g/kg</Text>
               {limitMax !== null ? (
                 <>
                   <Text style={styles.intro}>{t('mobile.aggMbLimit' as never, { max: limitMax.toLocaleString('tr-TR') } as never)}</Text>
-                  <Text style={[styles.verdict, mbState === 'above' && { color: '#B91C1C' }, mbState === 'edge' && { color: '#B45309' }, mbState === 'inside' && { color: '#166534' }]}>
+                  <Text style={[styles.verdict, mbState === 'above' && { color: semantic.danger }, mbState === 'edge' && { color: semantic.warning }, mbState === 'inside' && { color: semantic.success }]}>
                     {t(('mobile.agg' + { above: 'Above', edge: 'Edge', inside: 'Inside', below: 'Inside' }[mbState]) as never)}
                   </Text>
                 </>
@@ -145,8 +145,8 @@ export default function AggregateMb() {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500, lineHeight: 20 },
-  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
-  verdict: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite700, marginBottom: spacing.xs },
+  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted, lineHeight: 20 },
+  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },
+  verdict: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.textSoft, marginBottom: spacing.xs },
 });

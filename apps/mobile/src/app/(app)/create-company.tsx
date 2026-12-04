@@ -1,4 +1,4 @@
-import { colors, COMPANY_TYPES, fonts, fontSize, friendlyError, radius, spacing, translateFieldErrors } from '@betoniq/shared';
+﻿import { colors, COMPANY_TYPES, fonts, fontSize, friendlyError, radius, spacing, translateFieldErrors, semantic } from '@betoniq/shared';
 import { fieldErrors, onboardingSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -98,19 +98,19 @@ export default function CreateCompanyScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
-  label: { fontSize: fontSize.sm, fontWeight: '600', color: colors.graphite700 },
+  heading: { fontSize: fontSize.lg, fontFamily: fonts.display, color: semantic.text },
+  label: { fontSize: fontSize.sm, fontWeight: '600', color: semantic.textSoft },
   types: { flexDirection: 'row', gap: spacing.sm },
   type: {
     flex: 1,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.sm,
     alignItems: 'center',
   },
-  typeSelected: { borderColor: colors.amber500, backgroundColor: colors.amber100 },
-  typeText: { fontSize: fontSize.sm, color: colors.graphite700, fontWeight: '600', textAlign: 'center' },
-  typeTextSelected: { color: colors.graphite900 },
+  typeSelected: { borderColor: colors.amber500, backgroundColor: semantic.accentSoft },
+  typeText: { fontSize: fontSize.sm, color: semantic.textSoft, fontWeight: '600', textAlign: 'center' },
+  typeTextSelected: { color: semantic.text },
 });

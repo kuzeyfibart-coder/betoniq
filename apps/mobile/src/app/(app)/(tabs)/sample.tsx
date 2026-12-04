@@ -1,5 +1,5 @@
-import { roundSlump } from '@betoniq/calculations';
-import { colors, fonts, fontSize, spacing, friendlyError } from '@betoniq/shared';
+﻿import { roundSlump } from '@betoniq/calculations';
+import { colors, fonts, fontSize, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -287,17 +287,17 @@ export default function SampleScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: spacing.md },
-  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900, marginBottom: spacing.sm },
+  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text, marginBottom: spacing.sm },
   planRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
-  removeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.concrete300 },
-  removeText: { fontSize: fontSize.md, color: colors.concrete500 },
+  removeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: semantic.border },
+  removeText: { fontSize: fontSize.md, color: semantic.textMuted },
   chipRow: { flexGrow: 0, marginBottom: spacing.md },
   chipRowContent: { gap: spacing.sm, paddingRight: spacing.md },
-  chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: 8, backgroundColor: colors.white },
-  chipOn: { backgroundColor: colors.graphite900, borderColor: colors.graphite900 },
-  chipText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite700 },
-  chipTextOn: { color: colors.white },
-  recent: { paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.concrete200 },
-  recentNo: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  recentMeta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  chip: { borderWidth: 1, borderColor: semantic.border, borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: 8, backgroundColor: semantic.surface },
+  chipOn: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
+  chipText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.textSoft },
+  chipTextOn: { color: colors.graphite950 },
+  recent: { paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: semantic.border },
+  recentNo: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  recentMeta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
 });

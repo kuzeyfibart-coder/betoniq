@@ -1,8 +1,9 @@
-import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { OutlineText } from '@/components/outline-text';
 import { Button, Card, LoadingView, Notice, Screen } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
@@ -115,7 +116,7 @@ export default function SampleDetail() {
   return (
     <Screen underHeader>
       <View style={styles.head}>
-        <Text style={styles.no}>{sample.sample_no}</Text>
+        <OutlineText style={styles.no}>{sample.sample_no}</OutlineText>
         <Text style={styles.sub}>
           {formatDate(locale, sample.sampled_at, 'long')} · {t(`samples.status.${sample.status}` as never)}
         </Text>
@@ -216,24 +217,24 @@ function Item({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   head: { gap: 2 },
-  no: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
-  sub: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900 },
+  no: { fontFamily: fonts.display, fontSize: fontSize.xl },
+  sub: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text },
   item: { gap: 2 },
-  label: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
+  label: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
   value: { fontFamily: fonts.bodyMedium, fontSize: fontSize.md, color: semantic.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   cell: { width: '47%', gap: 2 },
-  big: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.graphite900 },
-  ageBox: { gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.concrete200 },
+  big: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.text },
+  ageBox: { gap: spacing.xs, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: semantic.border },
   ageHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ageTitle: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  ageDue: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  late: { color: '#B91C1C', fontFamily: fonts.bodySemibold },
+  ageTitle: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  ageDue: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  late: { color: semantic.danger, fontFamily: fonts.bodySemibold },
   spec: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  specName: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.graphite700 },
-  specVal: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900 },
-  specNone: { fontFamily: fonts.body, color: colors.concrete400 },
-  mean: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900, marginTop: spacing.xs, borderRadius: radius.sm },
+  specName: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textSoft },
+  specVal: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text },
+  specNone: { fontFamily: fonts.body, color: semantic.textMuted },
+  mean: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text, marginTop: spacing.xs, borderRadius: radius.sm },
   noteText: { fontFamily: fonts.body, fontSize: fontSize.md, color: semantic.text, lineHeight: 22 },
 });

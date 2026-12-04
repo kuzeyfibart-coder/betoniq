@@ -1,4 +1,4 @@
-import {
+﻿import {
   colors,
   companyTypeLabel,
   fonts,
@@ -10,6 +10,7 @@ import {
   spacing,
   translateAuthError,
   translateFieldErrors,
+  semantic,
 } from '@betoniq/shared';
 import { fieldErrors, profileUpdateSchema } from '@betoniq/validation';
 import Constants from 'expo-constants';
@@ -205,20 +206,20 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: fontSize.md, fontFamily: fonts.display, color: colors.graphite900 },
-  infoRow: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.concrete100 },
-  infoLabel: { fontSize: fontSize.xs, color: colors.concrete400, fontFamily: fonts.body },
+  section: { fontSize: fontSize.md, fontFamily: fonts.display, color: semantic.text },
+  infoRow: { gap: 2, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: semantic.border },
+  infoLabel: { fontSize: fontSize.xs, color: semantic.textMuted, fontFamily: fonts.body },
   langRow: { flexDirection: 'row', gap: spacing.sm },
   langOption: {
     flex: 1,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     alignItems: 'center',
   },
-  langOptionActive: { backgroundColor: colors.amber100, borderColor: colors.amber500 },
-  langText: { fontSize: fontSize.md, fontFamily: fonts.bodyMedium, color: colors.graphite800 },
-  langTextActive: { fontFamily: fonts.bodySemibold, color: colors.graphite900 },
-  infoValue: { fontSize: fontSize.md, color: colors.graphite900, fontFamily: fonts.bodySemibold },
+  langOptionActive: { backgroundColor: semantic.accentSoft, borderColor: colors.amber500 },
+  langText: { fontSize: fontSize.md, fontFamily: fonts.bodyMedium, color: semantic.text },
+  langTextActive: { fontFamily: fonts.bodySemibold, color: semantic.text },
+  infoValue: { fontSize: fontSize.md, color: semantic.text, fontFamily: fonts.bodySemibold },
 });

@@ -1,9 +1,10 @@
-import { colors, fonts, fontSize, formatDate, friendlyError, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, friendlyError, spacing, semantic } from '@betoniq/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/choice';
+import { OutlineText } from '@/components/outline-text';
 import { Button, Card, LoadingView, Notice, Screen, TextField } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
@@ -151,7 +152,7 @@ export default function QualityDetail() {
     <Screen underHeader>
       <View style={styles.head}>
         <Text style={styles.no}>{nc.nc_no}</Text>
-        <Text style={styles.title}>{nc.title}</Text>
+        <OutlineText style={styles.title}>{nc.title}</OutlineText>
         <Text style={styles.sub}>
           {formatDate(locale, nc.detected_at, 'long')} · {t(`quality.source.${nc.source_type}` as never)} · {t(`quality.severity.${nc.severity}` as never)}
         </Text>
@@ -230,17 +231,17 @@ export default function QualityDetail() {
 
 const styles = StyleSheet.create({
   head: { gap: 2 },
-  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.concrete500 },
-  title: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
-  sub: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500, lineHeight: 20 },
-  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900 },
-  body: { fontFamily: fonts.body, fontSize: fontSize.md, color: colors.graphite900, lineHeight: 22 },
-  link: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.amber600 },
-  action: { gap: 4, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.concrete200 },
-  actionText: { fontFamily: fonts.bodyMedium, fontSize: fontSize.md, color: colors.graphite900 },
+  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.textMuted },
+  title: { fontFamily: fonts.display, fontSize: fontSize.xl },
+  sub: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted, lineHeight: 20 },
+  section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text },
+  body: { fontFamily: fonts.body, fontSize: fontSize.md, color: semantic.text, lineHeight: 22 },
+  link: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.link },
+  action: { gap: 4, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: semantic.border },
+  actionText: { fontFamily: fonts.bodyMedium, fontSize: fontSize.md, color: semantic.text },
   btns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 4 },
-  btn: { minHeight: 40, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: 10, borderWidth: 1, borderColor: colors.concrete300, backgroundColor: colors.white },
+  btn: { minHeight: 40, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: 10, borderWidth: 1, borderColor: semantic.border, backgroundColor: semantic.surface },
   btnGhost: { borderColor: 'transparent', backgroundColor: 'transparent' },
-  btnText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900 },
-  btnTextGhost: { color: colors.concrete500 },
+  btnText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text },
+  btnTextGhost: { color: semantic.textMuted },
 });

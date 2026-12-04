@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,7 +13,7 @@ import { useI18n } from '@/providers/i18n-provider';
 type Row = { id: string; nc_no: string; title: string; severity: string; status: string; detected_at: string };
 type Filter = 'open' | 'all';
 
-const SEVERITY_COLOR: Record<string, string> = { minor: colors.concrete500, major: '#B45309', critical: '#B91C1C' };
+const SEVERITY_COLOR: Record<string, string> = { minor: colors.concrete500, major: semantic.warning, critical: semantic.danger };
 
 /** "DÖF": nonconformities, open ones first; opens the detail to follow the root cause and actions. */
 export default function QualityList() {
@@ -98,15 +98,15 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.sm },
   head: { gap: spacing.md, marginBottom: spacing.sm },
   spin: { marginTop: spacing.xl },
-  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: colors.concrete500 },
+  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: semantic.textMuted },
   card: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md, gap: 4 },
-  cardPressed: { backgroundColor: colors.concrete100 },
+  cardPressed: { backgroundColor: semantic.surfaceAlt },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
-  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  date: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  date: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
   title: { fontFamily: fonts.bodyMedium, fontSize: fontSize.md, color: semantic.text },
   badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
-  badge: { backgroundColor: colors.amber100, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.amber600 },
+  badge: { backgroundColor: semantic.accentSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.link },
   sev: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs },
 });

@@ -1,10 +1,11 @@
-import { colors, daysLeft, fonts, fontSize, radius, spacing } from '@betoniq/shared';
+﻿import { colors, daysLeft, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
 import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SetupGuide } from '@/components/setup-guide';
+import { OutlineText } from '@/components/outline-text';
 import { Button, Card, Notice, Screen, StrengthCurve } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { photos } from '@/lib/photos';
@@ -81,9 +82,9 @@ export default function DashboardScreen() {
           style={[StyleSheet.absoluteFill, styles.headerImage]}
         />
         <Text style={styles.overline}>{activeCompany?.display_name ?? activeCompany?.company_name}</Text>
-        <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit>
+        <OutlineText style={styles.greeting} numberOfLines={1}>
           {t('mobile.hello')}{name ? `, ${name}` : ''}
-        </Text>
+        </OutlineText>
         {activeCompany ? <Text style={styles.role}>{t(`roles.${activeCompany.role}`)}</Text> : null}
         {trialDays !== null ? (
           <View style={styles.pill}>
@@ -106,7 +107,7 @@ export default function DashboardScreen() {
       <SetupGuide />
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>{t('today.title')}</Text>
+        <OutlineText style={styles.sectionTitle}>{t('today.title')}</OutlineText>
       </View>
       <View style={styles.kpis}>
         {canLab || canSample ? (
@@ -139,7 +140,7 @@ export default function DashboardScreen() {
       </Card>
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>{t('mobile.moreTitle')}</Text>
+        <OutlineText style={styles.sectionTitle}>{t('mobile.moreTitle')}</OutlineText>
       </View>
       <View style={styles.modules}>
         {(
@@ -166,8 +167,8 @@ const styles = StyleSheet.create({
   header: { borderRadius: radius.lg, padding: spacing.xl, paddingBottom: spacing.xl + 36, gap: spacing.xs, overflow: 'hidden', backgroundColor: colors.graphite900 },
   headerImage: { borderRadius: radius.lg },
   overline: { color: colors.amber400, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
-  greeting: { color: colors.white, fontSize: fontSize.xl, fontFamily: fonts.display },
-  role: { color: colors.concrete300, fontSize: fontSize.sm, fontFamily: fonts.body },
+  greeting: { fontSize: fontSize.xl, fontFamily: fonts.display },
+  role: { color: semantic.textMuted, fontSize: fontSize.sm, fontFamily: fonts.body },
   pill: {
     marginTop: spacing.sm,
     alignSelf: 'flex-start',
@@ -182,18 +183,18 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lime400 },
   pillText: { color: colors.white, fontSize: fontSize.xs, fontFamily: fonts.bodyMedium },
   sectionHead: { gap: 4, marginTop: spacing.sm },
-  sectionTitle: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
+  sectionTitle: { fontSize: fontSize.xl, fontFamily: fonts.display },
   kpis: { flexDirection: 'row', gap: spacing.sm },
-  kpi: { flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.concrete200 },
-  kpiWarn: { borderColor: '#F59E0B', backgroundColor: '#FFFBEB' },
-  kpiBad: { borderColor: '#EF4444', backgroundColor: '#FEF2F2' },
-  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
-  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
-  modules: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.concrete200, overflow: 'hidden' },
+  kpi: { flex: 1, backgroundColor: semantic.surface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: semantic.border },
+  kpiWarn: { borderColor: '#F59E0B', backgroundColor: semantic.warningSoft },
+  kpiBad: { borderColor: '#EF4444', backgroundColor: semantic.dangerSoft },
+  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },
+  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
+  modules: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, overflow: 'hidden' },
   module: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
-  moduleBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.concrete200 },
-  modulePressed: { backgroundColor: colors.concrete100 },
-  moduleText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
-  moduleChevron: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.concrete400 },
-  sectionText: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.concrete500, lineHeight: 20 },
+  moduleBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: semantic.border },
+  modulePressed: { backgroundColor: semantic.surfaceAlt },
+  moduleText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.text },
+  moduleChevron: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.textMuted },
+  sectionText: { fontSize: fontSize.sm, fontFamily: fonts.body, color: semantic.textMuted, lineHeight: 20 },
 });

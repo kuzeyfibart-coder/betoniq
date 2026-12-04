@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -75,7 +75,7 @@ export default function SamplesHistory() {
           value={q}
           onChangeText={setQ}
           placeholder={t('mobile.historySearch')}
-          placeholderTextColor={colors.concrete400}
+          placeholderTextColor={semantic.textMuted}
           autoCorrect={false}
           returnKeyType="search"
           style={styles.search}
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   search: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     fontSize: fontSize.md,
@@ -146,16 +146,16 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: spacing.lg },
   list: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
   spin: { marginTop: spacing.xl },
-  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: colors.concrete500 },
+  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: semantic.textMuted },
   card: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md, gap: 4 },
-  cardPressed: { backgroundColor: colors.concrete100 },
+  cardPressed: { backgroundColor: semantic.surfaceAlt },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  date: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  meta: { fontFamily: fonts.bodyMedium, fontSize: fontSize.sm, color: colors.graphite700 },
-  metaLight: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  badge: { alignSelf: 'flex-start', backgroundColor: colors.amber100, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2, marginTop: 2 },
-  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.amber600 },
-  moreBtn: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.concrete300, backgroundColor: semantic.surface },
-  moreText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
+  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  date: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  meta: { fontFamily: fonts.bodyMedium, fontSize: fontSize.sm, color: semantic.textSoft },
+  metaLight: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  badge: { alignSelf: 'flex-start', backgroundColor: semantic.accentSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2, marginTop: 2 },
+  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.link },
+  moreBtn: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: semantic.border, backgroundColor: semantic.surface },
+  moreText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.text },
 });

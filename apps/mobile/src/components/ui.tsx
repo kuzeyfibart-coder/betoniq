@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
 import { createContext, useContext, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -19,6 +19,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
+
+import { BrandCube, BrandLoader } from './brand-cube';
+import { OutlineText } from './outline-text';
 
 /**
  * Full-height screen with safe areas, keyboard handling and scrolling.
@@ -153,7 +156,7 @@ export function PhotoBand({
         end={{ x: 1, y: 0.5 }}
         style={[StyleSheet.absoluteFill, styles.bandImage]}
       />
-      <Text style={styles.bandTitle}>{title}</Text>
+      <OutlineText style={styles.bandTitle}>{title}</OutlineText>
       {subtitle ? <Text style={styles.bandSubtitle}>{subtitle}</Text> : null}
       {badges && badges.length > 0 ? (
         <View style={styles.bandBadges}>
@@ -213,23 +216,20 @@ export function PhotoTile({
   );
 }
 
-const brandIcon = require('../../assets/images/icon.png') as number;
-
-/** Logo: app icon (cylinder specimen + strength line) and the BetonIQ word mark. */
+/** Logo: the spinning BetonIQ cube above the word mark. */
 export function Brand({ subtitle }: { subtitle?: string }) {
   return (
     <View style={styles.brand}>
-      <View style={styles.brandRow}>
-        <Image source={brandIcon} style={styles.brandMark} accessibilityIgnoresInvertColors />
-        <Text style={styles.brandText}>
-          Beton<Text style={styles.brandAccent}>IQ</Text>
-        </Text>
+      <View style={styles.brandCube}>
+        <BrandCube size={156} />
       </View>
+      <Text style={styles.brandText}>
+        Beton<Text style={styles.brandAccent}>IQ</Text>
+      </Text>
       {subtitle ? <Text style={styles.brandSubtitle}>{subtitle}</Text> : null}
     </View>
   );
 }
-
 const GlassContext = createContext(false);
 
 /** glass: translucent white card for sign-in screens, so the photo stays visible (as on the web). */
@@ -244,7 +244,7 @@ export function Card({ children, style, glass = false }: { children: ReactNode; 
 }
 
 export function Title({ children }: { children: ReactNode }) {
-  return <Text style={styles.title}>{children}</Text>;
+  return <OutlineText style={styles.title}>{children}</OutlineText>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {
@@ -292,9 +292,9 @@ export function TextField({ label, error, style, ...props }: FieldProps) {
   const glass = useContext(GlassContext);
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, glass && styles.labelGlass]}>{label}</Text>
       <TextInput
-        placeholderTextColor={colors.concrete400}
+        placeholderTextColor={glass ? colors.concrete400 : semantic.textMuted}
         accessibilityLabel={label}
         style={[styles.input, glass && styles.inputGlass, error ? styles.inputError : null, style]}
         {...props}
@@ -320,13 +320,9 @@ export function Badge({ children }: { children: ReactNode }) {
   );
 }
 
-export function LoadingView({ label }: { label?: string }) {
-  return (
-    <View style={styles.loading}>
-      <ActivityIndicator size="large" color={colors.amber500} />
-      {label ? <Text style={styles.muted}>{label}</Text> : null}
-    </View>
-  );
+/** Branded loading screen (cube + progress bar); fills on its own while data loads. */
+export function LoadingView(_props: { label?: string }) {
+  return <BrandLoader />;
 }
 
 const styles = StyleSheet.create({
@@ -346,7 +342,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-  inputGlass: { backgroundColor: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.9)' },
+  inputGlass: { backgroundColor: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.9)', color: colors.graphite900 },
+  labelGlass: { color: colors.graphite900 },
   heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 
   hero: { width: '100%', justifyContent: 'flex-end', overflow: 'hidden' },
@@ -413,8 +410,7 @@ const styles = StyleSheet.create({
   tileText: { color: colors.concrete200, fontSize: fontSize.sm, fontFamily: fonts.body, lineHeight: 20 },
 
   brand: { gap: spacing.xs, marginBottom: spacing.lg },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  brandMark: { width: 44, height: 44, borderRadius: 11 },
+  brandCube: { marginLeft: -14, marginBottom: -8 },
   brandText: { fontSize: fontSize.xxl, fontFamily: fonts.display, color: colors.white, letterSpacing: -0.3 },
   brandAccent: { color: colors.amber500 },
   brandSubtitle: { color: colors.amber400, fontSize: fontSize.md, fontFamily: fonts.bodyMedium },
@@ -439,52 +435,52 @@ const styles = StyleSheet.create({
   },
   button_primary: { backgroundColor: semantic.primary },
   button_primary_pressed: { backgroundColor: semantic.primaryPressed },
-  button_secondary: { backgroundColor: semantic.surface, borderWidth: 1, borderColor: colors.concrete300 },
-  button_secondary_pressed: { backgroundColor: colors.concrete100 },
+  button_secondary: { backgroundColor: semantic.surface, borderWidth: 1, borderColor: semantic.border },
+  button_secondary_pressed: { backgroundColor: semantic.surfacePressed },
   button_ghost: { backgroundColor: 'transparent' },
-  button_ghost_pressed: { backgroundColor: colors.concrete200 },
-  button_danger: { backgroundColor: semantic.surface, borderWidth: 1, borderColor: colors.danger600 },
-  button_danger_pressed: { backgroundColor: colors.danger100 },
+  button_ghost_pressed: { backgroundColor: semantic.surfacePressed },
+  button_danger: { backgroundColor: semantic.surface, borderWidth: 1, borderColor: semantic.danger },
+  button_danger_pressed: { backgroundColor: semantic.dangerSoft },
   buttonDisabled: { opacity: 0.55 },
   buttonText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold },
   buttonText_primary: { color: semantic.onPrimary },
   buttonText_secondary: { color: semantic.text },
-  buttonText_ghost: { color: colors.amber600 },
-  buttonText_danger: { color: colors.danger600 },
+  buttonText_ghost: { color: semantic.link },
+  buttonText_danger: { color: semantic.danger },
 
   field: { gap: spacing.xs },
   label: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: semantic.text },
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     fontSize: fontSize.md,
     fontFamily: fonts.body,
     color: semantic.text,
-    backgroundColor: semantic.surface,
+    backgroundColor: '#0B1B2C',
   },
-  inputError: { borderColor: colors.danger600 },
-  fieldError: { fontSize: fontSize.xs, color: colors.danger600 },
+  inputError: { borderColor: semantic.danger },
+  fieldError: { fontSize: fontSize.xs, color: semantic.danger },
 
   notice: { borderRadius: radius.md, padding: spacing.md, borderWidth: 1 },
-  notice_error: { backgroundColor: colors.danger100, borderColor: '#F3B5B5' },
-  notice_success: { backgroundColor: colors.success100, borderColor: '#A9DEC2' },
-  notice_info: { backgroundColor: colors.amber100, borderColor: '#A6E3E6' },
+  notice_error: { backgroundColor: semantic.dangerSoft, borderColor: '#5B2431' },
+  notice_success: { backgroundColor: semantic.successSoft, borderColor: '#1F5A44' },
+  notice_info: { backgroundColor: semantic.accentSoft, borderColor: '#1E5C6B' },
   noticeText: { fontSize: fontSize.sm, fontFamily: fonts.body, lineHeight: 20 },
-  noticeText_error: { color: '#8F2020' },
-  noticeText_success: { color: '#0F6B3F' },
-  noticeText_info: { color: colors.cyan600 },
+  noticeText_error: { color: '#FCA5A5' },
+  noticeText_success: { color: '#86EFAC' },
+  noticeText_info: { color: '#7FE3E3' },
 
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.amber100,
+    backgroundColor: semantic.accentSoft,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
   },
-  badgeText: { fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, color: colors.amber600 },
+  badgeText: { fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, color: semantic.link },
 
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: semantic.background },
 });

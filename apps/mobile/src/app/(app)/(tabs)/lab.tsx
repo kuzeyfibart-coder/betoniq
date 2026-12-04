@@ -1,5 +1,5 @@
-import { COMPRESSIVE_STRENGTH, calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
-import { colors, fonts, fontSize, radius, spacing, friendlyError } from '@betoniq/shared';
+﻿import { COMPRESSIVE_STRENGTH, calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
+import { colors, fonts, fontSize, radius, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -199,18 +199,18 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   age: { width: 52, height: 52, borderRadius: radius.lg, backgroundColor: colors.graphite900, alignItems: 'center', justifyContent: 'center' },
-  ageLate: { backgroundColor: '#B91C1C' },
-  ageToday: { backgroundColor: '#B45309' },
+  ageLate: { backgroundColor: semantic.danger },
+  ageToday: { backgroundColor: semantic.warning },
   ageNum: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.white, lineHeight: fontSize.lg + 2 },
   ageUnit: { fontFamily: fonts.body, fontSize: 10, color: colors.white },
-  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  meta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  no: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  meta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
   body: { marginTop: spacing.md, gap: spacing.xs },
   devices: { gap: spacing.xs, marginTop: spacing.sm },
-  deviceLabel: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
-  chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: radius.lg, paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
-  chipOn: { backgroundColor: colors.graphite900, borderColor: colors.graphite900 },
-  chipText: { fontFamily: fonts.body, fontSize: fontSize.md, color: colors.graphite900 },
-  chipTextOn: { color: colors.white },
-  mean: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.graphite900, marginVertical: spacing.sm },
+  deviceLabel: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
+  chip: { borderWidth: 1, borderColor: semantic.border, borderRadius: radius.lg, paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
+  chipOn: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
+  chipText: { fontFamily: fonts.body, fontSize: fontSize.md, color: semantic.text },
+  chipTextOn: { color: colors.graphite950 },
+  mean: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.text, marginVertical: spacing.sm },
 });

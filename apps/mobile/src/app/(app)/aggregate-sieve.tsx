@@ -193,10 +193,10 @@ export default function AggregateSieve() {
                     onChangeText={(v) => setMasses((p) => ({ ...p, [String(s)]: v }))}
                     keyboardType="decimal-pad"
                     placeholder="0"
-                    placeholderTextColor={colors.concrete400}
+                    placeholderTextColor={semantic.textMuted}
                     accessibilityLabel={`${fmt(s, 3)} mm`}
                   />
-                  <Text style={[styles.pass, bad && { color: '#B91C1C' }]}>{row ? fmt(row.passingPct) : '—'}</Text>
+                  <Text style={[styles.pass, bad && { color: semantic.danger }]}>{row ? fmt(row.passingPct) : '—'}</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel={t('aggregate.removeSieve')} onPress={() => setSieves((l) => l.filter((x) => x !== s))} style={styles.x}>
                     <Text style={styles.xText}>✕</Text>
                   </Pressable>
@@ -207,7 +207,7 @@ export default function AggregateSieve() {
                       {[stdRow ? `${t('mobile.aggLimitStd' as never)} ${range(stdRow)}` : null, ownRow ? `${t('mobile.aggLimitOwn' as never)} ${range(ownRow)}` : null].filter(Boolean).join(' · ')}
                     </Text>
                     {status ? (
-                      <Text style={[styles.statusText, status === 'inside' && { color: '#166534' }, status === 'edge' && { color: '#B45309' }, (status === 'below' || status === 'above') && { color: '#B91C1C' }]}>
+                      <Text style={[styles.statusText, status === 'inside' && { color: semantic.success }, status === 'edge' && { color: semantic.warning }, (status === 'below' || status === 'above') && { color: semantic.danger }]}>
                         {t(('mobile.agg' + { below: 'Below', above: 'Above', edge: 'Edge', inside: 'Inside' }[status]) as never)}
                       </Text>
                     ) : null}
@@ -239,12 +239,12 @@ export default function AggregateSieve() {
                 </View>
                 <View style={styles.kpi}>
                   <Text style={styles.kpiLabel}>{t('aggregate.massBalance')}</Text>
-                  <Text style={[styles.kpiValue, result.massBalanceWarning && { color: '#B45309' }]}>%{fmt(result.massBalancePct, 2)}</Text>
+                  <Text style={[styles.kpiValue, result.massBalanceWarning && { color: semantic.warning }]}>%{fmt(result.massBalancePct, 2)}</Text>
                 </View>
               </View>
               {result.massBalanceWarning ? <Notice tone="error">{t('aggregate.massBalanceWarning')}</Notice> : null}
               {overall ? (
-                <Text style={[styles.verdict, overall === 'nonconforming' && { color: '#B91C1C' }, overall === 'conforming' && { color: '#166534' }]}>
+                <Text style={[styles.verdict, overall === 'nonconforming' && { color: semantic.danger }, overall === 'conforming' && { color: semantic.success }]}>
                   {t('aggregate.legendStd')}: {t(`aggregate.conformity.${standard!.conformity}` as never)} · {t('aggregate.legendOwn')}: {t(`aggregate.conformity.${own!.conformity}` as never)}
                 </Text>
               ) : null}
@@ -276,17 +276,17 @@ export default function AggregateSieve() {
 }
 
 const styles = StyleSheet.create({
-  h: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
+  h: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hc: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.concrete500, includeFontPadding: false },
-  stdNote: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500, lineHeight: 18 },
+  hc: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.textMuted, includeFontPadding: false },
+  stdNote: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted, lineHeight: 18 },
   cell: { borderRadius: radius.md },
   limitLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, paddingLeft: 72, paddingBottom: 4 },
-  limitText: { flex: 1, fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
+  limitText: { flex: 1, fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
   statusText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md },
-  rowBad: { backgroundColor: '#FEF2F2' },
-  size: { width: 72, fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
+  rowBad: { backgroundColor: semantic.dangerSoft },
+  size: { width: 72, fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
   input: {
     flex: 1,
     height: 48,
@@ -298,16 +298,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     fontFamily: fonts.body,
     fontSize: fontSize.md,
-    color: colors.graphite900,
+    color: semantic.text,
     backgroundColor: semantic.surface,
   },
-  pass: { width: 72, textAlign: 'right', fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
+  pass: { width: 72, textAlign: 'right', fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.text },
   x: { width: 36, height: 48, alignItems: 'center', justifyContent: 'center' },
-  xText: { color: colors.concrete400, fontSize: fontSize.md },
+  xText: { color: semantic.textMuted, fontSize: fontSize.md },
   kpis: { flexDirection: 'row', gap: spacing.sm },
   kpi: { flex: 1, gap: 2 },
-  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
-  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.graphite900 },
-  verdict: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite700 },
-  warn: { fontFamily: fonts.body, fontSize: fontSize.xs, color: '#B45309' },
+  kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
+  kpiValue: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.text },
+  verdict: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.textSoft },
+  warn: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.warning },
 });

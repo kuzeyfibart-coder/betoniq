@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -104,7 +104,7 @@ export function PickerField({
             value={q}
             onChangeText={setQ}
             placeholder={t('mobile.pickerSearch')}
-            placeholderTextColor={colors.concrete400}
+            placeholderTextColor={semantic.textMuted}
             autoCapitalize="words"
             autoCorrect={false}
             returnKeyType="done"
@@ -156,25 +156,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     backgroundColor: semantic.surface,
   },
-  inputDisabled: { backgroundColor: colors.concrete100 },
+  inputDisabled: { backgroundColor: semantic.surfaceAlt },
   value: { flex: 1, fontSize: fontSize.md, fontFamily: fonts.body, color: semantic.text },
-  placeholder: { color: colors.concrete400 },
-  chevron: { fontSize: fontSize.md, color: colors.concrete500 },
+  placeholder: { color: semantic.textMuted },
+  chevron: { fontSize: fontSize.md, color: semantic.textMuted },
   sheet: { flex: 1, backgroundColor: semantic.background },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
   sheetTitle: { flex: 1, fontSize: fontSize.lg, fontFamily: fonts.display, color: semantic.text },
   closeBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  closeText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold, color: colors.amber600 },
+  closeText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold, color: semantic.link },
   search: {
     marginHorizontal: spacing.lg,
     minHeight: 48,
     borderWidth: 1,
-    borderColor: colors.concrete300,
+    borderColor: semantic.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     fontSize: fontSize.md,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     backgroundColor: semantic.surface,
   },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
-  header: { fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, color: colors.concrete500, textTransform: 'uppercase', marginTop: spacing.md, marginBottom: spacing.xs },
+  header: { fontSize: fontSize.xs, fontFamily: fonts.bodySemibold, color: semantic.textMuted, textTransform: 'uppercase', marginTop: spacing.md, marginBottom: spacing.xs },
   row: {
     minHeight: 52,
     flexDirection: 'row',
@@ -192,14 +192,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.concrete200,
+    borderBottomColor: semantic.border,
   },
-  rowOn: { backgroundColor: colors.amber100, borderRadius: radius.md },
-  rowAdd: { backgroundColor: colors.concrete100, borderRadius: radius.md, marginBottom: spacing.xs },
+  rowOn: { backgroundColor: semantic.accentSoft, borderRadius: radius.md },
+  rowAdd: { backgroundColor: semantic.surfaceAlt, borderRadius: radius.md, marginBottom: spacing.xs },
   rowText: { flex: 1, fontSize: fontSize.md, fontFamily: fonts.bodyMedium, color: semantic.text },
   rowTextOn: { fontFamily: fonts.bodySemibold },
-  addText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold, color: colors.amber600 },
-  clearText: { fontSize: fontSize.md, fontFamily: fonts.body, color: colors.danger600 },
-  tick: { fontSize: fontSize.md, color: colors.amber600 },
-  empty: { paddingVertical: spacing.xl, textAlign: 'center', fontFamily: fonts.body, color: colors.concrete500 },
+  addText: { fontSize: fontSize.md, fontFamily: fonts.bodySemibold, color: semantic.link },
+  clearText: { fontSize: fontSize.md, fontFamily: fonts.body, color: semantic.danger },
+  tick: { fontSize: fontSize.md, color: semantic.link },
+  empty: { paddingVertical: spacing.xl, textAlign: 'center', fontFamily: fonts.body, color: semantic.textMuted },
 });

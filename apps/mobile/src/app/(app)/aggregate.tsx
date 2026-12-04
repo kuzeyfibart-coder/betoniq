@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -95,18 +95,18 @@ const styles = StyleSheet.create({
   list: { padding: spacing.lg, gap: spacing.sm },
   head: { gap: spacing.sm, marginBottom: spacing.sm },
   actions: { gap: spacing.sm },
-  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500, lineHeight: 20 },
+  intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted, lineHeight: 20 },
   spin: { marginTop: spacing.xl },
-  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: colors.concrete500 },
+  empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: semantic.textMuted },
   card: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md, gap: 4 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-  name: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
-  badge: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 3, backgroundColor: colors.concrete100 },
-  badgeOk: { backgroundColor: '#DCFCE7' },
-  badgeBad: { backgroundColor: '#FEE2E2' },
-  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.graphite700 },
-  badgeTextOk: { color: '#166534' },
-  badgeTextBad: { color: '#991B1B' },
-  meta: { fontFamily: fonts.bodyMedium, fontSize: fontSize.sm, color: colors.graphite700 },
-  metaLight: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  name: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
+  badge: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 3, backgroundColor: semantic.surfaceAlt },
+  badgeOk: { backgroundColor: semantic.successSoft },
+  badgeBad: { backgroundColor: semantic.dangerSoft },
+  badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.textSoft },
+  badgeTextOk: { color: semantic.success },
+  badgeTextBad: { color: semantic.danger },
+  meta: { fontFamily: fonts.bodyMedium, fontSize: fontSize.sm, color: semantic.textSoft },
+  metaLight: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
 });

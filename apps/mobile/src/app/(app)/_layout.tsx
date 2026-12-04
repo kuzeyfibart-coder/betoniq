@@ -1,23 +1,36 @@
-import { semantic } from '@betoniq/shared';
+﻿import { fonts, semantic } from '@betoniq/shared';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { OutlineText } from '@/components/outline-text';
 import { LoadingView } from '@/components/ui';
 import { useCompany } from '@/providers/company-provider';
 import { useT } from '@/providers/i18n-provider';
+
+const screenOptions = {
+  contentStyle: { backgroundColor: semantic.background },
+  headerStyle: { backgroundColor: '#0D1B2A' },
+  headerTintColor: semantic.highlight,
+  headerShadowVisible: false,
+  headerTitle: ({ children }: { children: string }) => (
+    <OutlineText style={{ fontFamily: fonts.display, fontSize: 21 }} numberOfLines={1}>
+      {children}
+    </OutlineText>
+  ),
+} as const;
 
 /** Signed-in area: a company must be selected before the main tabs open. */
 export default function AppLayout() {
   const { activeCompany, loading, companies } = useCompany();
   const t = useT();
 
-  if (loading && companies.length === 0) return <LoadingView label={t('mobile.loadingCompanies')} />;
+  if (loading && companies.length === 0) return <LoadingView />;
 
   return (
     <>
-      {/* The signed-in screens are light: dark clock, battery and signal icons stay readable. */}
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.background } }}>
+      {/* The signed-in screens are dark: light clock, battery and signal icons stay readable. */}
+      <StatusBar style="light" />
+      <Stack screenOptions={{ ...screenOptions, headerShown: false }}>
         <Stack.Protected guard={!activeCompany}>
           <Stack.Screen name="select-company" />
           <Stack.Screen name="create-company" />

@@ -1,4 +1,4 @@
-import { colors, fonts, fontSize, radius, spacing } from '@betoniq/shared';
+﻿import { colors, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -128,20 +128,20 @@ export function SetupGuide() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.concrete200, padding: spacing.lg, gap: spacing.md },
+  card: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.lg, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headText: { flex: 1, gap: 2 },
-  title: { fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
-  subtitle: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.concrete500 },
+  title: { fontSize: fontSize.lg, fontFamily: fonts.display, color: semantic.text },
+  subtitle: { fontSize: fontSize.sm, fontFamily: fonts.body, color: semantic.textMuted },
   ring: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
-  ringText: { position: 'absolute', fontSize: fontSize.lg, fontFamily: fonts.display, color: colors.graphite900 },
-  ringTotal: { fontSize: fontSize.sm, fontFamily: fonts.bodyMedium, color: colors.concrete400 },
+  ringText: { position: 'absolute', fontSize: fontSize.lg, fontFamily: fonts.display, color: semantic.text },
+  ringTotal: { fontSize: fontSize.sm, fontFamily: fonts.bodyMedium, color: semantic.textMuted },
   list: { gap: spacing.sm },
   step: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 6 },
-  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.concrete300, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: semantic.border, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
   stepText: { flex: 1 },
-  stepTitle: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: colors.graphite900 },
-  stepTitleDone: { color: colors.concrete400, textDecorationLine: 'line-through' },
-  stepHint: { fontSize: fontSize.xs, fontFamily: fonts.body, color: colors.concrete500 },
+  stepTitle: { fontSize: fontSize.sm, fontFamily: fonts.bodySemibold, color: semantic.text },
+  stepTitleDone: { color: semantic.textMuted, textDecorationLine: 'line-through' },
+  stepHint: { fontSize: fontSize.xs, fontFamily: fonts.body, color: semantic.textMuted },
 });
