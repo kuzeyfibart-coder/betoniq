@@ -19,24 +19,6 @@ const num = (v: string): number | null => {
 };
 const isTime = (v: string) => v === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 
-function Chips({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
-  return (
-    <View style={styles.chips}>
-      {options.map((o) => (
-        <Pressable
-          key={o}
-          accessibilityRole="button"
-          accessibilityState={{ selected: value === o }}
-          onPress={() => onChange(value === o ? '' : o)}
-          style={[styles.chip, value === o && styles.chipOn]}
-        >
-          <Text style={[styles.chipText, value === o && styles.chipTextOn]}>{o}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
 /** One horizontally scrolling row, so a long list of saved names never grows the form downwards. */
 function ChipRow({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
   return (
@@ -202,14 +184,14 @@ export default function SampleScreen() {
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
 
       <Card>
-        <Text style={styles.section}>{t('samples.f.concreteClass')}</Text>
-        <Chips value={cls} options={CLASSES} onChange={setCls} />
-        <Text style={styles.section}>{t('samples.f.consistency')}</Text>
-        <Chips value={slumpClass} options={SLUMP} onChange={setSlumpClass} />
         <TextField label={t('samples.f.customer')} value={f.customer} onChangeText={set('customer')} autoComplete="off" />
         {customerChoices.length ? <ChipRow value={f.customer.trim()} options={customerChoices} onChange={set('customer')} /> : null}
         <TextField label={t('samples.f.site')} value={f.site} onChangeText={set('site')} autoComplete="off" />
         {siteChoices.length ? <ChipRow value={f.site.trim()} options={siteChoices} onChange={set('site')} /> : null}
+        <Text style={styles.section}>{t('samples.f.concreteClass')}</Text>
+        <ChipRow value={cls} options={CLASSES} onChange={setCls} />
+        <Text style={styles.section}>{t('samples.f.consistency')}</Text>
+        <ChipRow value={slumpClass} options={SLUMP} onChange={setSlumpClass} />
         <TextField label={t('samples.f.element')} value={f.element} onChangeText={set('element')} autoComplete="off" />
       </Card>
 
@@ -281,7 +263,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: spacing.md },
   section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900, marginBottom: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
   chipRow: { flexGrow: 0, marginBottom: spacing.md },
   chipRowContent: { gap: spacing.sm, paddingRight: spacing.md },
   chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: 8, backgroundColor: colors.white },
