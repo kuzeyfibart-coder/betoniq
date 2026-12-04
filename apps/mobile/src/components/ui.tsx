@@ -237,7 +237,7 @@ export function Card({ children, style, glass = false }: { children: ReactNode; 
   if (!glass) return <View style={[styles.card, style]}>{children}</View>;
   return (
     <View style={[styles.glass, style]}>
-      <LinearGradient colors={['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.72)']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(13,27,42,0.78)', 'rgba(13,27,42,0.92)']} style={StyleSheet.absoluteFill} />
       <GlassContext.Provider value>{children}</GlassContext.Provider>
     </View>
   );
@@ -294,7 +294,7 @@ export function TextField({ label, error, style, ...props }: FieldProps) {
     <View style={styles.field}>
       <Text style={[styles.label, glass && styles.labelGlass]}>{label}</Text>
       <TextInput
-        placeholderTextColor={glass ? colors.concrete400 : semantic.textMuted}
+        placeholderTextColor={semantic.textMuted}
         accessibilityLabel={label}
         style={[styles.input, glass && styles.inputGlass, error ? styles.inputError : null, style]}
         {...props}
@@ -338,12 +338,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
+    borderColor: 'rgba(33,196,196,0.4)',
     padding: spacing.lg,
     gap: spacing.md,
   },
-  inputGlass: { backgroundColor: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.9)', color: colors.graphite900 },
-  labelGlass: { color: colors.graphite900 },
+  inputGlass: { backgroundColor: 'rgba(10,24,40,0.7)', borderColor: 'rgba(33,196,196,0.45)', color: semantic.text },
+  labelGlass: { color: semantic.textSoft },
   heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 
   hero: { width: '100%', justifyContent: 'flex-end', overflow: 'hidden' },

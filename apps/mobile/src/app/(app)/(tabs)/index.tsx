@@ -82,9 +82,11 @@ export default function DashboardScreen() {
           style={[StyleSheet.absoluteFill, styles.headerImage]}
         />
         <Text style={styles.overline}>{activeCompany?.display_name ?? activeCompany?.company_name}</Text>
-        <OutlineText style={styles.greeting} numberOfLines={1}>
-          {t('mobile.hello')}{name ? `, ${name}` : ''}
-        </OutlineText>
+        {name ? (
+          <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {name}
+          </Text>
+        ) : null}
         {activeCompany ? <Text style={styles.role}>{t(`roles.${activeCompany.role}`)}</Text> : null}
         {trialDays !== null ? (
           <View style={styles.pill}>
@@ -167,7 +169,7 @@ const styles = StyleSheet.create({
   header: { borderRadius: radius.lg, padding: spacing.xl, paddingBottom: spacing.xl + 36, gap: spacing.xs, overflow: 'hidden', backgroundColor: colors.graphite900 },
   headerImage: { borderRadius: radius.lg },
   overline: { color: colors.amber400, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
-  greeting: { fontSize: fontSize.xl, fontFamily: fonts.display },
+  greeting: { fontSize: fontSize.xl, fontFamily: fonts.display, color: colors.amber500 },
   role: { color: semantic.textMuted, fontSize: fontSize.sm, fontFamily: fonts.body },
   pill: {
     marginTop: spacing.sm,
