@@ -7,6 +7,9 @@ import { createTranslator, type Locale, type MessageKey } from './index';
  * `%` placeholders in the database text become captured variables.
  */
 const PATTERNS: readonly { re: RegExp; key: MessageKey; vars?: readonly string[] }[] = [
+  { re: /^Kırım zamanı gelecekte olamaz/, key: 'serverErrors.testInFuture' },
+  { re: /^Bu kırım henüz vakti gelmedi/, key: 'serverErrors.testTooEarly' },
+  { re: /^Seçilen ekipman kullanımda değil/, key: 'serverErrors.deviceNotActive' },
   { re: /^Bu işlem için oturum açmanız gerekir/, key: 'serverErrors.signInRequired' },
   { re: /^Bu işlem için şirket yöneticisi olmanız gerekir/, key: 'serverErrors.adminRequired' },
   { re: /^Ekip yönetimi için Şirket Yöneticisi yetkisi gerekir/, key: 'serverErrors.adminRequired' },

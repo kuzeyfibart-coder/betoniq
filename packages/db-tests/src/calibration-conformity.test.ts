@@ -169,3 +169,14 @@ describe('approve_conformity', () => {
     expect(seen).toHaveLength(0);
   });
 });
+
+describe('test timing', () => {
+  it('rejects a crush entered too early or in the future, accepts it within tolerance', async () => {
+    const s = await sampleWithSpecimen(U.bob);
+    // planned: 2026-11-08T09:00Z (7 days after sampling); tolerance 8 hours
+    await expect(crush(U.bob, s, '2026-11-08T00:00:00Z', null)).rejects.toThrow(/henüz vakti gelmedi/);
+    await expect(crush(U.bob, s, '2030-01-01T00:00:00Z', null)).rejects.toThrow(/gelecekte/);
+    const rows = await crush(U.bob, s, '2026-11-08T02:00:00Z', null);
+    expect(rows[0]!.id).toBeTruthy();
+  });
+});

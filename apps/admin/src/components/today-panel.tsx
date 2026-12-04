@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { listAggregates, listTests } from '@/lib/aggregate';
+import { listDevices } from '@/lib/equipment';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
@@ -76,13 +77,15 @@ export async function TodayPanel() {
   const { today, now } = todayTr();
   const id = company.company_id;
 
-  const [pending, history, ncs, aggregates, aggTests, recent] = await Promise.all([
+  const equip = permissions.has('devices.manage') || lab || agg;
+  const [pending, history, ncs, aggregates, aggTests, recent, devices] = await Promise.all([
     lab || site ? listDueGroups(id, today) : Promise.resolve([]),
     lab || quality ? listForConformity(id, 365) : Promise.resolve([]),
     quality ? listNonconformities(id) : Promise.resolve([]),
     agg ? listAggregates(id) : Promise.resolve([]),
     agg ? listTests(id, { limit: 300 }) : Promise.resolve([]),
     site || quality ? listSamples(id, 1000, new Date(now - 7 * 86_400_000).toISOString()) : Promise.resolve([]),
+    equip ? listDevices(id, today) : Promise.resolve([]),
   ]);
 
   // Crushing: groups due today or earlier come straight from the database.
@@ -173,6 +176,21 @@ export async function TodayPanel() {
       tone: 'warning' as const,
     }));
 
+  // Equipment whose calibration is expired, expiring within 30 days, or missing
+  const equipItems: Item[] = (devices ?? [])
+    .filter((d) => d.status === 'active' && d.cal !== 'valid')
+    .sort((a, b) => (a.calibration_due_on ?? '').localeCompare(b.calibration_due_on ?? ''))
+    .map((d) => {
+      const date = d.calibration_due_on ? formatDate(locale, `${d.calibration_due_on}T12:00:00Z`, 'short') : '';
+      return {
+        key: `e-${d.id}`,
+        href: `/dashboard/laboratory/equipment/${d.id}`,
+        title: t(d.cal === 'expired' ? 'today.equipExpired' : d.cal === 'expiring' ? 'today.equipExpiring' : 'today.equipNone', { name: d.name, date }),
+        meta: t('today.equipMeta'),
+        tone: d.cal === 'expiring' ? ('warning' as const) : ('danger' as const),
+      };
+    });
+
   return (
     <section className="mb-8 space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -186,6 +204,7 @@ export async function TodayPanel() {
         {lab || site ? <List title={t('today.crushTitle')} items={crushItems} empty={t('today.crushEmpty')} /> : null}
         {lab || quality ? <List title={t('today.alertsTitle')} items={[...alertItems, ...slumpItems]} empty={t('today.alertsEmpty')} /> : null}
         {quality ? <List title={t('today.capaTitle')} items={ncItems} empty={t('today.capaEmpty')} /> : null}
+        {equip ? <List title={t('today.equipTitle')} items={equipItems} empty={t('today.equipEmpty')} /> : null}
         {agg ? <List title={t('today.aggTitle')} items={aggItems} empty={t('today.aggEmpty')} /> : null}
         {!lab && !quality && site ? <List title={t('today.slumpTitle')} items={slumpItems} empty={t('today.alertsEmpty')} /> : null}
       </div>

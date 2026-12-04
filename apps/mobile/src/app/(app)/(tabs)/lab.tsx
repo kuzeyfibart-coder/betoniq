@@ -9,6 +9,7 @@ import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
 type Spec = { id: string; sample_id: string; specimen_no: number; specimen_type: string; planned_test_age_days: number | null };
+type Device = { id: string; name: string; dueOn: string | null };
 type Group = { key: string; sampleId: string; sampleNo: string; age: number; due: string; label: string; specs: Spec[] };
 
 const num = (v: string): number | null => {
@@ -26,6 +27,8 @@ export default function LabScreen() {
   const [open, setOpen] = useState<string | null>(null);
   const [loads, setLoads] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [deviceId, setDeviceId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
 
   const fetchGroups = useCallback(async (): Promise<Group[]> => {
@@ -59,6 +62,18 @@ export default function LabScreen() {
       alive = false;
     };
   }, [fetchGroups]);
+  useEffect(() => {
+    if (!activeCompany) return;
+    requireSupabase()
+      .from('devices')
+      .select('id, name, calibration_due_on')
+      .eq('company_id', activeCompany.company_id)
+      .eq('device_type', 'compression_machine')
+      .eq('status', 'active')
+      .is('deleted_at', null)
+      .order('name')
+      .then(({ data }) => setDevices((data ?? []).map((d) => ({ id: d.id, name: d.name, dueOn: d.calibration_due_on }))));
+  }, [activeCompany]);
   const [today] = useState(() => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10));
 
   if (!permissions.has('lab.write')) {
@@ -92,6 +107,7 @@ export default function LabScreen() {
       p_method: COMPRESSIVE_STRENGTH.method,
       p_version: COMPRESSIVE_STRENGTH.version,
       p_results: results,
+      ...(deviceId ? { p_device_id: deviceId } : {}),
     });
     setBusy(false);
     if (error) return setMsg({ tone: 'error', text: friendlyError(error.message, locale) });
@@ -149,6 +165,23 @@ export default function LabScreen() {
                     keyboardType="decimal-pad"
                   />
                 ))}
+                {devices.length > 0 ? (
+                  <View style={styles.devices}>
+                    <Text style={styles.deviceLabel}>{t('labTests.equipment' as never)}</Text>
+                    {[{ id: '', name: t('labTests.noEquipment' as never), dueOn: null as string | null }, ...devices].map((d) => {
+                      const expired = d.id !== '' && (!d.dueOn || d.dueOn < today);
+                      const on = (deviceId ?? '') === d.id;
+                      return (
+                        <Pressable key={d.id || 'none'} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => setDeviceId(d.id || null)} style={[styles.chip, on ? styles.chipOn : null]}>
+                          <Text style={[styles.chipText, on ? styles.chipTextOn : null]}>
+                            {d.name}
+                            {expired ? ` — ${t('labTests.expiredShort' as never)}` : ''}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
                 <Text style={styles.mean}>
                   {t('samples.mean')}: {mean !== null ? `${mean.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR')} MPa` : '—'}
                 </Text>
@@ -173,5 +206,11 @@ const styles = StyleSheet.create({
   no: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
   meta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
   body: { marginTop: spacing.md, gap: spacing.xs },
+  devices: { gap: spacing.xs, marginTop: spacing.sm },
+  deviceLabel: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500 },
+  chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: radius.lg, paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
+  chipOn: { backgroundColor: colors.graphite900, borderColor: colors.graphite900 },
+  chipText: { fontFamily: fonts.body, fontSize: fontSize.md, color: colors.graphite900 },
+  chipTextOn: { color: colors.white },
   mean: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.graphite900, marginVertical: spacing.sm },
 });
