@@ -1,4 +1,4 @@
-﻿import { colors, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
+import { colors, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -25,7 +25,7 @@ function Ring({ done, total }: { done: number; total: number }) {
           cx="32"
           cy="32"
           r={r}
-          stroke={pct === 1 ? colors.lime400 : colors.amber500}
+          stroke={pct === 1 ? semantic.highlight : colors.amber500}
           strokeWidth={6}
           fill="none"
           strokeLinecap="round"

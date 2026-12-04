@@ -1,4 +1,4 @@
-﻿import { fonts, semantic } from '@betoniq/shared';
+import { fonts, semantic } from '@betoniq/shared';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -9,7 +9,7 @@ import { useT } from '@/providers/i18n-provider';
 
 const screenOptions = {
   contentStyle: { backgroundColor: semantic.background },
-  headerStyle: { backgroundColor: '#0D1B2A' },
+  headerStyle: { backgroundColor: '#0C1B21' },
   headerTintColor: semantic.highlight,
   headerShadowVisible: false,
   headerTitle: ({ children }: { children: string }) => (

@@ -6,7 +6,7 @@ import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 type IconProps = { size?: number; color?: string };
 
-function Frame({ size = 22, color = '#21C4C4', children }: IconProps & { children: (c: string) => React.ReactNode }) {
+function Frame({ size = 22, color = '#06BCB3', children }: IconProps & { children: (c: string) => React.ReactNode }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       {children(color)}
@@ -66,10 +66,10 @@ export const Icons = {
   arrowRight: (p: IconProps) => <Frame {...p}>{() => <Path d="M5 12h14M13 6l6 6-6 6" />}</Frame>,
 };
 
-const NAVY = '#0D1B2A';
+const NAVY = '#0C1B21';
 const NAVY_SOFT = '#1B3A5C';
-const CYAN = '#21C4C4';
-const LIME = '#C8F04A';
+const CYAN = '#06BCB3';
+const LIME = '#E6D787';
 const ICE = '#DBE5EC';
 
 /** Ready-mix truck with a striped drum (empty states). */

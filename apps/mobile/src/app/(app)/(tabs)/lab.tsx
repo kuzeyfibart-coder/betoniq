@@ -1,4 +1,4 @@
-﻿import { COMPRESSIVE_STRENGTH, calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
+import { COMPRESSIVE_STRENGTH, calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
 import { colors, fonts, fontSize, radius, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -201,8 +201,8 @@ const styles = StyleSheet.create({
   age: { width: 52, height: 52, borderRadius: radius.lg, backgroundColor: colors.graphite900, alignItems: 'center', justifyContent: 'center' },
   ageLate: { backgroundColor: semantic.danger },
   ageToday: { backgroundColor: semantic.warning },
-  ageNum: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.white, lineHeight: fontSize.lg + 2 },
-  ageUnit: { fontFamily: fonts.body, fontSize: 10, color: colors.white },
+  ageNum: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.text, lineHeight: fontSize.lg + 2 },
+  ageUnit: { fontFamily: fonts.body, fontSize: 10, color: semantic.text },
   no: { fontFamily: fonts.display, fontSize: fontSize.md, color: semantic.text },
   meta: { fontFamily: fonts.body, fontSize: fontSize.sm, color: semantic.textMuted },
   body: { marginTop: spacing.md, gap: spacing.xs },

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * BetonIQ design tokens - Yön C "Mühendislik Zekâsı":
  * gece mavisi (navy) chrome, camgöbeği (cyan) interaction, limon (lime) for
  * highlighted data, buz (ice) surfaces. Shared by the Android app
@@ -22,8 +22,8 @@ export const colors = {
 
   // interaction (legacy name "amber"): 600 is AA-contrast text on white
   amber600: '#0F7C80',
-  amber500: '#21C4C4',
-  amber400: '#3FD2D2',
+  amber500: '#06BCB3',
+  amber400: '#2FD3CA',
   amber100: '#E1F4F6',
 
   // aliases for new code
@@ -55,22 +55,22 @@ export const fonts = {
  * (The web dashboard keeps its own light CSS variables.)
  */
 export const semantic = {
-  background: '#15293F',
-  surface: '#1D3652',
-  surfaceAlt: '#274767',
-  surfacePressed: '#2F5278',
-  border: '#3A5D80',
-  text: '#F1F7FA',
-  textSoft: '#C4D6E3',
-  textMuted: '#93AABD',
+  background: '#14262E',
+  surface: '#1E3641',
+  surfaceAlt: '#27444F',
+  surfacePressed: '#304C5A',
+  border: '#3D5E6B',
+  text: '#A6E0DA',
+  textSoft: '#86BDB9',
+  textMuted: '#6E9A9C',
   link: colors.amber400,
-  accentSoft: '#14495A',
+  accentSoft: '#0F4A4A',
   primary: colors.amber500,
   primaryPressed: colors.amber400,
   onPrimary: colors.graphite950,
   chrome: colors.graphite900,
   onChrome: colors.concrete100,
-  highlight: colors.lime400,
+  highlight: '#E6D787',
   danger: '#F87171',
   success: '#4ADE80',
   warning: '#FBBF24',

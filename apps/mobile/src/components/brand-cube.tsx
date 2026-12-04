@@ -1,4 +1,4 @@
-﻿import { colors, fonts, semantic, spacing } from '@betoniq/shared';
+import { colors, fonts, semantic, spacing } from '@betoniq/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
@@ -19,12 +19,12 @@ const VERTS: V3[] = [
 
 /** Face vertex indices (counter-clockwise seen from outside) with outward normal and base colour. */
 const FACES: { v: [number, number, number, number]; n: V3; color: [number, number, number] }[] = [
-  { v: [1, 5, 6, 2], n: [1, 0, 0], color: [33, 196, 196] }, // +X cyan
-  { v: [4, 0, 3, 7], n: [-1, 0, 0], color: [33, 196, 196] }, // -X cyan
-  { v: [3, 2, 6, 7], n: [0, 1, 0], color: [200, 240, 74] }, // +Y lime
-  { v: [4, 5, 1, 0], n: [0, -1, 0], color: [200, 240, 74] }, // -Y lime
-  { v: [5, 4, 7, 6], n: [0, 0, 1], color: [30, 168, 176] }, // +Z deep teal
-  { v: [0, 1, 2, 3], n: [0, 0, -1], color: [30, 168, 176] }, // -Z deep teal
+  { v: [1, 5, 6, 2], n: [1, 0, 0], color: [6, 188, 179] }, // +X cyan
+  { v: [4, 0, 3, 7], n: [-1, 0, 0], color: [6, 188, 179] }, // -X cyan
+  { v: [3, 2, 6, 7], n: [0, 1, 0], color: [230, 215, 135] }, // +Y gold
+  { v: [4, 5, 1, 0], n: [0, -1, 0], color: [230, 215, 135] }, // -Y gold
+  { v: [5, 4, 7, 6], n: [0, 0, 1], color: [4, 130, 128] }, // +Z deep teal
+  { v: [0, 1, 2, 3], n: [0, 0, -1], color: [4, 130, 128] }, // -Z deep teal
 ];
 
 const LIGHT: V3 = norm([-0.5, -0.75, -0.55]);
@@ -123,9 +123,9 @@ export function BrandCube({ size = 180 }: { size?: number }) {
       <Svg width={view} height={view} viewBox={`0 0 ${view} ${view}`}>
         <Defs>
           <RadialGradient id="cubeGlow" cx="50%" cy="48%" r="50%">
-            <Stop offset="0" stopColor="#21C4C4" stopOpacity="0.38" />
-            <Stop offset="0.6" stopColor="#21C4C4" stopOpacity="0.08" />
-            <Stop offset="1" stopColor="#21C4C4" stopOpacity="0" />
+            <Stop offset="0" stopColor="#06BCB3" stopOpacity="0.38" />
+            <Stop offset="0.6" stopColor="#06BCB3" stopOpacity="0.08" />
+            <Stop offset="1" stopColor="#06BCB3" stopOpacity="0" />
           </RadialGradient>
         </Defs>
         <Circle cx={half} cy={half * 0.95} r={half * 0.98} fill="url(#cubeGlow)" />
@@ -139,7 +139,7 @@ export function BrandCube({ size = 180 }: { size?: number }) {
         {faces.map(({ f, inset, lit }, i) => {
           const k = 0.4 + lit * 0.85;
           return (
-            <Polygon key={`i${i}`} points={pts(inset)} fill={rgb(f.color, k)} stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={0.8} strokeLinejoin="round" />
+            <Polygon key={`i${i}`} points={pts(inset)} fill={rgb(f.color, k)} stroke="#A6E0DA" strokeOpacity={0.35} strokeWidth={0.8} strokeLinejoin="round" />
           );
         })}
       </Svg>
@@ -170,7 +170,7 @@ export function BrandLoader({ progress }: { progress?: number }) {
 
   return (
     <View style={styles.loader}>
-      <LinearGradient colors={['#0D1B2A', '#08121D']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#0C1B21', '#071217']} style={StyleSheet.absoluteFill} />
       <BrandCube size={240} />
       <Text style={styles.word}>
         Beton<Text style={styles.wordAccent}>IQ</Text>
@@ -185,9 +185,9 @@ export function BrandLoader({ progress }: { progress?: number }) {
 }
 
 const styles = StyleSheet.create({
-  loader: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, backgroundColor: '#08121D' },
-  word: { fontFamily: fonts.display, fontSize: 36, color: colors.white, letterSpacing: -0.4 },
+  loader: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, backgroundColor: '#071217' },
+  word: { fontFamily: fonts.display, fontSize: 36, color: semantic.text, letterSpacing: -0.4 },
   wordAccent: { color: colors.amber500 },
-  track: { width: 220, height: 8, borderRadius: 4, backgroundColor: '#16304B', overflow: 'hidden', marginTop: spacing.sm },
+  track: { width: 220, height: 8, borderRadius: 4, backgroundColor: '#213C46', overflow: 'hidden', marginTop: spacing.sm },
   fill: { height: 8, borderRadius: 4, overflow: 'hidden' },
 });

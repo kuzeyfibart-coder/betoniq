@@ -1,4 +1,4 @@
-﻿import { colors, daysLeft, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
+import { colors, daysLeft, fonts, fontSize, radius, spacing, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
@@ -6,7 +6,7 @@ import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { SetupGuide } from '@/components/setup-guide';
 import { OutlineText } from '@/components/outline-text';
-import { Button, Card, Notice, Screen, StrengthCurve } from '@/components/ui';
+import { Notice, Screen, StrengthCurve } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { photos } from '@/lib/photos';
 import { useAuth } from '@/providers/auth-provider';
@@ -76,7 +76,7 @@ export default function DashboardScreen() {
     <Screen>
       <ImageBackground source={photos.pourRebar} resizeMode="cover" style={styles.header} imageStyle={styles.headerImage}>
         <LinearGradient
-          colors={['rgba(8,18,29,0.97)', 'rgba(8,18,29,0.80)', 'rgba(8,18,29,0.35)']}
+          colors={['rgba(7,18,23,0.97)', 'rgba(7,18,23,0.80)', 'rgba(7,18,23,0.35)']}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={[StyleSheet.absoluteFill, styles.headerImage]}
@@ -101,9 +101,6 @@ export default function DashboardScreen() {
         <Notice tone="error">{t('mobile.readOnlyNotice')}</Notice>
       ) : trialDays !== null && trialDays <= 7 ? (
         <Notice tone="info">{t('banner.trialEndsIn', { days: trialDays })}</Notice>
-      ) : null}
-      {activeCompany?.role === 'company_admin' && subscription ? (
-        <Button label={t('nav.subscription')} variant="secondary" onPress={() => router.push('/subscription')} />
       ) : null}
 
       <SetupGuide />
@@ -131,15 +128,6 @@ export default function DashboardScreen() {
           </Pressable>
         ) : null}
       </View>
-
-      <Card>
-        {canSample ? <Button label={t('mobile.sampleTab')} onPress={() => router.push('/sample')} /> : null}
-        {canLab ? (
-          <View style={{ marginTop: canSample ? spacing.sm : 0 }}>
-            <Button label={t('mobile.labTab')} variant="secondary" onPress={() => router.push('/lab')} />
-          </View>
-        ) : null}
-      </Card>
 
       <View style={styles.sectionHead}>
         <OutlineText style={styles.sectionTitle}>{t('mobile.moreTitle')}</OutlineText>
@@ -177,13 +165,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + 2,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(166,224,218,0.12)',
     borderRadius: 999,
     paddingHorizontal: spacing.md,
     paddingVertical: 4,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lime400 },
-  pillText: { color: colors.white, fontSize: fontSize.xs, fontFamily: fonts.bodyMedium },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: semantic.highlight },
+  pillText: { color: semantic.text, fontSize: fontSize.xs, fontFamily: fonts.bodyMedium },
   sectionHead: { gap: 4, marginTop: spacing.sm },
   sectionTitle: { fontSize: fontSize.xl, fontFamily: fonts.display },
   kpis: { flexDirection: 'row', gap: spacing.sm },

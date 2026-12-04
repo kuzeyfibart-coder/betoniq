@@ -1,4 +1,4 @@
-﻿import { colors, fonts, semantic, spacing } from '@betoniq/shared';
+import { colors, fonts, semantic, spacing } from '@betoniq/shared';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
@@ -74,7 +74,7 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab }: Bottom
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <LinearGradient colors={['#12304A', '#0B1D31']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#1A3640', '#0E1F26']} style={StyleSheet.absoluteFill} />
       <View style={styles.edge} />
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]!;
@@ -99,12 +99,12 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab }: Bottom
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', paddingTop: 10, paddingHorizontal: spacing.sm, backgroundColor: '#0B1D31', overflow: 'hidden' },
+  bar: { flexDirection: 'row', paddingTop: 10, paddingHorizontal: spacing.sm, backgroundColor: '#0E1F26', overflow: 'hidden' },
   edge: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, backgroundColor: colors.amber500, opacity: 0.55 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   itemInner: { alignItems: 'center', gap: 3 },
   glow: { width: 54, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  glowOn: { backgroundColor: 'rgba(200,240,74,0.16)', borderWidth: 1, borderColor: 'rgba(200,240,74,0.55)', },
+  glowOn: { backgroundColor: 'rgba(230,215,135,0.16)', borderWidth: 1, borderColor: 'rgba(230,215,135,0.55)', },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12 },
   labelOn: { fontFamily: fonts.bodySemibold },
   marker: { position: 'absolute', top: -10, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: semantic.highlight },
