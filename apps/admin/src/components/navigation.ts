@@ -46,6 +46,11 @@ export const NAVIGATION: NavSection[] = [
       { label: 'nav.crushing', href: '/dashboard/laboratory', icon: 'lab', anyOf: ['lab.write', 'lab.approve'] },
       { label: 'nav.tests', href: '/dashboard/laboratory/tests', icon: 'sieve', anyOf: ['aggregate.write', 'lab.approve'] },
       { label: 'aggregate.nav.aggregates', href: '/dashboard/aggregate', icon: 'aggregate', exact: true, anyOf: ['aggregate.write', 'lab.approve'] },
+    ],
+  },
+  {
+    title: 'nav.resources',
+    items: [
       { label: 'nav.equipment', href: '/dashboard/laboratory/equipment', icon: 'settings', anyOf: ['devices.manage', 'lab.write', 'aggregate.write', 'lab.approve'] },
     ],
   },
@@ -55,9 +60,12 @@ export const NAVIGATION: NavSection[] = [
       { label: 'nav.conformity', href: '/dashboard/conformity', icon: 'check', anyOf: ['lab.approve', 'quality.write', 'reports.run'] },
       { label: 'nav.strength', href: '/dashboard/strength', icon: 'report', anyOf: ['lab.approve', 'quality.write', 'reports.run', 'lab.write'] },
       { label: 'nav.quality', href: '/dashboard/quality', icon: 'quality', anyOf: ['quality.write'] },
-      { label: 'nav.reports', href: '/dashboard/reports', icon: 'report', anyOf: ['reports.run', 'reports.manage', 'lab.approve'] },
       { label: 'nav.ebis', href: '/dashboard/ebis', icon: 'ebis', anyOf: ['ebis.write'] },
     ],
+  },
+  {
+    title: 'nav.reporting',
+    items: [{ label: 'nav.reports', href: '/dashboard/reports', icon: 'report', anyOf: ['reports.run', 'reports.manage', 'lab.approve'] }],
   },
   {
     title: 'nav.management',
