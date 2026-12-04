@@ -51,7 +51,25 @@ export default function DashboardScreen() {
   }, [fetchToday]);
   const t = useT();
   const trialDays = subscription?.status === 'trialing' ? daysLeft(subscription.trial_ends_at) : null;
-  const name = (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email ?? '';
+  const userId = session?.user.id;
+  const [profileName, setProfileName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    requireSupabase()
+      .from('profiles')
+      .select('full_name')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setProfileName(data?.full_name?.trim() || null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+  const name =
+    profileName ?? (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email ?? '';
 
   return (
     <Screen>
