@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tip denetimi
+        run: npm run typecheck
+      - name: Testler (hesaplar, dogrulama, veritabani kurallari)
+        run: npm run test
+      - name: Web paneli derlemesi
+        run: npm run build:admin
+        env:
+          # Herkese acik, sahte degerler: derleme gercek projeye baglanmaz.
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      # Bilinen eski lint hatalari (React derleyici kurallari) temizlenene kadar
+      # bu adim sonucu bildirir ama CI'yi kirmaz. Temizlenince continue-on-error kaldirilir.
+      - name: Lint (bilgi amacli)
+        run: npm run lint
+        continue-on-error: true

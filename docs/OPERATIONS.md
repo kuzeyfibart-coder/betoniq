@@ -96,7 +96,32 @@ update public.companies set status = 'suspended' where id = '<şirket-id>';  -- 
 
 Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engellidir).
 
-## 7. Yayına hazırlık kontrol listesi
+## 7. Yedekleme ve geri dönüş
+
+- Supabase **Free planda otomatik yedek yoktur**. Canlı proje Pro plana geçirilince günlük yedek (7 gün) otomatik başlar; ek olarak **Point-in-Time Recovery** (Dashboard > Database > Backups) açılması önerilir: müşteri verisi kalite kaydıdır, "dün sabahki hale dön" ihtiyacı doğabilir.
+- Geri yükleme: Dashboard > Database > Backups > ilgili yedek/zaman > Restore. Geri yükleme sırasında proje kısa süre kapanır; önce kullanıcılara haber verin.
+- **Dosyalar (fotoğraf, belge, logo) veritabanı yedeğine dahil değildir.** Storage nesneleri ayrı yedeklenmelidir (aylık elle indirme veya Pro planda S3 uyumlu yedek betiği). Canlıya geçmeden bu karar verilmeli.
+- Kayıtlar hiçbir zaman kalıcı silinmediği için en yaygın kaza (yanlış silme) zaten engellidir; yedek asıl olarak sağlayıcı arızası ve hatalı migration içindir.
+- **Geri dönüş provası:** canlıya çıkmadan önce bir kez yedeği ayrı bir test projesine geri yükleyip uygulamanın açıldığını doğrulayın. Denenmemiş yedek, yedek sayılmaz.
+- Hatalı migration için: migration'lar yalnızca ileri gider; düzeltmek için yeni bir düzeltme migration'ı yazılır. Riskli migration'dan önce Dashboard'dan elle yedek alın.
+
+## 8. İzleme ve hata takibi
+
+Şu an kodda hata izleme servisi **yok**. Canlıdan önce:
+
+- [ ] **Hata takibi:** Sentry (mobil için `sentry-expo` / `@sentry/react-native`, web için `@sentry/nextjs`). Kişisel veri göndermeyin (`sendDefaultPii: false`); beton verisi ve e-posta hata raporlarına karışmamalı. Not: mobil için geliştirme derlemesi (EAS) gerekir, Expo Go'da yerel kodlu SDK tam çalışmaz.
+- [ ] **Erişilebilirlik izleme:** UptimeRobot / Better Stack ile `https://betoniq.kuzeyfibart.com` için 5 dakikalık kontrol; kesintide e-posta/SMS.
+- [ ] **Supabase panelleri:** Reports > Database (CPU, bağlantı, disk) ve Auth/API hata oranı; disk %80'i geçerse uyarı e-postası açın.
+- [ ] **E-posta teslimi:** Resend panelinde bounce/şikayet oranı; davet ve şifre sıfırlama e-postaları ulaşmıyorsa ilk bakılacak yer.
+- Elle bakılabilecek günlükler: Edge Functions logları (bölüm 2), `private.subscription_notices` (bölüm 5), `audit_logs`.
+
+## 9. Sürekli doğrulama (CI)
+
+`.github/workflows/ci.yml` her push ve çekme isteğinde tip denetimi, tüm testleri (hesaplar, doğrulama, veritabanı kuralları) ve web derlemesini çalıştırır. Lint adımı bilgi amaçlıdır: React derleyici kurallarından gelen eski hatalar (render sırasında `Date.now()`, efekt içinde `setState`, ref okuma) temizlenince `continue-on-error` satırı silinip zorunlu yapılır.
+
+Depo henüz bir GitHub uzak deposuna bağlı değil; bağlanınca CI kendiliğinden çalışır. Ayrıca depo bağlandığında `main` dalını korumalı yapın (CI yeşil olmadan birleştirme yok).
+
+## 10. Yayına hazırlık kontrol listesi
 
 - [x] SMTP (bölüm 3) ve şablonlar
 - [x] Turnstile (bölüm 4)
@@ -104,4 +129,10 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 - [ ] Yasal metinlerin hukukçu incelemesi (sayfalardaki "Taslak" notu inceleme sonrası kaldırılır)
 - [ ] `destek@kuzeyfibart.com` posta kutusu (veya yönlendirmesi)
 - [ ] Web panelinin `betoniq.kuzeyfibart.com` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
-- [ ] Ayrı canlı Supabase projesi + Supabase ücretli plan (yedekleme)
+- [ ] Ayrı canlı Supabase projesi + Supabase ücretli plan (yedekleme, bölüm 7) ve geri dönüş provası
+- [ ] Hata takibi ve erişilebilirlik izleme (bölüm 8)
+- [ ] GitHub deposu + CI (bölüm 9)
+- [ ] Ödeme: mağaza abonelikleri (Google Play Billing / App Store) ve RevenueCat benzeri doğrulama (M03); mağaza hesapları
+- [ ] Standartlara dayalı hesapların (dayanım, uygunluk, MB varsayılanı 1,5 g/kg) alanında bir beton/kalite uzmanınca onayı
+- [ ] Mağaza gereklilikleri: gizlilik politikası URL'si, hesap silme (hazır), veri güvenliği formu, ekran görüntüleri
+- [ ] iOS derlemesi (Apple Developer hesabı, EAS) ve push bildirimleri için geliştirme derlemesi + FCM/APNs
