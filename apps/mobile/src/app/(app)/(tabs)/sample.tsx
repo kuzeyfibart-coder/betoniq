@@ -1,7 +1,7 @@
 import { roundSlump } from '@betoniq/calculations';
 import { colors, fonts, fontSize, spacing, friendlyError } from '@betoniq/shared';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
@@ -34,6 +34,25 @@ function Chips({ value, options, onChange }: { value: string; options: string[];
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** One horizontally scrolling row, so a long list of saved names never grows the form downwards. */
+function ChipRow({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.chipRow} contentContainerStyle={styles.chipRowContent}>
+      {options.map((o) => (
+        <Pressable
+          key={o}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === o }}
+          onPress={() => onChange(value === o ? '' : o)}
+          style={[styles.chip, value === o && styles.chipOn]}
+        >
+          <Text style={[styles.chipText, value === o && styles.chipTextOn]}>{o}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }
 
@@ -95,11 +114,14 @@ export default function SampleScreen() {
   const typedCustomer = norm(f.customer);
   const matched = directory.find((c) => norm(c.name) === typedCustomer);
   // While typing, narrow the list; once a saved name is chosen keep it visible (selected) so it can be cleared.
-  const customerChoices = directory
-    .filter((c) => !typedCustomer || norm(c.name).includes(typedCustomer))
-    .slice(0, 8)
-    .map((c) => c.name);
-  const siteChoices = (matched?.sites ?? []).filter((s) => !norm(f.site) || norm(s).includes(norm(f.site)) || norm(s) === norm(f.site)).slice(0, 8);
+  const customerChoices = matched
+    ? [matched.name]
+    : directory.filter((c) => !typedCustomer || norm(c.name).includes(typedCustomer)).slice(0, 30).map((c) => c.name);
+  const typedSite = norm(f.site);
+  const matchedSite = (matched?.sites ?? []).find((s) => norm(s) === typedSite);
+  const siteChoices = matchedSite
+    ? [matchedSite]
+    : (matched?.sites ?? []).filter((s) => !typedSite || norm(s).includes(typedSite)).slice(0, 30);
 
   if (!permissions.has('samples.write')) {
     return (
@@ -185,9 +207,9 @@ export default function SampleScreen() {
         <Text style={styles.section}>{t('samples.f.consistency')}</Text>
         <Chips value={slumpClass} options={SLUMP} onChange={setSlumpClass} />
         <TextField label={t('samples.f.customer')} value={f.customer} onChangeText={set('customer')} autoComplete="off" />
-        {customerChoices.length ? <Chips value={f.customer.trim()} options={customerChoices} onChange={set('customer')} /> : null}
+        {customerChoices.length ? <ChipRow value={f.customer.trim()} options={customerChoices} onChange={set('customer')} /> : null}
         <TextField label={t('samples.f.site')} value={f.site} onChangeText={set('site')} autoComplete="off" />
-        {siteChoices.length ? <Chips value={f.site.trim()} options={siteChoices} onChange={set('site')} /> : null}
+        {siteChoices.length ? <ChipRow value={f.site.trim()} options={siteChoices} onChange={set('site')} /> : null}
         <TextField label={t('samples.f.element')} value={f.element} onChangeText={set('element')} autoComplete="off" />
       </Card>
 
@@ -260,6 +282,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },
   section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900, marginBottom: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  chipRow: { flexGrow: 0, marginBottom: spacing.md },
+  chipRowContent: { gap: spacing.sm, paddingRight: spacing.md },
   chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: 8, backgroundColor: colors.white },
   chipOn: { backgroundColor: colors.graphite900, borderColor: colors.graphite900 },
   chipText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite700 },
