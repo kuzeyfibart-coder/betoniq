@@ -89,6 +89,55 @@ describe('self-service sign-up and company creation', () => {
 });
 
 // ---------------------------------------------------------------------------
+describe('demo (sample) company', () => {
+  async function createDemo(userId: string): Promise<string> {
+    const [row] = await db.as<{ id: string }>(userId, `select public.create_demo_company() as id`);
+    return row!.id;
+  }
+
+  it('opens a writable, never-expiring demo company with a plant and numbering', async () => {
+    const owner = await newUser('demo1');
+    const demo = await createDemo(owner);
+    const [c] = await db.as<{ role: string; is_demo: boolean }>(owner, `select role, is_demo from public.my_companies() where company_id = $1`, [demo]);
+    expect(c).toMatchObject({ role: 'company_admin', is_demo: true });
+    const [s] = await db.as<{ plan: string; status: string; writable: boolean; trial_ends_at: string | null }>(
+      owner,
+      `select plan, status, writable, trial_ends_at from public.my_subscription($1)`,
+      [demo],
+    );
+    expect(s).toMatchObject({ plan: 'unlimited', status: 'active', writable: true, trial_ends_at: null });
+    expect(await db.admin(`select 1 from public.plants where company_id = $1`, [demo])).toHaveLength(1);
+    expect(await db.admin(`select 1 from public.number_sequences where company_id = $1`, [demo])).toHaveLength(2);
+  });
+
+  it('does not use up the one-trial-company limit, in either order', async () => {
+    const owner = await newUser('demo2');
+    await createDemo(owner);
+    await expect(createCompany(owner, 'Gerçek Şirket')).resolves.toMatch(/[0-9a-f-]{36}/);
+    await expect(createCompany(owner, 'İkinci Gerçek')).rejects.toThrow(/deneme süresi her kullanıcı için bir şirketle sınırlıdır/i);
+  });
+
+  it('allows one active demo company per user; closing it frees the slot', async () => {
+    const owner = await newUser('demo3');
+    const first = await createDemo(owner);
+    await expect(createDemo(owner)).rejects.toThrow(/zaten bir örnek şirketiniz var/i);
+    await db.as(owner, `select public.close_company($1, 'Örnek şirket kapatıldı')`, [first]);
+    expect(await db.as(owner, `select * from public.my_companies() where company_id = $1`, [first])).toEqual([]);
+    await expect(createDemo(owner)).resolves.toMatch(/[0-9a-f-]{36}/);
+  });
+
+  it('keeps the demo out of trial reminder e-mails (subscription is active, not trialing)', async () => {
+    const owner = await newUser('demo4');
+    const demo = await createDemo(owner);
+    expect(await db.admin(`select 1 from public.company_subscriptions where company_id = $1 and status = 'trialing'`, [demo])).toHaveLength(0);
+  });
+
+  it('requires a signed-in user', async () => {
+    await expect(db.admin(`select public.create_demo_company()`)).rejects.toThrow(/oturum açmanız gerekir/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
 describe('subscription state and read-only mode', () => {
   it('clients can read but never change their subscription', async () => {
     expect(await db.as(U.bob, `select status from public.company_subscriptions where company_id = $1`, [f.companyA])).toHaveLength(1);

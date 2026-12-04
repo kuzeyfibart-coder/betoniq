@@ -20,7 +20,7 @@ function Ring({ done, total }: { done: number; total: number }) {
   return (
     <View style={styles.ring}>
       <Svg width={64} height={64} viewBox="0 0 64 64" style={{ transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx="32" cy="32" r={r} stroke={colors.concrete100} strokeWidth={6} fill="none" />
+        <Circle cx="32" cy="32" r={r} stroke={semantic.surfacePressed} strokeWidth={6} fill="none" />
         <Circle
           cx="32"
           cy="32"
@@ -74,7 +74,7 @@ export function SetupGuide() {
     };
   }, [activeCompany?.company_id, session?.user.id]);
 
-  if (!data) return null;
+  if (!data || activeCompany?.is_demo) return null;
   const web = t('setup.webDoes');
   const steps: Step[] = [
     { title: t('mobile.setupContact'), hint: web, done: data.phone },

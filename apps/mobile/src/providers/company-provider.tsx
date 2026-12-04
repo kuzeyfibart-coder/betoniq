@@ -1,6 +1,7 @@
 import type { MyCompany, MyInvitation, MySubscription, Permission } from '@betoniq/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { seedDemoData } from '@/lib/demo-data';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from './auth-provider';
 
@@ -22,6 +23,10 @@ type CompanyState = {
   declineInvitation: (membershipId: string) => Promise<void>;
   /** Creates a company (trial starts) and selects it. Throws with a Turkish message. */
   createCompany: (input: { name: string; company_type: string; plant_name: string; plant_code: string }) => Promise<void>;
+  /** Opens the sample company, fills it with demo records and selects it. */
+  createDemo: (onProgress?: (done: number, total: number) => void) => Promise<void>;
+  /** Archives the active demo company and returns to the company list. */
+  closeDemo: (reason: string) => Promise<void>;
 };
 
 /** Everything loaded for one signed-in user. Keyed by userId so a user switch never shows stale data. */
@@ -179,6 +184,28 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     [reloadAndSelect],
   );
 
+  const createDemo = useCallback<CompanyState['createDemo']>(
+    async (onProgress) => {
+      const { data: companyId, error: rpcError } = await requireSupabase().rpc('create_demo_company');
+      if (rpcError || !companyId) throw new Error(rpcError ? rpcError.message : 'Örnek şirket oluşturulamadı.');
+      await seedDemoData(companyId, onProgress);
+      await reloadAndSelect(companyId);
+    },
+    [reloadAndSelect],
+  );
+
+  const closeDemo = useCallback<CompanyState['closeDemo']>(
+    async (reason) => {
+      const id = current?.activeId;
+      if (!id) return;
+      const { error: rpcError } = await requireSupabase().rpc('close_company', { p_company_id: id, p_reason: reason });
+      if (rpcError) throw new Error(rpcError.message);
+      await refresh();
+      clearCompany();
+    },
+    [current?.activeId, refresh, clearCompany],
+  );
+
   const value = useMemo<CompanyState>(() => {
     const companies = current?.companies ?? [];
     return {
@@ -195,8 +222,10 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       acceptInvitation,
       declineInvitation,
       createCompany,
+      createDemo,
+      closeDemo,
     };
-  }, [current, loading, currentError, selectCompany, clearCompany, refresh, acceptInvitation, declineInvitation, createCompany]);
+  }, [current, loading, currentError, selectCompany, clearCompany, refresh, acceptInvitation, declineInvitation, createCompany, createDemo, closeDemo]);
 
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
 }

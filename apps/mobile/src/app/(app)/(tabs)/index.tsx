@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
 import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { DemoBanner, DemoOffer } from '@/components/demo-offer';
 import { SetupGuide } from '@/components/setup-guide';
 import { OutlineText } from '@/components/outline-text';
 import { Notice, Screen, StrengthCurve } from '@/components/ui';
@@ -17,7 +18,7 @@ type Today = { dueToday: number; late: number; openNc: number };
 
 export default function DashboardScreen() {
   const { session } = useAuth();
-  const { activeCompany, subscription, permissions } = useCompany();
+  const { activeCompany, companies, subscription, permissions } = useCompany();
   const [today, setToday] = useState<Today | null>(null);
   const canSample = permissions.has('samples.write');
   const canLab = permissions.has('lab.write') || permissions.has('lab.approve');
@@ -50,6 +51,23 @@ export default function DashboardScreen() {
       alive = false;
     };
   }, [fetchToday]);
+  const [sampleCount, setSampleCount] = useState<number | null>(null);
+  const companyId = activeCompany?.company_id;
+  useEffect(() => {
+    if (!companyId) return;
+    let alive = true;
+    requireSupabase()
+      .from('samples')
+      .select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId)
+      .is('deleted_at', null)
+      .then(({ count }) => {
+        if (alive) setSampleCount(count ?? 0);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [companyId]);
   const t = useT();
   const trialDays = subscription?.status === 'trialing' ? daysLeft(subscription.trial_ends_at) : null;
   const userId = session?.user.id;
@@ -102,6 +120,9 @@ export default function DashboardScreen() {
       ) : trialDays !== null && trialDays <= 7 ? (
         <Notice tone="info">{t('banner.trialEndsIn', { days: trialDays })}</Notice>
       ) : null}
+
+      <DemoBanner />
+      {sampleCount === 0 && !activeCompany?.is_demo && !companies.some((c) => c.is_demo) ? <DemoOffer /> : null}
 
       <SetupGuide />
 

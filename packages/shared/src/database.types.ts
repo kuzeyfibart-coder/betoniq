@@ -322,6 +322,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          is_demo: boolean
           legal_name: string | null
           name: string
           status: string
@@ -336,6 +337,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_demo?: boolean
           legal_name?: string | null
           name: string
           status?: string
@@ -349,6 +351,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_demo?: boolean
           legal_name?: string | null
           name?: string
           status?: string
@@ -3315,6 +3318,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_demo_company: {
+        Args: { p_name?: string }
+        Returns: string
+      }
       create_sample: {
         Args: { p_sample: Json; p_specimens: Json }
         Returns: string
@@ -3345,6 +3352,7 @@ export type Database = {
           company_name: string
           company_type: string
           display_name: string
+          is_demo: boolean
           logo_path: string
           role: Database["public"]["Enums"]["app_role"]
         }[]

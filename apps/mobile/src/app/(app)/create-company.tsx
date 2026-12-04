@@ -1,10 +1,11 @@
-﻿import { colors, COMPANY_TYPES, fonts, fontSize, friendlyError, radius, spacing, translateFieldErrors, semantic } from '@betoniq/shared';
+import { colors, COMPANY_TYPES, fonts, fontSize, friendlyError, radius, spacing, translateFieldErrors, semantic } from '@betoniq/shared';
 import { fieldErrors, onboardingSchema } from '@betoniq/validation';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { DemoOffer } from '@/components/demo-offer';
 import { photos } from '@/lib/photos';
 import { useI18n } from '@/providers/i18n-provider';
 import { useCompany } from '@/providers/company-provider';
@@ -92,6 +93,7 @@ export default function CreateCompanyScreen() {
         />
         <Button label={t('mobile.createButton')} onPress={onSubmit} loading={saving} />
       </Card>
+      {companies.length === 0 ? <DemoOffer /> : null}
       {companies.length > 0 || invitations.length > 0 ? <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} /> : null}
     </Screen>
   );
