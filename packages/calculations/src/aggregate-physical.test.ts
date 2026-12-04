@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calculateBulkDensity, calculateMoisture, calculateWaterAbsorption } from './aggregate-physical';
+import { calculateBulkDensity, calculateMoisture, calculateWaterAbsorption, waterDensityAtTemperature } from './aggregate-physical';
 import { CalculationInputError } from './sieve';
 
 describe('calculateWaterAbsorption', () => {
@@ -10,14 +10,27 @@ describe('calculateWaterAbsorption', () => {
   it('reference example: absorption 2.5 %, densities from the displaced volume', () => {
     const r = calculateWaterAbsorption(base);
     expect(r.waterAbsorptionPct).toBe(2.5);
-    expect(r.apparentDensity).toBeCloseTo(1000 / (1000 - 635), 3); // 2.740
-    expect(r.ovenDryDensity).toBeCloseTo(1000 / (1025 - 635), 3); // 2.564
-    expect(r.ssdDensity).toBeCloseTo(1025 / (1025 - 635), 3); // 2.628
+    expect(r.apparentDensity).toBe(2.74);
+    expect(r.ovenDryDensity).toBe(2.56);
+    expect(r.ssdDensity).toBe(2.63);
   });
 
   it('densities scale with the density of water; default is 0.9975', () => {
     const r = calculateWaterAbsorption({ ...base, waterDensity: undefined });
-    expect(r.apparentDensity).toBeCloseTo((1000 / 365) * 0.9975, 3);
+    expect(r.apparentDensity).toBe(2.73);
+  });
+
+  it('uses the water density of the entered temperature (23 °C = 0.9975, 20 °C = 0.9982)', () => {
+    expect(waterDensityAtTemperature(23)).toBe(0.9975);
+    expect(waterDensityAtTemperature(20)).toBe(0.9982);
+    expect(waterDensityAtTemperature(22.5)).toBeCloseTo(0.99765, 5);
+    expect(() => waterDensityAtTemperature(35)).toThrow(/waterTemperature/);
+    const r = calculateWaterAbsorption({ ...base, waterDensity: undefined, waterTempC: 20 });
+    expect(r.apparentDensity).toBe(2.73); // 2.7397 × 0.9982
+  });
+
+  it('rounds absorption to 0.1 %', () => {
+    expect(calculateWaterAbsorption({ ...base, ssdMassG: 1026.4 }).waterAbsorptionPct).toBe(2.6);
   });
 
   it('rejects impossible inputs', () => {
@@ -31,6 +44,9 @@ describe('calculateWaterAbsorption', () => {
 describe('calculateMoisture', () => {
   it('reference example: 1050 g wet, 1000 g dry → 5 %', () => {
     expect(calculateMoisture({ wetMassG: 1050, dryMassG: 1000 })).toEqual({ moisturePct: 5, waterMassG: 50 });
+  });
+  it('rounds to 0.1 %', () => {
+    expect(calculateMoisture({ wetMassG: 1052.6, dryMassG: 1000 }).moisturePct).toBe(5.3);
   });
   it('dry aggregate has 0 % moisture', () => {
     expect(calculateMoisture({ wetMassG: 800, dryMassG: 800 }).moisturePct).toBe(0);
@@ -46,6 +62,7 @@ describe('calculateBulkDensity', () => {
     expect(calculateBulkDensity({ containerMassG: 6000, filledMassG: 25500, containerVolumeL: 15 })).toEqual({ bulkDensity: 1300 });
   });
   it('rejects a filled mass not above the empty container and a zero volume', () => {
+    expect(calculateBulkDensity({ containerMassG: 6000, filledMassG: 25000, containerVolumeL: 15 }).bulkDensity).toBe(1270);
     expect(() => calculateBulkDensity({ containerMassG: 6000, filledMassG: 6000, containerVolumeL: 15 })).toThrow(/filledBelowEmpty/);
     expect(() => calculateBulkDensity({ containerMassG: 6000, filledMassG: 9000, containerVolumeL: 0 })).toThrow(/containerVolume/);
   });

@@ -16,7 +16,7 @@ import type { MessageKey } from '@betoniq/shared';
 export type PhysicalSlug = 'water-absorption' | 'moisture' | 'bulk-density';
 export type PhysicalCode = 'AGG_WATER_ABSORPTION' | 'AGG_MOISTURE' | 'AGG_BULK_DENSITY';
 
-export type PhysicalField = { key: string; label: MessageKey; unit: 'g' | 'l' | 'Mg/m³'; optional?: boolean; hint?: MessageKey };
+export type PhysicalField = { key: string; label: MessageKey; unit: 'g' | 'l' | '°C'; optional?: boolean; hint?: MessageKey };
 export type PhysicalOutput = { key: string; label: MessageKey; value: number; unit: string; decimals: number; main?: boolean };
 
 export type PhysicalSpec = {
@@ -46,7 +46,7 @@ export const PHYSICAL_SPECS: Record<PhysicalSlug, PhysicalSpec> = {
       { key: 'pyc_sample_water_g', label: 'labTests.f.pycSampleWater', unit: 'g' },
       { key: 'pyc_water_g', label: 'labTests.f.pycWater', unit: 'g' },
       { key: 'dry_mass_g', label: 'labTests.f.dryMass', unit: 'g' },
-      { key: 'water_density', label: 'labTests.f.waterDensity', unit: 'Mg/m³', optional: true, hint: 'labTests.hint.waterDensity' },
+      { key: 'water_temp_c', label: 'labTests.f.waterTemp', unit: '°C', optional: true, hint: 'labTests.hint.waterTemp' },
     ],
     compute(v) {
       const r = calculateWaterAbsorption({
@@ -54,15 +54,15 @@ export const PHYSICAL_SPECS: Record<PhysicalSlug, PhysicalSpec> = {
         pycnometerSampleWaterG: need(v, 'pyc_sample_water_g'),
         pycnometerWaterG: need(v, 'pyc_water_g'),
         dryMassG: need(v, 'dry_mass_g'),
-        waterDensity: v.water_density ?? undefined,
+        ...(v.water_temp_c != null ? { waterTempC: v.water_temp_c } : {}),
       });
       return {
         calc: { ...r },
         outputs: [
-          { key: 'waterAbsorptionPct', label: 'labTests.result.waterAbsorption', value: r.waterAbsorptionPct, unit: '%', decimals: 2, main: true },
-          { key: 'apparentDensity', label: 'labTests.result.apparentDensity', value: r.apparentDensity, unit: 'Mg/m³', decimals: 3 },
-          { key: 'ovenDryDensity', label: 'labTests.result.ovenDryDensity', value: r.ovenDryDensity, unit: 'Mg/m³', decimals: 3 },
-          { key: 'ssdDensity', label: 'labTests.result.ssdDensity', value: r.ssdDensity, unit: 'Mg/m³', decimals: 3 },
+          { key: 'waterAbsorptionPct', label: 'labTests.result.waterAbsorption', value: r.waterAbsorptionPct, unit: '%', decimals: 1, main: true },
+          { key: 'apparentDensity', label: 'labTests.result.apparentDensity', value: r.apparentDensity, unit: 'Mg/m³', decimals: 2 },
+          { key: 'ovenDryDensity', label: 'labTests.result.ovenDryDensity', value: r.ovenDryDensity, unit: 'Mg/m³', decimals: 2 },
+          { key: 'ssdDensity', label: 'labTests.result.ssdDensity', value: r.ssdDensity, unit: 'Mg/m³', decimals: 2 },
         ],
       };
     },
@@ -83,7 +83,7 @@ export const PHYSICAL_SPECS: Record<PhysicalSlug, PhysicalSpec> = {
       return {
         calc: { ...r },
         outputs: [
-          { key: 'moisturePct', label: 'labTests.result.moisture', value: r.moisturePct, unit: '%', decimals: 2, main: true },
+          { key: 'moisturePct', label: 'labTests.result.moisture', value: r.moisturePct, unit: '%', decimals: 1, main: true },
           { key: 'waterMassG', label: 'labTests.result.waterMass', value: r.waterMassG, unit: 'g', decimals: 1 },
         ],
       };
@@ -136,11 +136,11 @@ export function physicalOutputs(spec: PhysicalSpec, calc: Record<string, unknown
 }
 
 const OUTPUT_META: Record<string, Omit<PhysicalOutput, 'key' | 'value'>> = {
-  waterAbsorptionPct: { label: 'labTests.result.waterAbsorption', unit: '%', decimals: 2, main: true },
-  apparentDensity: { label: 'labTests.result.apparentDensity', unit: 'Mg/m³', decimals: 3 },
-  ovenDryDensity: { label: 'labTests.result.ovenDryDensity', unit: 'Mg/m³', decimals: 3 },
-  ssdDensity: { label: 'labTests.result.ssdDensity', unit: 'Mg/m³', decimals: 3 },
-  moisturePct: { label: 'labTests.result.moisture', unit: '%', decimals: 2, main: true },
+  waterAbsorptionPct: { label: 'labTests.result.waterAbsorption', unit: '%', decimals: 1, main: true },
+  apparentDensity: { label: 'labTests.result.apparentDensity', unit: 'Mg/m³', decimals: 2 },
+  ovenDryDensity: { label: 'labTests.result.ovenDryDensity', unit: 'Mg/m³', decimals: 2 },
+  ssdDensity: { label: 'labTests.result.ssdDensity', unit: 'Mg/m³', decimals: 2 },
+  moisturePct: { label: 'labTests.result.moisture', unit: '%', decimals: 1, main: true },
   waterMassG: { label: 'labTests.result.waterMass', unit: 'g', decimals: 1 },
   bulkDensity: { label: 'labTests.result.bulkDensity', unit: 'kg/m³', decimals: 0, main: true },
 };

@@ -1445,7 +1445,7 @@ export const tr = {
       pycSampleWater: 'Piknometre + numune + su (M2)',
       pycWater: 'Piknometre + su (M3)',
       dryMass: 'Fırın kuru kütle (M4)',
-      waterDensity: 'Suyun yoğunluğu (Mg/m³)',
+      waterTemp: 'Suyun sıcaklığı',
       wetMass: 'Nemli kütle',
       moistureDryMass: 'Kuru kütle',
       containerMass: 'Boş kap kütlesi',
@@ -1455,7 +1455,7 @@ export const tr = {
     hint: {
       g: 'gram',
       l: 'litre',
-      waterDensity: 'Boş bırakırsanız 0,9975 alınır (yaklaşık 22 °C).',
+      waterTemp: 'Piknometredeki suyun sıcaklığı, 5-30 °C. Boş bırakırsanız 23 °C kabul edilir.',
     },
     result: {
       waterAbsorption: 'Su emme (24 saat)',
@@ -1467,9 +1467,9 @@ export const tr = {
       bulkDensity: 'Yığın yoğunluğu',
     },
     formula: {
-      waterAbsorption: 'Su emme = (M1 − M4) / M4 × 100. Yoğunluklar, piknometrenin yer değiştirdiği suya göre hesaplanır.',
-      moisture: 'Nem = (nemli kütle − kuru kütle) / kuru kütle × 100.',
-      bulkDensity: 'Yığın yoğunluğu = (dolu kap − boş kap) / kap hacmi.',
+      waterAbsorption: 'Su emme = (M1 − M4) / M4 × 100 (%0,1 yaklaşımla). Yoğunluklar, piknometrenin yer değiştirdiği suya ve su sıcaklığındaki yoğunluğa göre hesaplanır (0,01 Mg/m³ yaklaşımla).',
+      moisture: 'Nem = (nemli kütle − sabit kütleye kurutulmuş kuru kütle) / kuru kütle × 100 (%0,1 yaklaşımla).',
+      bulkDensity: 'Yığın yoğunluğu = (dolu kap − boş kap) / kap hacmi, 0,01 Mg/m³ (10 kg/m³) yaklaşımla. Standart üç deneyin ortalamasını ister; her kayıt tek deneydir.',
     },
     noEquipment: 'Ekipman seçilmedi',
     equipmentHint: 'Seçerseniz deney, o günkü kalibrasyona bağlanır.',
@@ -1481,6 +1481,7 @@ export const tr = {
       pycnometerSampleWater: 'Piknometre + numune + su kütlesi sıfırdan büyük olmalı.',
       pycnometerWater: 'Piknometre + su kütlesi sıfırdan büyük olmalı.',
       waterDensity: 'Suyun yoğunluğu sıfırdan büyük olmalı.',
+      waterTemperature: 'Su sıcaklığı 5 ile 30 °C arasında olmalı.',
       ssdBelowDry: 'Doygun kütle, kuru kütleden küçük olamaz.',
       pycnometerVolume: 'Piknometre ölçümleri tutarsız: yer değiştiren su, numunenin kütlesinden büyük çıktı.',
       wetMass: 'Nemli kütle sıfırdan büyük olmalı.',

@@ -1444,7 +1444,7 @@ export const en: Messages = {
       pycSampleWater: 'Pycnometer + sample + water (M2)',
       pycWater: 'Pycnometer + water (M3)',
       dryMass: 'Oven-dry mass (M4)',
-      waterDensity: 'Density of water (Mg/m³)',
+      waterTemp: 'Water temperature',
       wetMass: 'Wet mass',
       moistureDryMass: 'Dry mass',
       containerMass: 'Empty container mass',
@@ -1454,7 +1454,7 @@ export const en: Messages = {
     hint: {
       g: 'grams',
       l: 'litres',
-      waterDensity: 'If left empty, 0.9975 is used (about 22 °C).',
+      waterTemp: 'Temperature of the water in the pycnometer, 5-30 °C. If left empty, 23 °C is assumed.',
     },
     result: {
       waterAbsorption: 'Water absorption (24 h)',
@@ -1480,6 +1480,7 @@ export const en: Messages = {
       pycnometerSampleWater: 'Pycnometer + sample + water mass must be greater than zero.',
       pycnometerWater: 'Pycnometer + water mass must be greater than zero.',
       waterDensity: 'Water density must be greater than zero.',
+      waterTemperature: 'Water temperature must be between 5 and 30 °C.',
       ssdBelowDry: 'Saturated mass cannot be below the dry mass.',
       pycnometerVolume: 'Pycnometer readings are inconsistent: displaced water exceeds the sample mass.',
       wetMass: 'Wet mass must be greater than zero.',
