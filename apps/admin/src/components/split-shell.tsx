@@ -23,7 +23,7 @@ export function SplitShell({
     <div className="grid min-h-screen lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="sticky top-0 hidden h-screen overflow-hidden bg-graphite-950 text-white lg:block">
         <Image src={image} alt="" fill loading="eager" sizes="45vw" className={`object-cover ${imagePosition}`} />
-        <div className="absolute inset-0 bg-linear-to-t from-graphite-950 via-graphite-950/55 to-graphite-950/20" />
+        <div className="absolute inset-0 bg-linear-to-t from-graphite-950/90 via-graphite-950/30 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-10 pb-20">
           <BrandMark inverted />
           <p className="font-display max-w-sm text-3xl leading-tight font-bold">{quote}</p>

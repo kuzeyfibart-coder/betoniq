@@ -40,7 +40,7 @@ async function WelcomeHero() {
         sizes="(min-width: 1280px) 1200px, 100vw"
         className="object-cover object-[center_60%]"
       />
-      <div className="absolute inset-0 bg-linear-to-r from-graphite-950 via-graphite-950/85 to-graphite-950/30" />
+      <div className="absolute inset-0 bg-linear-to-r from-graphite-950/90 via-graphite-950/40 to-transparent" />
       <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <p className="text-sm font-medium text-accent-400">{t('dashboard.welcome')}</p>

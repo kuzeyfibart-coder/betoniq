@@ -277,7 +277,7 @@ export function PageBand({
   return (
     <section className="relative mb-8 overflow-hidden rounded-2xl bg-graphite-950 text-white">
       <Image src={image} alt="" fill loading="eager" sizes="(min-width: 1280px) 1200px, 100vw" className={cx('object-cover', imagePosition)} />
-      <div className="absolute inset-0 bg-linear-to-r from-graphite-950 via-graphite-950/85 to-graphite-950/35" />
+      <div className="absolute inset-0 bg-linear-to-r from-graphite-950/90 via-graphite-950/40 to-transparent" />
       <div className="relative flex min-h-56 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>

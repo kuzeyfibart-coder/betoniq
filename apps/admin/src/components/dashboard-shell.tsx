@@ -64,8 +64,7 @@ function SidebarPhoto() {
   return (
     <div className="relative mx-3 mb-3 hidden h-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-line [@media(min-height:760px)]:block">
       <Image src="/img/kupler.jpg" alt="" fill sizes="256px" className="object-cover object-[62%_58%]" />
-      <div className="absolute inset-0 bg-page mix-blend-color" />
-      <div className="absolute inset-0 bg-linear-to-t from-graphite-950 via-graphite-950/35 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-graphite-950/90 via-graphite-950/20 to-transparent" />
       <p className="absolute inset-x-3 bottom-2.5 text-xs font-medium text-ink">{t('common.appTagline')}</p>
     </div>
   );
