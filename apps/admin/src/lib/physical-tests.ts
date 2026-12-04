@@ -28,7 +28,8 @@ export type PhysicalSpec = {
   formula: MessageKey;
   fields: PhysicalField[];
   /** Throws CalculationInputError for impossible input. */
-  compute: (v: Record<string, number | null>) => { outputs: PhysicalOutput[]; calc: Record<string, number> };
+  /** `particleDensity`: oven-dry particle density of the same aggregate, when a water-absorption test exists. */
+  compute: (v: Record<string, number | null>, particleDensity?: number | null) => { outputs: PhysicalOutput[]; calc: Record<string, number> };
 };
 
 const need = (v: Record<string, number | null>, key: string): number => v[key] ?? Number.NaN;
@@ -99,18 +100,25 @@ export const PHYSICAL_SPECS: Record<PhysicalSlug, PhysicalSpec> = {
     fields: [
       { key: 'container_mass_g', label: 'labTests.f.containerMass', unit: 'g' },
       { key: 'filled_mass_g', label: 'labTests.f.filledMass', unit: 'g' },
+      { key: 'filled_mass_2_g', label: 'labTests.f.filledMass2', unit: 'g', optional: true, hint: 'labTests.hint.bulkRuns' },
+      { key: 'filled_mass_3_g', label: 'labTests.f.filledMass3', unit: 'g', optional: true },
       { key: 'container_volume_l', label: 'labTests.f.containerVolume', unit: 'l' },
     ],
-    compute(v) {
+    compute(v, particleDensity) {
       const r = calculateBulkDensity({
         containerMassG: need(v, 'container_mass_g'),
         filledMassG: need(v, 'filled_mass_g'),
+        ...(v.filled_mass_2_g != null ? { filledMass2G: v.filled_mass_2_g } : {}),
+        ...(v.filled_mass_3_g != null ? { filledMass3G: v.filled_mass_3_g } : {}),
         containerVolumeL: need(v, 'container_volume_l'),
+        ...(particleDensity != null ? { particleDensity } : {}),
       });
-      return {
-        calc: { ...r },
-        outputs: [{ key: 'bulkDensity', label: 'labTests.result.bulkDensity', value: r.bulkDensity, unit: 'kg/m³', decimals: 0, main: true }],
-      };
+      const outputs: PhysicalOutput[] = [
+        { key: 'bulkDensity', label: 'labTests.result.bulkDensity', value: r.bulkDensity, unit: 'kg/m³', decimals: 0, main: true },
+        { key: 'runs', label: 'labTests.result.runs', value: r.runs, unit: '', decimals: 0 },
+      ];
+      if (r.voidsPct !== undefined) outputs.push({ key: 'voidsPct', label: 'labTests.result.voids', value: r.voidsPct, unit: '%', decimals: 1 });
+      return { calc: { ...r }, outputs };
     },
   },
 };
@@ -128,7 +136,7 @@ export function physicalOutputs(spec: PhysicalSpec, calc: Record<string, unknown
   const keys: Record<PhysicalSlug, string[]> = {
     'water-absorption': ['waterAbsorptionPct', 'apparentDensity', 'ovenDryDensity', 'ssdDensity'],
     moisture: ['moisturePct', 'waterMassG'],
-    'bulk-density': ['bulkDensity'],
+    'bulk-density': ['bulkDensity', 'runs', 'voidsPct'],
   };
   return keys[spec.slug]
     .filter((k) => typeof calc[k] === 'number')
@@ -143,4 +151,6 @@ const OUTPUT_META: Record<string, Omit<PhysicalOutput, 'key' | 'value'>> = {
   moisturePct: { label: 'labTests.result.moisture', unit: '%', decimals: 1, main: true },
   waterMassG: { label: 'labTests.result.waterMass', unit: 'g', decimals: 1 },
   bulkDensity: { label: 'labTests.result.bulkDensity', unit: 'kg/m³', decimals: 0, main: true },
+  runs: { label: 'labTests.result.runs', unit: '', decimals: 0 },
+  voidsPct: { label: 'labTests.result.voids', unit: '%', decimals: 1 },
 };

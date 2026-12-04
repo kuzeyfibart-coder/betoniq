@@ -333,6 +333,26 @@ export async function saveMethyleneBlueTestAction(_prev: FormState, formData: Fo
 }
 
 /** Water absorption / specific gravity, moisture and bulk density share one action; the spec decides the fields and formula. */
+/** Oven-dry particle density from the latest valid water-absorption test of an aggregate (or null). */
+async function latestParticleDensity(companyId: string, aggregateId: string): Promise<{ density: number; testId: string } | null> {
+  const supabase = await createSupabaseServerClient();
+  const method = await methodId('AGG_WATER_ABSORPTION');
+  if (!method) return null;
+  const { data } = await supabase
+    .from('aggregate_tests')
+    .select('id, calc_results')
+    .eq('company_id', companyId)
+    .eq('aggregate_source_id', aggregateId)
+    .eq('test_method_id', method)
+    .neq('status', 'invalidated')
+    .is('deleted_at', null)
+    .order('tested_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const d = (data?.calc_results as { ovenDryDensity?: unknown } | null)?.ovenDryDensity;
+  return data && typeof d === 'number' && d > 0 ? { density: d, testId: data.id } : null;
+}
+
 export async function savePhysicalTestAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { ctx, denied } = await requireAggregateWriter();
   if (denied) return { status: 'error', message: denied };
@@ -357,9 +377,13 @@ export async function savePhysicalTestAction(_prev: FormState, formData: FormDat
   if (!aggregate) return { status: 'error', fieldErrors: { aggregate_id: (await getT())('aggregate.v.selectAggregate') } };
 
   const values = Object.fromEntries(spec.fields.map((f) => [f.key, (input[f.key] as number | null | undefined) ?? null]));
+  // Void percentage needs the particle density of the same aggregate. It is optional:
+  // without a water-absorption test the bulk density is stored on its own.
+  let particle: { density: number; testId: string } | null = null;
+  if (spec.slug === 'bulk-density') particle = await latestParticleDensity(ctx.company.company_id, aggregate.id);
   let computed;
   try {
-    computed = spec.compute(values);
+    computed = spec.compute(values, particle?.density ?? null);
   } catch (error) {
     const t = await getT();
     if (error instanceof CalculationInputError) return { status: 'error', message: t(`labTests.calc.${error.code}` as MessageKey) };
@@ -379,7 +403,7 @@ export async function savePhysicalTestAction(_prev: FormState, formData: FormDat
     tested_at: `${input.tested_on}T12:00:00Z`,
     tested_by: ctx.user.id,
     raw_measurements: values as Record<string, number | null>,
-    calc_results: computed.calc,
+    calc_results: particle && computed.calc.voidsPct !== undefined ? { ...computed.calc, particleTestId: particle.testId } : computed.calc,
     calculation_method: spec.method.method,
     calculation_version: spec.method.version,
     calculated_at: new Date().toISOString(),

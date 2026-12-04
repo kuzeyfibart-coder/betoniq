@@ -59,11 +59,35 @@ describe('calculateMoisture', () => {
 
 describe('calculateBulkDensity', () => {
   it('reference example: 15 l container, 6 kg → 25.5 kg total gives 1300 kg/m³', () => {
-    expect(calculateBulkDensity({ containerMassG: 6000, filledMassG: 25500, containerVolumeL: 15 })).toEqual({ bulkDensity: 1300 });
+    expect(calculateBulkDensity({ containerMassG: 6000, filledMassG: 25500, containerVolumeL: 15 })).toEqual({ bulkDensity: 1300, runs: 1 });
   });
   it('rejects a filled mass not above the empty container and a zero volume', () => {
     expect(calculateBulkDensity({ containerMassG: 6000, filledMassG: 25000, containerVolumeL: 15 }).bulkDensity).toBe(1270);
     expect(() => calculateBulkDensity({ containerMassG: 6000, filledMassG: 6000, containerVolumeL: 15 })).toThrow(/filledBelowEmpty/);
     expect(() => calculateBulkDensity({ containerMassG: 6000, filledMassG: 9000, containerVolumeL: 0 })).toThrow(/containerVolume/);
+  });
+});
+
+describe('calculateBulkDensity - three determinations and voids', () => {
+  const base = { containerMassG: 6000, containerVolumeL: 15 };
+  it('averages up to three determinations (rounded to 0.01 Mg/m³)', () => {
+    // 1.30, 1.31, 1.29 Mg/m³ -> mean 1.30
+    const r = calculateBulkDensity({ ...base, filledMassG: 25500, filledMass2G: 25650, filledMass3G: 25350 });
+    expect(r).toEqual({ bulkDensity: 1300, runs: 3 });
+  });
+  it('a single determination still works and reports runs = 1', () => {
+    expect(calculateBulkDensity({ ...base, filledMassG: 25500 })).toEqual({ bulkDensity: 1300, runs: 1 });
+  });
+  it('void percentage from the oven-dry particle density: (2.60 − 1.30) / 2.60 = 50 %', () => {
+    const r = calculateBulkDensity({ ...base, filledMassG: 25500, particleDensity: 2.6 });
+    expect(r.voidsPct).toBe(50);
+    expect(r.particleDensity).toBe(2.6);
+  });
+  it('no voids when the particle density is missing or not above the bulk density', () => {
+    expect(calculateBulkDensity({ ...base, filledMassG: 25500 }).voidsPct).toBeUndefined();
+    expect(calculateBulkDensity({ ...base, filledMassG: 25500, particleDensity: 1.2 }).voidsPct).toBeUndefined();
+  });
+  it('rejects a later determination that is not above the empty container', () => {
+    expect(() => calculateBulkDensity({ ...base, filledMassG: 25500, filledMass2G: 5000 })).toThrow(/filledBelowEmpty/);
   });
 });

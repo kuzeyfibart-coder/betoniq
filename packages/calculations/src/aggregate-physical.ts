@@ -10,7 +10,7 @@ import { round } from './util';
 
 export const WATER_ABSORPTION = { method: 'water_absorption', version: '1.1.0' } as const;
 export const MOISTURE_CONTENT = { method: 'moisture_content', version: '1.1.0' } as const;
-export const BULK_DENSITY = { method: 'bulk_density', version: '1.1.0' } as const;
+export const BULK_DENSITY = { method: 'bulk_density', version: '1.2.0' } as const;
 
 /** Density of water (Mg/m³) used when no temperature is entered; the table value at 23 °C. */
 export const DEFAULT_WATER_DENSITY = 0.9975;
@@ -111,21 +111,49 @@ export function calculateMoisture(input: MoistureInput): MoistureResult {
 // Bulk density
 // ---------------------------------------------------------------------------
 export type BulkDensityInput = {
-  /** Empty container mass (g) */
+  /** m1 - empty container mass (g) */
   containerMassG: number;
-  /** Container + aggregate mass (g) */
+  /** m2 - container + aggregate, first determination (g) */
   filledMassG: number;
+  /** Second and third determinations (g); the standard asks for three */
+  filledMass2G?: number;
+  filledMass3G?: number;
   /** Container volume (litres) */
   containerVolumeL: number;
+  /** Oven-dry particle density of the same aggregate (Mg/m³), for the void percentage */
+  particleDensity?: number;
 };
 
-export type BulkDensityResult = { bulkDensity: number };
+export type BulkDensityResult = {
+  /** Mean bulk density of the determinations, kg/m³ (0.01 Mg/m³ steps) */
+  bulkDensity: number;
+  /** Number of determinations averaged (1-3) */
+  runs: number;
+  /** Void percentage υ = (ρp − ρb) / ρp × 100; only when a particle density is known and above ρb */
+  voidsPct?: number;
+  particleDensity?: number;
+};
 
-/** ρb = (M2 − M1) / V in Mg/m³, rounded to 0.01 Mg/m³; reported here in kg/m³ (g per litre). */
+/**
+ * ρb = (m2 − m1) / V in Mg/m³ per determination (g per litre / 1000); the mean of
+ * the determinations is rounded to 0.01 Mg/m³ (normal aggregates) and reported in kg/m³.
+ */
 export function calculateBulkDensity(input: BulkDensityInput): BulkDensityResult {
   positive(input.containerMassG, 'containerMass');
-  positive(input.filledMassG, 'filledMass');
   positive(input.containerVolumeL, 'containerVolume');
-  if (input.filledMassG <= input.containerMassG) throw new CalculationInputError('filledBelowEmpty');
-  return { bulkDensity: round((input.filledMassG - input.containerMassG) / input.containerVolumeL / 10, 0) * 10 };
+  const filled = [input.filledMassG, input.filledMass2G, input.filledMass3G].filter((v): v is number => v !== undefined);
+  positive(input.filledMassG, 'filledMass');
+  const perRun = filled.map((m) => {
+    positive(m, 'filledMass');
+    if (m <= input.containerMassG) throw new CalculationInputError('filledBelowEmpty');
+    return (m - input.containerMassG) / input.containerVolumeL / 1000;
+  });
+  const meanMg = round(perRun.reduce((a, b) => a + b, 0) / perRun.length, 2);
+  const result: BulkDensityResult = { bulkDensity: round(meanMg * 1000, 0), runs: perRun.length };
+  const rp = input.particleDensity;
+  if (rp !== undefined && Number.isFinite(rp) && rp > meanMg) {
+    result.voidsPct = round(((rp - meanMg) / rp) * 100, 1);
+    result.particleDensity = rp;
+  }
+  return result;
 }
