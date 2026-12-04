@@ -64,7 +64,7 @@ function SidebarPhoto() {
   return (
     <div className="relative mx-3 mb-3 hidden h-36 shrink-0 overflow-hidden rounded-xl ring-1 ring-line [@media(min-height:760px)]:block">
       <Image src="/img/kupler.jpg" alt="" fill sizes="256px" className="object-cover object-[62%_58%]" />
-      <div className="absolute inset-0 bg-graphite-900 mix-blend-color" />
+      <div className="absolute inset-0 bg-page mix-blend-color" />
       <div className="absolute inset-0 bg-linear-to-t from-graphite-950 via-graphite-950/35 to-transparent" />
       <p className="absolute inset-x-3 bottom-2.5 text-xs font-medium text-ink">{t('common.appTagline')}</p>
     </div>
@@ -122,7 +122,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-line bg-graphite-950/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
             aria-label={t('nav.openMenu')}

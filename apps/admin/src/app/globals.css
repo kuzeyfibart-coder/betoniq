@@ -17,9 +17,9 @@
   --color-sky-600: #b1abd4;
 
   /* Eski olcek adlari (kodda kullaniliyor) palete esleniyor */
-  --color-graphite-950: #1c646b;
+  --color-graphite-950: #1f323b;
   --color-graphite-900: #048280;
-  --color-graphite-800: #1c646b;
+  --color-graphite-800: #1f323b;
   --color-graphite-700: #048280;
   --color-graphite-600: #048280;
   --color-concrete-500: #a47f62;
@@ -32,28 +32,28 @@
   --color-accent-600: #048280;
   --color-accent-500: #06bcb3;
   --color-accent-400: #06bcb3;
-  --color-accent-100: #1e6269;
+  --color-accent-100: #1f6a70;
   --color-lime-400: #e6d787;
   --color-lime-300: #e6d787;
-  --color-navy-950: #1c646b;
+  --color-navy-950: #1f323b;
   --color-navy-900: #048280;
-  --color-navy-800: #1c646b;
+  --color-navy-800: #1f323b;
   --color-navy-700: #048280;
   --color-navy-600: #048280;
   --color-cyan-500: #06bcb3;
   --color-cyan-300: #06bcb3;
 
   --color-page: #304c5a;
-  --color-surface: #265862;
-  --color-surface-alt: #1e6269;
-  --color-surface-hover: #186a6f;
-  --color-line: #048280;
+  --color-surface: #3a5464;
+  --color-surface-alt: #2b4553;
+  --color-surface-hover: #435a6c;
+  --color-line: #186a6f;
   --color-ink: #e6d787;
   --color-ink-soft: #b1abd4;
   --color-ink-muted: #8a8eaf;
   --color-link: #06bcb3;
   --color-highlight: #e6d787;
-  --color-accent-soft: #1e6269;
+  --color-accent-soft: #1f6a70;
   --color-danger: #c9a081;
   --color-danger-soft: #47565c;
   --color-success: #06bcb3;
