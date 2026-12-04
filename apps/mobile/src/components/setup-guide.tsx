@@ -86,6 +86,8 @@ export function SetupGuide() {
   ];
   const done = steps.filter((s) => s.done).length;
   const complete = done === steps.length;
+  // Once everything is set up the guide steps aside (the web panel does the same).
+  if (complete) return null;
 
   return (
     <View style={styles.card}>

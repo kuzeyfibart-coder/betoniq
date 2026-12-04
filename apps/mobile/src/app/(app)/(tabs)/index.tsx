@@ -82,7 +82,9 @@ export default function DashboardScreen() {
           style={[StyleSheet.absoluteFill, styles.headerImage]}
         />
         <Text style={styles.overline}>{activeCompany?.display_name ?? activeCompany?.company_name}</Text>
-        <Text style={styles.greeting}>Merhaba{name ? `, ${name}` : ''}</Text>
+        <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit>
+          {t('mobile.hello')}{name ? `, ${name}` : ''}
+        </Text>
         {activeCompany ? <Text style={styles.role}>{t(`roles.${activeCompany.role}`)}</Text> : null}
         {trialDays !== null ? (
           <View style={styles.pill}>

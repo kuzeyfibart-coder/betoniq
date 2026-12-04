@@ -151,7 +151,7 @@ export default function LabScreen() {
               <View style={styles.flex}>
                 <Text style={styles.no}>{g.sampleNo}</Text>
                 <Text style={styles.meta}>
-                  {g.due}
+                  {g.due.split('-').reverse().join('.')}
                   {late ? ` · ${t('samples.late')}` : isToday ? ` · ${t('samples.today')}` : ''}
                   {g.label ? ` · ${g.label}` : ''}
                 </Text>

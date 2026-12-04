@@ -595,6 +595,7 @@ export const en: Messages = {
     questions: 'Questions:',
   },
   mobile: {
+    hello: 'Hello',
     webHint: 'Aggregate tests, conformity, CAPA and reports are in the web panel.',
     sampleTab: 'Take sample',
     sampleIntro: 'Enter the sample and fresh concrete readings on site. The sample number and test dates are created automatically.',
