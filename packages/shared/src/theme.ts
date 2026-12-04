@@ -60,7 +60,7 @@ export const semantic = {
   surfaceAlt: '#27444F',
   surfacePressed: '#304C5A',
   border: '#3D5E6B',
-  text: '#A6E0DA',
+  text: '#EECD8A',
   textSoft: '#86BDB9',
   textMuted: '#6E9A9C',
   link: colors.amber400,
