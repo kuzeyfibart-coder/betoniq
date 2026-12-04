@@ -19,6 +19,27 @@ export function todayIso(): string {
   return new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 }
 
+export type RangeStatus = 'below' | 'above' | 'edge' | 'inside';
+
+/**
+ * Where a value sits against a [min, max] range. "edge" = inside but within 2 points
+ * (or 5% of the range) of a limit that is not the trivial 0 / 100 end. ⚠️ owner to confirm the margin.
+ */
+export function rangeStatus(value: number, min: number | null, max: number | null): RangeStatus {
+  if (min !== null && value < min) return 'below';
+  if (max !== null && value > max) return 'above';
+  const margin = Math.max(1, min !== null && max !== null ? (max - min) * 0.05 : 0);
+  if (min !== null && min > 0 && value - min <= margin) return 'edge';
+  if (max !== null && max < 100 && max - value <= margin) return 'edge';
+  return 'inside';
+}
+
+/** Worse of two statuses (below/above > edge > inside). */
+export function worseStatus(a: RangeStatus, b: RangeStatus): RangeStatus {
+  const rank: Record<RangeStatus, number> = { inside: 0, edge: 1, below: 2, above: 2 };
+  return rank[b] > rank[a] ? b : a;
+}
+
 /** Accepts "12,5" and "12.5"; empty or invalid -> null. */
 export function toNum(v: string): number | null {
   const s = v.trim().replace(',', '.');

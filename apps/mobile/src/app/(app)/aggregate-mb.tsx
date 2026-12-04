@@ -7,7 +7,7 @@ import { StyleSheet, Text } from 'react-native';
 import { ChoiceChips } from '@/components/choice';
 import { PickerField } from '@/components/picker';
 import { Button, Card, LoadingView, Notice, Screen, TextField } from '@/components/ui';
-import { methodId, toNum, todayIso, useAggregateLookups } from '@/lib/aggregate-entry';
+import { methodId, rangeStatus, toNum, todayIso, useAggregateLookups } from '@/lib/aggregate-entry';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
@@ -40,6 +40,8 @@ export default function AggregateMb() {
     }
   }, [mass, dye]);
   const verdict = calc?.result && source ? evaluateMethyleneBlue(calc.result.mbValue, source.limits) : null;
+  const limitMax = typeof source?.limits.maxMbValue === 'number' ? source.limits.maxMbValue : null;
+  const mbState = calc?.result && limitMax !== null ? rangeStatus(calc.result.mbValue, null, limitMax) : 'inside';
 
   if (!permissions.has('aggregate.write')) {
     return (
@@ -105,7 +107,16 @@ export default function AggregateMb() {
             <Card>
               <Text style={styles.kpiLabel}>{t('aggregate.mbValue')}</Text>
               <Text style={[styles.kpiValue, bad && { color: '#B91C1C' }]}>{calc.result.mbValue.toLocaleString('tr-TR')} g/kg</Text>
-              {verdict ? <Text style={[styles.verdict, bad && { color: '#B91C1C' }, verdict.conformity === 'conforming' && { color: '#166534' }]}>{t(`aggregate.conformity.${verdict.conformity}` as never)}</Text> : null}
+              {limitMax !== null ? (
+                <>
+                  <Text style={styles.intro}>{t('mobile.aggMbLimit' as never, { max: limitMax.toLocaleString('tr-TR') } as never)}</Text>
+                  <Text style={[styles.verdict, mbState === 'above' && { color: '#B91C1C' }, mbState === 'edge' && { color: '#B45309' }, mbState === 'inside' && { color: '#166534' }]}>
+                    {t(('mobile.agg' + { above: 'Above', edge: 'Edge', inside: 'Inside', below: 'Inside' }[mbState]) as never)}
+                  </Text>
+                </>
+              ) : source ? (
+                <Text style={styles.intro}>{t('mobile.aggMbNoLimit' as never)}</Text>
+              ) : null}
               <Text style={styles.intro}>{t('aggregate.mbFormula')}</Text>
             </Card>
           ) : calc?.problem ? (

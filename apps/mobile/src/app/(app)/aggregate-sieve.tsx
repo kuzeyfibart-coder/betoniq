@@ -7,7 +7,11 @@
   defaultSieveSet,
   evaluateSieve,
   evaluateSieveStandard,
+  gradingCategoriesFor,
+  gradingSource,
+  ownEnvelope,
   referenceEnvelope,
+  type AggregateLimits,
   type SieveResult,
 } from '@betoniq/calculations';
 import { colors, fonts, fontSize, friendlyError, radius, semantic, spacing } from '@betoniq/shared';
@@ -18,7 +22,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ChoiceChips } from '@/components/choice';
 import { PickerField } from '@/components/picker';
 import { Button, Card, LoadingView, Notice, Screen, TextField } from '@/components/ui';
-import { methodId, toNum, todayIso, useAggregateLookups } from '@/lib/aggregate-entry';
+import { methodId, rangeStatus, toNum, todayIso, useAggregateLookups, worseStatus, type RangeStatus } from '@/lib/aggregate-entry';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
@@ -45,11 +49,17 @@ export default function AggregateSieve() {
   const [error, setError] = useState<string | null>(null);
 
   const source = sources?.find((s) => s.name === sourceName) ?? null;
+  /** The card's limits; when no standard grading category was chosen, the first one that fits the d/D fraction is used. */
+  const limitsOf = (s: NonNullable<typeof source> | null | undefined): AggregateLimits | null =>
+    s
+      ? { ...s.limits, standardGrading: s.limits.standardGrading ?? (s.fraction ? (gradingCategoriesFor(s.fraction.lower, s.fraction.upper)[0] ?? null) : null) }
+      : null;
+  const limits = limitsOf(source);
 
   function chooseSource(name: string) {
     setSourceName(name);
     const s = sources?.find((x) => x.name === name);
-    const extra = [...(s?.limits.sieve ?? []).map((l) => l.sizeMm), ...referenceEnvelope(s?.limits, s?.fraction?.lower ?? null, s?.fraction?.upper ?? null).map((r) => r.sizeMm)];
+    const extra = [...(s?.limits.sieve ?? []).map((l) => l.sizeMm), ...referenceEnvelope(limitsOf(s), s?.fraction?.lower ?? null, s?.fraction?.upper ?? null).map((r) => r.sizeMm)];
     setSieves([...new Set([...defaultSieveSet(s?.fraction?.upper), ...extra])].sort((a, b) => b - a));
     setMasses({});
   }
@@ -73,8 +83,11 @@ export default function AggregateSieve() {
     }
   }, [dry, washed, pan, sieves, masses]);
 
-  const own = result && source ? evaluateSieve(result, source.limits) : null;
-  const standard = result && source ? evaluateSieveStandard(result, source.limits, source.fraction?.lower ?? null, source.fraction?.upper ?? null) : null;
+  const own = result && limits ? evaluateSieve(result, limits) : null;
+  const standard = result && source ? evaluateSieveStandard(result, limits, source.fraction?.lower ?? null, source.fraction?.upper ?? null) : null;
+  const stdRows = referenceEnvelope(limits, source?.fraction?.lower ?? null, source?.fraction?.upper ?? null);
+  const ownRows = ownEnvelope(limits);
+  const stdInfo = limits?.standardGrading ? gradingSource(limits.standardGrading) : null;
   const overall = own && standard ? combineConformity(standard, own) : null;
   const failing = new Set([...(own?.failures ?? []), ...(standard?.failures ?? [])].flatMap((f) => (f.kind === 'sieve' ? [f.sizeMm] : [])));
   const addable = STANDARD_SIEVES_MM.filter((s) => !sieves.includes(s));
@@ -115,7 +128,7 @@ export default function AggregateSieve() {
             retained: sieves.map((s) => ({ sizeMm: s, massG: toNum(masses[String(s)] ?? '') ?? 0 })),
           },
           // Both checks are frozen with the result, together with the limits used (same as the web).
-          calc_results: JSON.parse(JSON.stringify({ ...result, limits: source.limits, fraction: source.fraction, own, standard })),
+          calc_results: JSON.parse(JSON.stringify({ ...result, limits, fraction: source.fraction, own, standard })),
           calculation_method: SIEVE_ANALYSIS.method,
           calculation_version: SIEVE_ANALYSIS.version,
           calculated_at: new Date().toISOString(),
@@ -147,6 +160,13 @@ export default function AggregateSieve() {
 
           <Card>
             <Text style={styles.h}>{t('aggregate.retainedTitle')}</Text>
+            {source ? (
+              <Text style={styles.stdNote}>
+                {stdInfo && limits?.standardGrading
+                  ? t('mobile.aggStdTitle' as never, { standard: stdInfo.standard, table: stdInfo.table, category: limits.standardGrading } as never)
+                  : t('mobile.aggStdNone' as never)}
+              </Text>
+            ) : null}
             <View style={styles.headRow}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.hc, { width: 72 }]}>{t('aggregate.sieveMm')}</Text>
               <Text numberOfLines={1} style={[styles.hc, { flex: 1 }]}>{t('aggregate.retainedG')}</Text>
@@ -156,8 +176,16 @@ export default function AggregateSieve() {
             {sieves.map((s) => {
               const row = result?.rows.find((r) => r.sizeMm === s);
               const bad = failing.has(s);
+              const stdRow = stdRows.find((r) => Math.abs(r.sizeMm - s) < 1e-9);
+              const ownRow = ownRows.find((r) => Math.abs(r.sizeMm - s) < 1e-9);
+              const judge = (r: { min: number | null; max: number | null } | undefined): RangeStatus | null => (r && row ? rangeStatus(row.passingPct, r.min, r.max) : null);
+              const sStd = judge(stdRow);
+              const sOwn = judge(ownRow);
+              const status = sStd && sOwn ? worseStatus(sStd, sOwn) : (sStd ?? sOwn);
+              const range = (r: { min: number | null; max: number | null }) => `${r.min === null ? '' : fmt(r.min)}–${r.max === null ? '' : fmt(r.max)}`;
               return (
-                <View key={s} style={[styles.row, bad && styles.rowBad]}>
+                <View key={s} style={[styles.cell, bad && styles.rowBad]}>
+                <View style={styles.row}>
                   <Text style={styles.size}>{fmt(s, 3)}</Text>
                   <TextInput
                     style={styles.input}
@@ -172,6 +200,19 @@ export default function AggregateSieve() {
                   <Pressable accessibilityRole="button" accessibilityLabel={t('aggregate.removeSieve')} onPress={() => setSieves((l) => l.filter((x) => x !== s))} style={styles.x}>
                     <Text style={styles.xText}>✕</Text>
                   </Pressable>
+                </View>
+                {stdRow || ownRow ? (
+                  <View style={styles.limitLine}>
+                    <Text style={styles.limitText}>
+                      {[stdRow ? `${t('mobile.aggLimitStd' as never)} ${range(stdRow)}` : null, ownRow ? `${t('mobile.aggLimitOwn' as never)} ${range(ownRow)}` : null].filter(Boolean).join(' · ')}
+                    </Text>
+                    {status ? (
+                      <Text style={[styles.statusText, status === 'inside' && { color: '#166534' }, status === 'edge' && { color: '#B45309' }, (status === 'below' || status === 'above') && { color: '#B91C1C' }]}>
+                        {t(('mobile.agg' + { below: 'Below', above: 'Above', edge: 'Edge', inside: 'Inside' }[status]) as never)}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
                 </View>
               );
             })}
@@ -238,6 +279,11 @@ const styles = StyleSheet.create({
   h: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hc: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.concrete500, includeFontPadding: false },
+  stdNote: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500, lineHeight: 18 },
+  cell: { borderRadius: radius.md },
+  limitLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, paddingLeft: 72, paddingBottom: 4 },
+  limitText: { flex: 1, fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
+  statusText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md },
   rowBad: { backgroundColor: '#FEF2F2' },
   size: { width: 72, fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
