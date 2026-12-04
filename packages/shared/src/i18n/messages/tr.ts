@@ -1604,6 +1604,7 @@ export const tr = {
       specimenType: 'Örnek türü',
       ageDays: 'Yaş (gün)',
       testedAt: 'Kırım zamanı',
+      testDate: 'Deney zamanı',
       loadKn: 'Kırılma yükü (kN)',
       strengthMpa: 'Dayanım (MPa)',
       equipment: 'Ekipman',

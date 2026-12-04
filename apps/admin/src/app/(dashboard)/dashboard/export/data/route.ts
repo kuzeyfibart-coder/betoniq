@@ -251,7 +251,7 @@ export async function GET(request: Request) {
     };
     table = {
       sheet: t('exportData.datasets.aggregate'),
-      header: ['testedAt', 'aggregate', 'fraction', 'test', 'result', 'unit', 'conformity', 'sampleRef', 'equipment', 'calibration'].map(col),
+      header: ['testDate', 'aggregate', 'fraction', 'test', 'result', 'unit', 'conformity', 'sampleRef', 'equipment', 'calibration'].map(col),
       truncated: all.truncated,
       rows: rows.map((x) => {
         const code = x.test_methods?.code ?? '';

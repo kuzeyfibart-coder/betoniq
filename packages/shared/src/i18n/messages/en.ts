@@ -1603,6 +1603,7 @@ export const en: Messages = {
       specimenType: 'Specimen type',
       ageDays: 'Age (days)',
       testedAt: 'Tested at',
+      testDate: 'Test time',
       loadKn: 'Failure load (kN)',
       strengthMpa: 'Strength (MPa)',
       equipment: 'Equipment',
