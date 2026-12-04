@@ -4,6 +4,7 @@ export * from './company';
 export * from './team';
 export * from './aggregate';
 export * from './samples';
+export * from './equipment';
 export * from './quality';
 export * from './production';
 export * from './messages';

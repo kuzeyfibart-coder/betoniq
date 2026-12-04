@@ -44,9 +44,9 @@ export const NAVIGATION: NavSection[] = [
     title: 'nav.lab',
     items: [
       { label: 'nav.crushing', href: '/dashboard/laboratory', icon: 'lab', anyOf: ['lab.write', 'lab.approve'] },
+      { label: 'nav.tests', href: '/dashboard/laboratory/tests', icon: 'sieve', anyOf: ['aggregate.write', 'lab.approve'] },
       { label: 'aggregate.nav.aggregates', href: '/dashboard/aggregate', icon: 'aggregate', exact: true, anyOf: ['aggregate.write', 'lab.approve'] },
-      { label: 'aggregate.nav.sieve', href: '/dashboard/aggregate/sieve', icon: 'sieve', anyOf: ['aggregate.write', 'lab.approve'] },
-      { label: 'aggregate.nav.mb', href: '/dashboard/aggregate/methylene-blue', icon: 'drop', anyOf: ['aggregate.write', 'lab.approve'] },
+      { label: 'nav.equipment', href: '/dashboard/laboratory/equipment', icon: 'settings', anyOf: ['devices.manage', 'lab.write', 'aggregate.write', 'lab.approve'] },
     ],
   },
   {

@@ -116,8 +116,12 @@ const testDate = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, { error: msg('aggregate.v.date') })
   .refine((v) => !Number.isNaN(Date.parse(v)) && Date.parse(v) <= Date.now() + 86_400_000, { error: msg('aggregate.v.date') });
 
+/** Optional equipment: "" -> null, otherwise a uuid. */
+export const deviceIdField = z.preprocess((v) => (v === '' || v === undefined ? null : v), z.uuid({ error: msg('equipment.v.device') }).nullable());
+
 const testCommon = {
   aggregate_id: z.uuid({ error: msg('aggregate.v.selectAggregate') }),
+  device_id: deviceIdField,
   tested_on: testDate,
   sample_ref: optionalText(60, 'aggregate.f.sampleRef'),
   notes: optionalText(2000, 'aggregate.f.notes'),
@@ -142,6 +146,18 @@ export const methyleneBlueTestSchema = z.object({
   dye_volume_ml: decimal('aggregate.f.dyeVolume', { min: 0 }),
 });
 export type MethyleneBlueTestInput = z.infer<typeof methyleneBlueTestSchema>;
+
+/** Field of a simple mass/volume test: form key, label and whether it may stay empty. */
+export type PhysicalField = { key: string; label: MessageKey; optional?: boolean };
+
+/** Schema for the simple physical tests (water absorption, moisture, bulk density). */
+export function physicalTestSchema(fields: readonly PhysicalField[]) {
+  const shape: Record<string, z.ZodType> = { ...testCommon };
+  for (const f of fields) {
+    shape[f.key] = f.optional ? optionalDecimal(f.label, { gt: 0 }) : decimal(f.label, { gt: 0 });
+  }
+  return z.object(shape);
+}
 
 export const invalidateTestSchema = z.object({
   id: uuid,

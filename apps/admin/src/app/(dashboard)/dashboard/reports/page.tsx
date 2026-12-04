@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
+import { ExportCard } from '@/components/export-card';
 import { Alert, Badge, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
 import { listTests } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
@@ -28,7 +29,7 @@ function monthsBack(today: string, n: number): string[] {
 }
 
 async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const [{ company }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
+  const [{ company, permissions }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
   const { today } = todayTr();
   const months = monthsBack(today, 12);
   const month = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : months[0]!;
@@ -173,6 +174,9 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
             </ul>
           )}
         </Card>
+      </div>
+      <div className="mt-6">
+        <ExportCard permissions={permissions} />
       </div>
       <p className="mt-6 text-xs text-concrete-500">{t('reports.footer', { date: formatDate(locale, new Date().toISOString(), 'short') })}</p>
     </>

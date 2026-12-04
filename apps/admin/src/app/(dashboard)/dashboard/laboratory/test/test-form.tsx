@@ -6,6 +6,7 @@ import { useActionState, useState } from 'react';
 
 import { recordCompressiveTestsAction } from '@/app/actions/samples';
 import { formatNumber } from '@/components/aggregate-charts';
+import { DeviceSelect, type DeviceOptionClient } from '@/components/device-select';
 import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Card, Field, Input, Textarea } from '@/components/ui';
@@ -22,7 +23,19 @@ const num = (v: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export function TestForm({ sampleId, age, specimens, now }: { sampleId: string; age: number; specimens: Specimen[]; now: string }) {
+export function TestForm({
+  sampleId,
+  age,
+  specimens,
+  now,
+  devices,
+}: {
+  sampleId: string;
+  age: number;
+  specimens: Specimen[];
+  now: string;
+  devices: DeviceOptionClient[];
+}) {
   const [state, formAction, pending] = useActionState(recordCompressiveTestsAction, initialFormState);
   const t = useT();
   const m = useMessage();
@@ -61,6 +74,7 @@ export function TestForm({ sampleId, age, specimens, now }: { sampleId: string; 
           <Field label={t('samples.f.testedAt')} name="tested_at" error={m(state.fieldErrors?.tested_at)}>
             <Input name="tested_at" type="datetime-local" defaultValue={now} />
           </Field>
+          <DeviceSelect devices={devices} labelKey="labTests.f.equipment" />
           <div className="flex items-end justify-end">
             <div className="text-right">
               <p className="text-xs text-concrete-500">{t('samples.mean')}</p>

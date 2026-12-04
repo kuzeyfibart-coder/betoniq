@@ -21,6 +21,7 @@ import {
   limitsSchema,
   methyleneBlueTestSchema,
   parseSizeFraction,
+  physicalTestSchema,
   sieveTestSchema,
   uuidSchema,
 } from '@betoniq/validation';
@@ -29,6 +30,7 @@ import { refresh } from 'next/cache';
 import { requireActiveCompany } from '@/lib/auth';
 import type { FormState } from '@/lib/form-state';
 import { dbErrorMessage } from '@/lib/functions';
+import { PHYSICAL_SPECS, type PhysicalSlug } from '@/lib/physical-tests';
 import { formFieldErrors, getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -210,6 +212,7 @@ export async function saveSieveTestAction(_prev: FormState, formData: FormData):
   const masses = texts(formData, 'sieve_mass');
   const parsed = sieveTestSchema.safeParse({
     aggregate_id: text(formData, 'aggregate_id'),
+    device_id: text(formData, 'device_id'),
     tested_on: text(formData, 'tested_on'),
     sample_ref: text(formData, 'sample_ref'),
     notes: text(formData, 'notes'),
@@ -249,6 +252,7 @@ export async function saveSieveTestAction(_prev: FormState, formData: FormData):
     plant_id: aggregate.plant_id,
     aggregate_source_id: aggregate.id,
     test_method_id: method,
+    device_id: input.device_id,
     sample_ref: input.sample_ref ?? null,
     tested_at: `${input.tested_on}T12:00:00Z`,
     tested_by: ctx.user.id,
@@ -279,6 +283,7 @@ export async function saveMethyleneBlueTestAction(_prev: FormState, formData: Fo
 
   const parsed = methyleneBlueTestSchema.safeParse({
     aggregate_id: text(formData, 'aggregate_id'),
+    device_id: text(formData, 'device_id'),
     tested_on: text(formData, 'tested_on'),
     sample_ref: text(formData, 'sample_ref'),
     notes: text(formData, 'notes'),
@@ -308,6 +313,7 @@ export async function saveMethyleneBlueTestAction(_prev: FormState, formData: Fo
     plant_id: aggregate.plant_id,
     aggregate_source_id: aggregate.id,
     test_method_id: method,
+    device_id: input.device_id,
     sample_ref: input.sample_ref ?? null,
     tested_at: `${input.tested_on}T12:00:00Z`,
     tested_by: ctx.user.id,
@@ -319,6 +325,68 @@ export async function saveMethyleneBlueTestAction(_prev: FormState, formData: Fo
     conformity: conformity.conformity,
     status: input.final ? 'final' : 'draft',
     notes: input.notes ?? null,
+  });
+  if (error) return { status: 'error', message: await dbErrorMessage(error) };
+  refresh();
+  const t = await getT();
+  return { status: 'success', message: t(input.final ? 'aggregate.testSavedFinal' : 'aggregate.testSavedDraft') };
+}
+
+/** Water absorption / specific gravity, moisture and bulk density share one action; the spec decides the fields and formula. */
+export async function savePhysicalTestAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { ctx, denied } = await requireAggregateWriter();
+  if (denied) return { status: 'error', message: denied };
+  const slug = text(formData, 'kind') as PhysicalSlug;
+  const spec = PHYSICAL_SPECS[slug];
+  if (!spec) return { status: 'error', message: (await getT())('serverErrors.invalidRequest') };
+
+  const common = {
+    aggregate_id: text(formData, 'aggregate_id'),
+    device_id: text(formData, 'device_id'),
+    tested_on: text(formData, 'tested_on'),
+    sample_ref: text(formData, 'sample_ref'),
+    notes: text(formData, 'notes'),
+    final: formData.get('final') === 'true',
+  };
+  const raw = Object.fromEntries(spec.fields.map((f) => [f.key, text(formData, f.key)]));
+  const parsed = physicalTestSchema(spec.fields).safeParse({ ...common, ...raw });
+  if (!parsed.success) return { status: 'error', fieldErrors: await formFieldErrors(parsed.error.issues) };
+  const input = parsed.data as Record<string, unknown> & typeof common & { aggregate_id: string; device_id: string | null; tested_on: string };
+
+  const aggregate = await loadAggregate(ctx.company.company_id, input.aggregate_id);
+  if (!aggregate) return { status: 'error', fieldErrors: { aggregate_id: (await getT())('aggregate.v.selectAggregate') } };
+
+  const values = Object.fromEntries(spec.fields.map((f) => [f.key, (input[f.key] as number | null | undefined) ?? null]));
+  let computed;
+  try {
+    computed = spec.compute(values);
+  } catch (error) {
+    const t = await getT();
+    if (error instanceof CalculationInputError) return { status: 'error', message: t(`labTests.calc.${error.code}` as MessageKey) };
+    throw error;
+  }
+
+  const method = await methodId(spec.code);
+  if (!method) return { status: 'error', message: (await getT())('serverErrors.unavailable') };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.from('aggregate_tests').insert({
+    company_id: ctx.company.company_id,
+    plant_id: aggregate.plant_id,
+    aggregate_source_id: aggregate.id,
+    test_method_id: method,
+    device_id: input.device_id,
+    sample_ref: (input.sample_ref as string | null | undefined) ?? null,
+    tested_at: `${input.tested_on}T12:00:00Z`,
+    tested_by: ctx.user.id,
+    raw_measurements: values as Record<string, number | null>,
+    calc_results: computed.calc,
+    calculation_method: spec.method.method,
+    calculation_version: spec.method.version,
+    calculated_at: new Date().toISOString(),
+    // These tests have no limit check yet; they are recorded as results only.
+    conformity: 'pending',
+    status: input.final ? 'final' : 'draft',
+    notes: (input.notes as string | null | undefined) ?? null,
   });
   if (error) return { status: 'error', message: await dbErrorMessage(error) };
   refresh();

@@ -8,8 +8,9 @@ import { Suspense } from 'react';
 import { Icons } from '@/components/icons';
 import { Alert, PageHeader, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { listDeviceOptions } from '@/lib/equipment';
 import { getLocale, getT } from '@/lib/i18n';
-import { dueOn, getSample, nowLocalInput } from '@/lib/samples';
+import { dueOn, getSample, nowLocalInput, todayTr } from '@/lib/samples';
 
 import { TestForm } from './test-form';
 
@@ -27,7 +28,10 @@ async function TestContent({ searchParams }: { searchParams: Promise<{ sample?: 
   const age = Number(ageText);
   if (!uuidSchema.safeParse(sampleId).success || !Number.isInteger(age)) notFound();
   if (!permissions.has('lab.write')) return <Alert tone="info">{t('samples.labWriterRequired')}</Alert>;
-  const data = await getSample(company.company_id, sampleId!);
+  const [data, devices] = await Promise.all([
+    getSample(company.company_id, sampleId!),
+    listDeviceOptions(company.company_id, todayTr().today, ['compression_machine']),
+  ]);
   if (!data) notFound();
   const waiting = data.specimens.filter((s) => s.planned_test_age_days === age && (s.status === 'curing' || s.status === 'ready'));
 
@@ -49,7 +53,7 @@ async function TestContent({ searchParams }: { searchParams: Promise<{ sample?: 
       {waiting.length === 0 ? (
         <Alert tone="info">{t('samples.nothingToTest')}</Alert>
       ) : (
-        <TestForm sampleId={data.sample.id} age={age} specimens={waiting} now={nowLocalInput()} />
+        <TestForm sampleId={data.sample.id} age={age} specimens={waiting} now={nowLocalInput()} devices={devices} />
       )}
     </>
   );

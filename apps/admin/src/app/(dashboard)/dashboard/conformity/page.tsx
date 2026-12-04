@@ -4,20 +4,25 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
+import { ExportCard } from '@/components/export-card';
 import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
+import { decisionChanged, listSavedDecisions } from '@/lib/conformity-store';
 import { getLocale, getT } from '@/lib/i18n';
 import { listForConformityAll } from '@/lib/samples';
+
+import { DecisionCell } from './decision-cell';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('conformity.title') };
 }
 
 async function ConformityContent() {
-  const [{ company }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
-  const all = await listForConformityAll(company.company_id);
-  if (!all) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const [{ company, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
+  const [all, savedMap] = await Promise.all([listForConformityAll(company.company_id), listSavedDecisions(company.company_id)]);
+  if (!all || !savedMap) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const canDecide = permissions.has('lab.approve');
   const list = volumes(all.rows);
   const decided = list.filter((v) => v.group && v.group.conformity !== 'no_data');
   const bad = decided.filter((v) => v.group!.conformity === 'nonconforming').length;
@@ -53,6 +58,7 @@ async function ConformityContent() {
                   <th className="py-2 pr-3 font-medium">{t('conformity.fcm')}</th>
                   <th className="py-2 pr-3 font-medium">{t('conformity.lowest')}</th>
                   <th className="py-2 pr-3 font-medium">{t('conformity.decision')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('conformityRecord.column')}</th>
                 </tr>
               </thead>
               <tbody className="tabular divide-y divide-concrete-100">
@@ -113,6 +119,19 @@ async function ConformityContent() {
                           <span className="mt-1 block text-[11px] text-amber-700">{t('conformity.morePending', { count: waiting })}</span>
                         ) : null}
                       </td>
+                      <td className="min-w-[180px] py-2.5 pr-3">
+                        {(() => {
+                          const s = savedMap.get(v.key);
+                          return (
+                            <DecisionCell
+                              groupKey={v.key}
+                              canDecide={canDecide}
+                              ready={Boolean(g && g.conformity !== 'no_data')}
+                              saved={s ? { decision: s.decision, evaluated_at: s.evaluated_at, note: s.note, changed: decisionChanged(s, g) } : null}
+                            />
+                          );
+                        })()}
+                      </td>
                     </tr>
                   );
                 })}
@@ -121,7 +140,11 @@ async function ConformityContent() {
           </div>
         )}
         <p className="mt-4 text-xs text-concrete-500">{t('samples.volumeNote')}</p>
+        {canDecide ? <p className="mt-1 text-xs text-concrete-500">{t('conformityRecord.hint')}</p> : null}
       </Card>
+      <div className="mt-6">
+        <ExportCard permissions={permissions} defaultDataset="conformity" />
+      </div>
     </>
   );
 }

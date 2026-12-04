@@ -5,3 +5,4 @@ export * from './standard-limits';
 export * from './concrete';
 export * from './conformity';
 export { round } from './util';
+export * from './aggregate-physical';

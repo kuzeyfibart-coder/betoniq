@@ -58,7 +58,7 @@ Sunucu sorgularında sabit üst sınırlar var: bekleyen küpler **1000**, uygun
 **Öneri:** filtreyi (vadesi gelenler, son N gün) veritabanında yapmak, sayfalama eklemek, sınıra yaklaşınca uyarı göstermek.
 
 > **DÜZELTİLDİ (2026-12-04).** Vadesi gelen küpler artık veritabanı fonksiyonu `due_sample_groups` ile hesaplanıyor (Bugün paneli, Kırım takvimi, Numuneler sayıları, mobil ana ekran ve mobil Kırım). Uygunluk, dayanım ve rapor sayfaları 500'erlik sayfalarla en fazla 10.000 numune okuyor; sınır aşılırsa sayfada uyarı çıkıyor. Numune sayıları tam sayım sorgusuyla alınıyor. 800 gruplu test (eski 1000 satır sınırının ötesi) geçti. **Kalan:** irsaliye listesi (500), DÖF listesi (300), rapor sayfasındaki agrega (500) ve DÖF sayımı hâlâ üst sınırlı; ayrı iş olarak ele alınacak.
-> *Not: Migration 2000 buluta henüz yüklenmedi; yüklenene kadar yeni ekranlar fonksiyonu bulamaz.*
+> *Migration 2000 buluta yüklendi (2026-12-04) ve veritabanı tipleri yenilendi.*
 
 **Y2. Canlı ortam ve yedekleme yok.**
 Web yalnızca yerel bilgisayarda çalışıyor, mobil Expo Go ile açılıyor. Ayrı canlı Supabase projesi ve ücretli plan (yedekleme) `OPERATIONS.md` yapılacaklar listesinde duruyor, yapılmadı. Şu an tek bulut veritabanı hem deneme hem gerçek veri taşıyor; **yedek garantisi yok**.
@@ -88,7 +88,7 @@ Deneme (7 gün) bitince ödeme alma yolu yok ("Abone ol (yakında)"). Mağaza fa
 
 **O6. Sabah e-postası gerçek gönderimle doğrulanmadı.** İçerik ve alıcı mantığı testli; gönderim Resend anahtarına (Vault) ve zamanlanmış göreve bağlı, ilk gerçek çalışma 07:00'de olacak.
 
-**O7. Dört tabloda `company_id` dizini yok:** `membership_plants`, `notifications`, `sample_events`, `test_result_revisions`. Bugün sorun değil; veri büyüdükçe bu tablolardaki sorgular yavaşlar. **DÜZELTİLDİ (migration 2000 içinde, henüz yüklenmedi).**
+**O7. Dört tabloda `company_id` dizini yok:** `membership_plants`, `notifications`, `sample_events`, `test_result_revisions`. Bugün sorun değil; veri büyüdükçe bu tablolardaki sorgular yavaşlar. **DÜZELTİLDİ (migration 2000, buluta yüklendi).**
 
 ### DÜŞÜK
 

@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { AggregateLimits, SieveResult } from '@betoniq/calculations';
 
+import { deviceNames } from './equipment';
 import { createSupabaseServerClient } from './supabase/server';
 
 export type AggregateView = {
@@ -18,7 +19,7 @@ export type AggregateView = {
   notes: string | null;
 };
 
-export type TestCode = 'AGG_SIEVE' | 'AGG_METHYLENE_BLUE';
+export type TestCode = 'AGG_SIEVE' | 'AGG_METHYLENE_BLUE' | 'AGG_WATER_ABSORPTION' | 'AGG_MOISTURE' | 'AGG_BULK_DENSITY';
 
 export type SieveRaw = { dry_mass_g: number; washed_dry_mass_g: number; pan_mass_g: number; retained: { sizeMm: number; massG: number }[] };
 export type MbRaw = { sample_mass_g: number; dye_volume_ml: number };
@@ -35,8 +36,11 @@ export type TestView = {
   conformity: 'pending' | 'conforming' | 'nonconforming' | 'no_limits';
   invalidation_reason: string | null;
   notes: string | null;
-  raw: SieveRaw | MbRaw;
-  calc: (SieveResult & { failures?: unknown[] }) | { mbValue: number; limit?: number | null; failures?: unknown[] } | null;
+  /** Equipment used and whether a calibration was valid on the test day. */
+  device_name: string | null;
+  calibrated: boolean | null;
+  raw: SieveRaw | MbRaw | Record<string, number | null>;
+  calc: (SieveResult & { failures?: unknown[] }) | { mbValue: number; limit?: number | null; failures?: unknown[] } | Record<string, number> | null;
 };
 
 const AGGREGATE_COLUMNS =
@@ -75,7 +79,7 @@ export async function listTests(
   let query = supabase
     .from('aggregate_tests')
     .select(
-      'id, aggregate_source_id, tested_at, sample_ref, status, conformity, invalidation_reason, notes, raw_measurements, calc_results, test_methods!inner(code), aggregate_sources!inner(name, size_fraction)',
+      'id, aggregate_source_id, device_id, calibration_id, tested_at, sample_ref, status, conformity, invalidation_reason, notes, raw_measurements, calc_results, test_methods!inner(code), aggregate_sources!inner(name, size_fraction)',
     )
     .eq('company_id', companyId)
     .is('deleted_at', null)
@@ -86,6 +90,7 @@ export async function listTests(
   if (opts.aggregateId) query = query.eq('aggregate_source_id', opts.aggregateId);
   const { data, error } = await query;
   if (error) return null;
+  const names = await deviceNames(companyId, (data ?? []).map((r) => r.device_id).filter((x): x is string => Boolean(x)));
   return (data ?? []).map((r) => {
     const method = r.test_methods as unknown as { code: TestCode };
     const source = r.aggregate_sources as unknown as { name: string; size_fraction: string | null };
@@ -101,6 +106,8 @@ export async function listTests(
       conformity: r.conformity as TestView['conformity'],
       invalidation_reason: r.invalidation_reason,
       notes: r.notes,
+      device_name: r.device_id ? (names.get(r.device_id) ?? null) : null,
+      calibrated: r.device_id ? r.calibration_id !== null : null,
       raw: r.raw_measurements as unknown as TestView['raw'],
       calc: r.calc_results as unknown as TestView['calc'],
     };
@@ -126,6 +133,8 @@ export function toClientTest(test: TestView) {
     conformity: test.conformity,
     invalidation_reason: test.invalidation_reason,
     notes: test.notes,
+    device_name: test.device_name,
+    calibrated: test.calibrated,
     raw: test.raw as unknown as Record<string, unknown>,
     calc: test.calc as unknown as Record<string, unknown> | null,
   };

@@ -17,6 +17,7 @@ import { useActionState, useMemo, useState } from 'react';
 
 import { saveSieveTestAction } from '@/app/actions/aggregate';
 import { GradingChart, formatNumber, formatSize } from '@/components/aggregate-charts';
+import { DeviceSelect, type DeviceOptionClient } from '@/components/device-select';
 import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { Icons } from '@/components/icons';
 import { Alert, Badge, Button, Field, Input, Textarea } from '@/components/ui';
@@ -59,7 +60,17 @@ export function today(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: AggregateOption[]; initialAggregate: string; onSaved: () => void }) {
+function SieveFormInner({
+  aggregates,
+  initialAggregate,
+  devices,
+  onSaved,
+}: {
+  aggregates: AggregateOption[];
+  initialAggregate: string;
+  devices: DeviceOptionClient[];
+  onSaved: () => void;
+}) {
   const [state, formAction, pending] = useActionState(async (prev: Parameters<typeof saveSieveTestAction>[0], fd: FormData) => {
     const r = await saveSieveTestAction(prev, fd);
     if (r.status === 'success') onSaved();
@@ -227,6 +238,7 @@ function SieveFormInner({ aggregates, initialAggregate, onSaved }: { aggregates:
           {e.retained ? <p className="mt-1 text-xs font-medium text-red-600">{m(e.retained)}</p> : null}
         </div>
 
+        <DeviceSelect devices={devices} />
         <Field label={t('aggregate.f.notes')} name="notes" error={m(e.notes)}>
           <Textarea name="notes" rows={2} invalid={Boolean(e.notes)} />
         </Field>
@@ -313,7 +325,7 @@ export function CheckBadge({ label, value }: { label: string; value: 'conforming
 }
 
 /** Remounts after a successful save so the next test starts from a clean form. */
-export function SieveForm({ aggregates, initialAggregate }: { aggregates: AggregateOption[]; initialAggregate: string }) {
+export function SieveForm({ aggregates, initialAggregate, devices }: { aggregates: AggregateOption[]; initialAggregate: string; devices: DeviceOptionClient[] }) {
   const [round, setRound] = useState(0);
   const [saved, setSaved] = useState(false);
   const t = useT();
@@ -323,6 +335,7 @@ export function SieveForm({ aggregates, initialAggregate }: { aggregates: Aggreg
       <SieveFormInner
         key={round}
         aggregates={aggregates}
+        devices={devices}
         initialAggregate={initialAggregate}
         onSaved={() => {
           setSaved(true);

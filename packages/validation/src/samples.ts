@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { decimal, optionalDecimal } from './aggregate';
+import { decimal, deviceIdField, optionalDecimal } from './aggregate';
 import { msg } from './messages';
 
 export const CONCRETE_CLASSES = [
@@ -98,6 +98,7 @@ export const compressiveTestSchema = z.object({
   sample_id: z.uuid({ error: msg('validation.invalidId') }),
   age_days: z.number().int().min(0).max(365),
   tested_at: dateTime,
+  device_id: deviceIdField,
   notes: optionalText(2000, 'aggregate.f.notes'),
   entries: z.array(compressiveEntrySchema).min(1, { error: msg('samples.v.noResults') }).max(24),
 });

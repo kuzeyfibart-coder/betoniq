@@ -6,7 +6,9 @@ import { EmptyState, SpecimensArt } from '@/components/illustrations';
 import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { listAggregates, listTests, toAggregateOption, toClientTest } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
+import { listDeviceOptions } from '@/lib/equipment';
 import { getT } from '@/lib/i18n';
+import { todayTr } from '@/lib/samples';
 
 import { TestList } from '../test-list';
 import { MbForm } from './mb-form';
@@ -17,9 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function MbContent({ searchParams }: { searchParams: Promise<{ a?: string }> }) {
   const [{ company, permissions }, t, { a }] = await Promise.all([requireActiveCompany(), getT(), searchParams]);
-  const [aggregates, tests] = await Promise.all([
+  const [aggregates, tests, devices] = await Promise.all([
     listAggregates(company.company_id),
     listTests(company.company_id, { code: 'AGG_METHYLENE_BLUE', limit: 30 }),
+    listDeviceOptions(company.company_id, todayTr().today, ['scale', 'other']),
   ]);
   if (!aggregates || !tests) return <Alert tone="error">{t('aggregate.loadError')}</Alert>;
   const canWrite = permissions.has('aggregate.write');
@@ -41,7 +44,7 @@ async function MbContent({ searchParams }: { searchParams: Promise<{ a?: string 
           </Card>
         ) : (
           <div className="mb-8">
-            <MbForm aggregates={options} initialAggregate={initial} />
+            <MbForm aggregates={options} initialAggregate={initial} devices={devices} />
           </div>
         )
       ) : (

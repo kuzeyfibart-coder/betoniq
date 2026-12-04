@@ -7,6 +7,7 @@ import { useActionState, useMemo, useState } from 'react';
 
 import { saveMethyleneBlueTestAction } from '@/app/actions/aggregate';
 import { formatNumber } from '@/components/aggregate-charts';
+import { DeviceSelect, type DeviceOptionClient } from '@/components/device-select';
 import { useLocale, useMessage, useT } from '@/components/i18n-provider';
 import { Icons } from '@/components/icons';
 import { Alert, Badge, Field, Input, Textarea } from '@/components/ui';
@@ -23,7 +24,17 @@ const toNum = (v: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: AggregateOption[]; initialAggregate: string; onSaved: () => void }) {
+function MbFormInner({
+  aggregates,
+  initialAggregate,
+  devices,
+  onSaved,
+}: {
+  aggregates: AggregateOption[];
+  initialAggregate: string;
+  devices: DeviceOptionClient[];
+  onSaved: () => void;
+}) {
   const [state, formAction, pending] = useActionState(async (prev: Parameters<typeof saveMethyleneBlueTestAction>[0], fd: FormData) => {
     const r = await saveMethyleneBlueTestAction(prev, fd);
     if (r.status === 'success') onSaved();
@@ -79,6 +90,7 @@ function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: Ag
             <Input name="dye_volume_ml" inputMode="decimal" value={volume} onChange={(ev) => setVolume(ev.target.value)} invalid={Boolean(e.dye_volume_ml)} />
           </Field>
         </div>
+        <DeviceSelect devices={devices} />
         <Field label={t('aggregate.f.notes')} name="notes" error={m(e.notes)}>
           <Textarea name="notes" rows={2} invalid={Boolean(e.notes)} />
         </Field>
@@ -122,7 +134,7 @@ function MbFormInner({ aggregates, initialAggregate, onSaved }: { aggregates: Ag
   );
 }
 
-export function MbForm({ aggregates, initialAggregate }: { aggregates: AggregateOption[]; initialAggregate: string }) {
+export function MbForm({ aggregates, initialAggregate, devices }: { aggregates: AggregateOption[]; initialAggregate: string; devices: DeviceOptionClient[] }) {
   const [round, setRound] = useState(0);
   const [saved, setSaved] = useState(false);
   const t = useT();
@@ -132,6 +144,7 @@ export function MbForm({ aggregates, initialAggregate }: { aggregates: Aggregate
       <MbFormInner
         key={round}
         aggregates={aggregates}
+        devices={devices}
         initialAggregate={initialAggregate}
         onSaved={() => {
           setSaved(true);

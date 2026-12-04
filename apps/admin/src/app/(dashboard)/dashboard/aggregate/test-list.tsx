@@ -12,6 +12,7 @@ import { Icons } from '@/components/icons';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Badge, Input } from '@/components/ui';
 import { initialFormState } from '@/lib/form-state';
+import { physicalOutputs, physicalSpecByCode } from '@/lib/physical-tests';
 
 import { CheckBadge } from './sieve/sieve-form';
 
@@ -33,7 +34,9 @@ function LimitsLink({ test }: { test: ClientTest }) {
 
 export type ClientTest = {
   id: string;
-  code: 'AGG_SIEVE' | 'AGG_METHYLENE_BLUE';
+  code: 'AGG_SIEVE' | 'AGG_METHYLENE_BLUE' | 'AGG_WATER_ABSORPTION' | 'AGG_MOISTURE' | 'AGG_BULK_DENSITY';
+  device_name: string | null;
+  calibrated: boolean | null;
   aggregate_source_id: string;
   aggregate_name: string;
   fraction: string | null;
@@ -61,7 +64,42 @@ export function StatusBadge({ value }: { value: ClientTest['status'] }) {
 function mainValue(test: ClientTest, locale: string, t: ReturnType<typeof useT>): string {
   if (!test.calc) return '—';
   if (test.code === 'AGG_METHYLENE_BLUE') return `MB ${formatNumber(test.calc.mbValue as number, locale, 2)} g/kg`;
+  const physical = physicalSpecByCode(test.code);
+  if (physical) {
+    const main = physicalOutputs(physical, test.calc).find((o) => o.main);
+    return main ? `${t(main.label)}: ${formatNumber(main.value, locale, main.decimals)} ${main.unit}` : '—';
+  }
   return `${t('aggregate.fines')} %${formatNumber(test.calc.finesPct as number, locale)}`;
+}
+
+function PhysicalDetail({ test }: { test: ClientTest }) {
+  const t = useT();
+  const locale = useLocale();
+  const spec = physicalSpecByCode(test.code);
+  if (!spec) return null;
+  const raw = test.raw as Record<string, number | null>;
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+      {spec.fields
+        .filter((f) => raw[f.key] != null)
+        .map((f) => (
+          <div key={f.key}>
+            <dt className="text-xs text-concrete-500">{t(f.label)}</dt>
+            <dd className="tabular font-semibold">
+              {formatNumber(raw[f.key] as number, locale, 3)} {f.unit}
+            </dd>
+          </div>
+        ))}
+      {physicalOutputs(spec, test.calc).map((o) => (
+        <div key={o.key}>
+          <dt className="text-xs text-concrete-500">{t(o.label)}</dt>
+          <dd className="tabular font-semibold text-accent-700">
+            {formatNumber(o.value, locale, o.decimals)} {o.unit}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 function TestActions({ test }: { test: ClientTest }) {
@@ -221,7 +259,19 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
                   {t('aggregate.invalidatedReason')}: {test.invalidation_reason}
                 </Alert>
               ) : null}
-              {test.code === 'AGG_SIEVE' ? <SieveDetail test={test} /> : <MbDetail test={test} />}
+              {test.code === 'AGG_SIEVE' ? (
+                <SieveDetail test={test} />
+              ) : test.code === 'AGG_METHYLENE_BLUE' ? (
+                <MbDetail test={test} />
+              ) : (
+                <PhysicalDetail test={test} />
+              )}
+              {test.device_name ? (
+                <p className={test.calibrated ? 'mt-3 text-xs text-concrete-600' : 'mt-3 text-xs font-medium text-amber-700'}>
+                  {t('labTests.f.equipment')}: {test.device_name}
+                  {test.calibrated ? '' : ` · ${t('labTests.expiredShort')}`}
+                </p>
+              ) : null}
               {test.notes ? <p className="mt-3 text-sm text-concrete-600">{test.notes}</p> : null}
               {showAggregate ? (
                 <Link href={`/dashboard/aggregate/${test.aggregate_source_id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-700 hover:text-accent-600">

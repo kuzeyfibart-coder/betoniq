@@ -127,6 +127,7 @@ export type Database = {
           created_by: string | null
           deleted_at: string | null
           deleted_by: string | null
+          calibration_id: string | null
           device_id: string | null
           id: string
           invalidation_reason: string | null
@@ -155,6 +156,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          calibration_id?: string | null
           device_id?: string | null
           id?: string
           invalidation_reason?: string | null
@@ -182,6 +184,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          calibration_id?: string | null
           device_id?: string | null
           id?: string
           invalidation_reason?: string | null
@@ -867,6 +870,131 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      device_calibrations: {
+        Row: {
+          calibrated_on: string
+          certificate_no: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          device_id: string
+          due_on: string
+          id: string
+          notes: string | null
+          provider: string | null
+          result: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          calibrated_on: string
+          certificate_no?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          device_id: string
+          due_on: string
+          id?: string
+          notes?: string | null
+          provider?: string | null
+          result?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          calibrated_on?: string
+          certificate_no?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          device_id?: string
+          due_on?: string
+          id?: string
+          notes?: string | null
+          provider?: string | null
+          result?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      conformity_evaluations: {
+        Row: {
+          approved_by: string
+          company_id: string
+          concrete_class: string
+          created_at: string
+          created_by: string | null
+          customer_name: string | null
+          decision: string
+          eval_day: string
+          evaluated_at: string
+          fck: number
+          group_key: string
+          id: string
+          input: Json
+          method: string
+          method_version: string
+          note: string | null
+          results: Json
+          site_name: string | null
+          standard_ref: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by: string
+          company_id: string
+          concrete_class: string
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          decision: string
+          eval_day: string
+          evaluated_at?: string
+          fck: number
+          group_key: string
+          id?: string
+          input: Json
+          method: string
+          method_version: string
+          note?: string | null
+          results: Json
+          site_name?: string | null
+          standard_ref: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_by?: string
+          company_id?: string
+          concrete_class?: string
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          decision?: string
+          eval_day?: string
+          evaluated_at?: string
+          fck?: number
+          group_key?: string
+          id?: string
+          input?: Json
+          method?: string
+          method_version?: string
+          note?: string | null
+          results?: Json
+          site_name?: string | null
+          standard_ref?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       devices: {
         Row: {
@@ -2921,6 +3049,7 @@ export type Database = {
           created_by: string | null
           deleted_at: string | null
           deleted_by: string | null
+          calibration_id: string | null
           device_id: string | null
           id: string
           notes: string | null
@@ -2945,6 +3074,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          calibration_id?: string | null
           device_id?: string | null
           id?: string
           notes?: string | null
@@ -2968,6 +3098,7 @@ export type Database = {
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          calibration_id?: string | null
           device_id?: string | null
           id?: string
           notes?: string | null
@@ -3154,6 +3285,25 @@ export type Database = {
           writable: boolean
         }[]
       }
+      approve_conformity: {
+        Args: {
+          p_company_id: string
+          p_concrete_class: string
+          p_customer_name: string
+          p_decision: string
+          p_eval_day: string
+          p_fck: number
+          p_group_key: string
+          p_input: Json
+          p_method: string
+          p_method_version: string
+          p_note?: string
+          p_results: Json
+          p_site_name: string
+          p_standard_ref: string
+        }
+        Returns: string
+      }
       prepare_account_deletion: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3161,6 +3311,7 @@ export type Database = {
       record_compressive_tests: {
         Args: {
           p_age_days: number
+          p_device_id?: string
           p_method: string
           p_notes?: string
           p_results: Json

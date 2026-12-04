@@ -138,6 +138,7 @@ export async function recordCompressiveTestsAction(_prev: FormState, formData: F
     sample_id: text(formData, 'sample_id'),
     age_days: Number(text(formData, 'age_days')),
     tested_at: text(formData, 'tested_at'),
+    device_id: text(formData, 'device_id'),
     notes: text(formData, 'notes'),
     entries: ids
       // Specimens left empty are not tested now.
@@ -210,6 +211,7 @@ export async function recordCompressiveTestsAction(_prev: FormState, formData: F
     p_version: COMPRESSIVE_STRENGTH.version,
     p_results: results,
     p_notes: d.notes ?? undefined,
+    p_device_id: d.device_id ?? undefined,
   });
   if (error) return { status: 'error', message: await dbErrorMessage(error) };
   redirect(`/dashboard/samples/${d.sample_id}?tested=${d.age_days}`);
