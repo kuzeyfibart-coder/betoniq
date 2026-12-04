@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { DemoBanner } from '@/components/demo-offer';
 import { Icons } from '@/components/icons';
 import { SetupGuide } from '@/components/setup-guide';
 import { TodayPanel, TodayPanelSkeleton } from '@/components/today-panel';
@@ -114,10 +115,20 @@ async function PermissionsCard() {
   );
 }
 
+async function DemoNotice() {
+  const { company, companies } = await requireActiveCompany();
+  if (!company.is_demo) return null;
+  return <DemoBanner hasRealCompany={companies.some((c) => !c.is_demo)} />;
+}
+
 export default async function DashboardPage() {
   const t = await getT();
   return (
     <>
+      <Suspense fallback={null}>
+        <DemoNotice />
+      </Suspense>
+
       <Suspense fallback={<Skeleton className="mb-6 h-56 w-full rounded-xl" />}>
         <WelcomeHero />
       </Suspense>

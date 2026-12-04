@@ -54,6 +54,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
  */
 export async function SetupGuide() {
   const [{ user, company, permissions, subscription }, t] = await Promise.all([requireActiveCompany(), getT()]);
+  if (company.is_demo) return null; // the sample company has nothing to set up
   const supabase = await createSupabaseServerClient();
   const [{ data: settings }, { data: profile }] = await Promise.all([
     supabase.from('company_settings').select('logo_path, phone, address, report_title').eq('company_id', company.company_id).single(),

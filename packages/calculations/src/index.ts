@@ -7,3 +7,4 @@ export * from './conformity';
 export * from './volumes';
 export { round } from './util';
 export * from './aggregate-physical';
+export * from './demo-seed';
