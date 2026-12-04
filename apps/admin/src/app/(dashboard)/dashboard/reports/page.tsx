@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { ExportCard } from '@/components/export-card';
-import { Alert, Badge, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageHeader, PageSkeleton } from '@/components/ui';
 import { listTests } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
@@ -185,7 +185,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
 
 export default function ReportsPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <ReportsContent searchParams={searchParams} />
     </Suspense>
   );

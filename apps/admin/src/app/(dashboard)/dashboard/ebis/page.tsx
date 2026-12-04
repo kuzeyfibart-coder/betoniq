@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { listEbisRecords } from '@/lib/quality';
@@ -112,7 +112,7 @@ async function EbisContent({ searchParams }: { searchParams: Promise<{ sample?: 
 
 export default function EbisPage({ searchParams }: { searchParams: Promise<{ sample?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <EbisContent searchParams={searchParams} />
     </Suspense>
   );

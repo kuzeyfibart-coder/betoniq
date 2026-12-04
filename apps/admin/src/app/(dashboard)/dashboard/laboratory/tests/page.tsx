@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Icons, type IconName } from '@/components/icons';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { listTests, toClientTest, type TestCode } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
@@ -61,7 +61,7 @@ async function TestsContent() {
 
 export default function TestsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <TestsContent />
     </Suspense>
   );

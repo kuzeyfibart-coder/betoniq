@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
 import { EmptyState, SpecimensArt } from '@/components/illustrations';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { STATUS_TONE, countPendingSpecimens, countSamplesSince, listDueGroups, listSamples, todayTr } from '@/lib/samples';
@@ -108,7 +108,7 @@ async function SamplesContent() {
 
 export default function SamplesPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <SamplesContent />
     </Suspense>
   );

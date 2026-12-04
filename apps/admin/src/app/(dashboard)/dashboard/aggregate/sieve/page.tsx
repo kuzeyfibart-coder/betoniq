@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { SpecimensArt, EmptyState } from '@/components/illustrations';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { listAggregates, listTests, toAggregateOption, toClientTest } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { listDeviceOptions } from '@/lib/equipment';
@@ -70,7 +70,7 @@ async function SieveContent({ searchParams }: { searchParams: Promise<{ a?: stri
 
 export default function SievePage({ searchParams }: { searchParams: Promise<{ a?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <SieveContent searchParams={searchParams} />
     </Suspense>
   );

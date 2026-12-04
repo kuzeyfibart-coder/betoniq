@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { StrengthChart, type StrengthDot } from '@/components/strength-chart';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { learnRatios, predictions, strengthPoints } from '@/lib/insights';
@@ -170,7 +170,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
 
 export default function StrengthPage({ searchParams }: { searchParams: Promise<{ cls?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <StrengthContent searchParams={searchParams} />
     </Suspense>
   );

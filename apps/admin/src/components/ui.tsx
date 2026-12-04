@@ -227,6 +227,33 @@ export function StrengthCurve() {
   );
 }
 
+/**
+ * Shown the instant a page is navigated to, before its data arrives. Same shape and colour as
+ * PageBand, so the real page fills in place instead of a grey block being swapped for a dark one.
+ */
+export function PageSkeleton() {
+  return (
+    <div aria-busy="true">
+      <section className="relative mb-8 overflow-hidden rounded-2xl bg-graphite-950">
+        <div className="flex min-h-56 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl flex-1">
+            <div className="h-9 w-56 animate-pulse rounded-md bg-white/10" />
+            <div className="mt-3 h-4 w-full max-w-md animate-pulse rounded bg-white/5" />
+            <div className="mt-5 flex gap-3">
+              <div className="h-9 w-28 animate-pulse rounded-lg bg-white/10" />
+              <div className="h-9 w-28 animate-pulse rounded-lg bg-white/5" />
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="h-48 animate-pulse rounded-2xl bg-concrete-200/70" />
+        <div className="h-48 animate-pulse rounded-2xl bg-concrete-200/70" />
+      </div>
+    </div>
+  );
+}
+
 export type BandStat = { label: string; value: ReactNode; suffix?: string };
 
 /** Page opening: subject photograph, title, real figures, and the strength curve. */

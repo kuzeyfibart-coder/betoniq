@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { listAggregates, toAggregateOption } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
@@ -92,7 +92,7 @@ async function RecipesContent() {
 
 export default function RecipesPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <RecipesContent />
     </Suspense>
   );

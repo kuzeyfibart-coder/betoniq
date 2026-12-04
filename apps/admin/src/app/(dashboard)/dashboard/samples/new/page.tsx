@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Alert, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, PageHeader, PageSkeleton } from '@/components/ui';
 import { listPlantOptions } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
@@ -43,7 +43,7 @@ async function NewSampleContent() {
 
 export default function NewSamplePage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <NewSampleContent />
     </Suspense>
   );

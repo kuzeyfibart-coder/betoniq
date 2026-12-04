@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Badge, Card, CardHeader, Skeleton } from '@/components/ui';
+import { Badge, Card, CardHeader, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { CAL_TONE, getDevice } from '@/lib/equipment';
 import { getLocale, getT } from '@/lib/i18n';
@@ -98,7 +98,7 @@ async function DeviceContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function DevicePage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <DeviceContent params={params} />
     </Suspense>
   );

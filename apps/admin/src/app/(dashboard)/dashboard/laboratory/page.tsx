@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, cx, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { listDueGroups, todayTr } from '@/lib/samples';
@@ -113,7 +113,7 @@ async function LabContent() {
 
 export default function LaboratoryPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <LabContent />
     </Suspense>
   );

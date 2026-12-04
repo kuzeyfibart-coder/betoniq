@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { CrewArt, EmptyState, MixerArt } from '@/components/illustrations';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -78,7 +78,7 @@ async function PlantsContent() {
 
 export default function PlantsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <PlantsContent />
     </Suspense>
   );

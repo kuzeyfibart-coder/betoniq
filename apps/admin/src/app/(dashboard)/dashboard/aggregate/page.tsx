@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { formatNumber } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
 import { CrewArt, EmptyState, SpecimensArt } from '@/components/illustrations';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, cx, PageBand, PageSkeleton } from '@/components/ui';
 import { fractionLabel, listAggregates, listPlantOptions, listTests, requestTime, type TestView } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
@@ -149,7 +149,7 @@ async function AggregatesContent() {
 
 export default function AggregatesPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <AggregatesContent />
     </Suspense>
   );

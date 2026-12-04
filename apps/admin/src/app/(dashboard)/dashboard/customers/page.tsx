@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { listCustomers } from '@/lib/production';
@@ -88,7 +88,7 @@ async function CustomersContent() {
 
 export default function CustomersPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <CustomersContent />
     </Suspense>
   );

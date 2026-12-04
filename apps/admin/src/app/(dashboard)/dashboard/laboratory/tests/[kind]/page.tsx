@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { EmptyState, SpecimensArt } from '@/components/illustrations';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { listAggregates, listTests, toAggregateOption, toClientTest } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { listDeviceOptions } from '@/lib/equipment';
@@ -70,7 +70,7 @@ async function PhysicalContent({ params, searchParams }: { params: Promise<{ kin
 
 export default function PhysicalTestPage({ params, searchParams }: { params: Promise<{ kind: string }>; searchParams: Promise<{ a?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <PhysicalContent params={params} searchParams={searchParams} />
     </Suspense>
   );

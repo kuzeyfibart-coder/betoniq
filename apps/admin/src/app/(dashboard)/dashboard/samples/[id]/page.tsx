@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, cx, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { setResults } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
@@ -341,7 +341,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
 
 export default function SampleDetailPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; tested?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <SampleDetail {...props} />
     </Suspense>
   );

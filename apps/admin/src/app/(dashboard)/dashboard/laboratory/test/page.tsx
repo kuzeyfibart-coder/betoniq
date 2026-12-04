@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Alert, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, PageHeader, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { listDeviceOptions } from '@/lib/equipment';
 import { getLocale, getT } from '@/lib/i18n';
@@ -61,7 +61,7 @@ async function TestContent({ searchParams }: { searchParams: Promise<{ sample?: 
 
 export default function TestPage({ searchParams }: { searchParams: Promise<{ sample?: string; age?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <TestContent searchParams={searchParams} />
     </Suspense>
   );

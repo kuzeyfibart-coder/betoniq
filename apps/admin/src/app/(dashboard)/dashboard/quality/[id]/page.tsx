@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
-import { Alert, Badge, Card, CardHeader, PageHeader, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageHeader, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { NC_STATUS_TONE, SEVERITY_TONE, getNonconformity, listMembers } from '@/lib/quality';
@@ -110,7 +110,7 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
 
 export default function NcPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <NcDetail {...props} />
     </Suspense>
   );

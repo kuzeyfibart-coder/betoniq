@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
 import { CrewArt, EmptyState, SpecimensArt } from '@/components/illustrations';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { CAL_TONE, listDevices } from '@/lib/equipment';
 import { getLocale, getT } from '@/lib/i18n';
@@ -85,7 +85,7 @@ async function EquipmentContent() {
 
 export default function EquipmentPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <EquipmentContent />
     </Suspense>
   );

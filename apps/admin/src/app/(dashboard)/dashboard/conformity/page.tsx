@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { ExportCard } from '@/components/export-card';
-import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
 import { decisionChanged, listSavedDecisions } from '@/lib/conformity-store';
@@ -151,7 +151,7 @@ async function ConformityContent() {
 
 export default function ConformityPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <ConformityContent />
     </Suspense>
   );

@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
-import { Skeleton } from '@/components/ui';
+import { PageSkeleton } from '@/components/ui';
 import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { dueOn, getSample } from '@/lib/samples';
@@ -205,7 +205,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <Report params={params} />
     </Suspense>
   );

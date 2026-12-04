@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 
 import { GradingChart, TrendChart } from '@/components/aggregate-charts';
 import { Icons } from '@/components/icons';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { fractionLabel, getAggregate, parseFraction, listPlantOptions, listTests, toClientTest } from '@/lib/aggregate';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
@@ -158,7 +158,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
 
 export default function AggregateDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <AggregateDetail params={params} />
     </Suspense>
   );

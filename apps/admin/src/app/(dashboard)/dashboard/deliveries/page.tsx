@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
-import { Alert, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
+import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { listDeliveries, trTime } from '@/lib/production';
@@ -120,7 +120,7 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
 
 export default function DeliveriesPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <Suspense fallback={<PageSkeleton />}>
       <DeliveriesContent searchParams={searchParams} />
     </Suspense>
   );
