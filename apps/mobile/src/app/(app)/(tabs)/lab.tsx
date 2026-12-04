@@ -17,12 +17,6 @@ const num = (v: string): number | null => {
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 };
-/** Due date (YYYY-MM-DD, Türkiye time). */
-const dueOn = (sampledAt: string, age: number) => {
-  const d = new Date(Date.parse(sampledAt) + 3 * 3600_000);
-  d.setUTCDate(d.getUTCDate() + age);
-  return d.toISOString().slice(0, 10);
-};
 
 /** "Kırım": the lab technician sees what is due and enters failure loads. */
 export default function LabScreen() {
@@ -36,37 +30,24 @@ export default function LabScreen() {
 
   const fetchGroups = useCallback(async (): Promise<Group[]> => {
     if (!activeCompany) return [];
-    const { data } = await requireSupabase()
-      .from('sample_specimens')
-      .select('id, sample_id, specimen_no, specimen_type, planned_test_age_days, samples!inner(sample_no, sampled_at, concrete_class, site_name, deleted_at, status)')
-      .eq('company_id', activeCompany.company_id)
-      .in('status', ['curing', 'ready'])
-      .is('deleted_at', null)
-      .is('samples.deleted_at', null)
-      .limit(500);
     const limit = new Date(Date.now() + 3 * 3600_000 + 7 * 86_400_000).toISOString().slice(0, 10);
-    const map = new Map<string, Group>();
-    for (const r of data ?? []) {
-      const s = r.samples as unknown as { sample_no: string; sampled_at: string; concrete_class: string | null; site_name: string | null; status: string };
-      if (!r.planned_test_age_days || s.status === 'cancelled') continue;
-      const due = dueOn(s.sampled_at, r.planned_test_age_days);
-      if (due > limit) continue;
-      const key = `${r.sample_id}-${r.planned_test_age_days}`;
-      const g = map.get(key) ?? {
-        key,
-        sampleId: r.sample_id,
-        sampleNo: s.sample_no,
-        age: r.planned_test_age_days,
-        due,
-        label: [s.concrete_class, s.site_name].filter(Boolean).join(' · '),
-        specs: [],
-      };
-      g.specs.push(r as Spec);
-      map.set(key, g);
-    }
-    const list = [...map.values()].sort((a, b) => a.due.localeCompare(b.due));
-    list.forEach((g) => g.specs.sort((a, b) => a.specimen_no - b.specimen_no));
-    return list;
+    // Groups (sample + age) due within 7 days, computed in the database.
+    const { data } = await requireSupabase().rpc('due_sample_groups', { p_company_id: activeCompany.company_id, p_until: limit });
+    return (data ?? []).map((r) => ({
+      key: `${r.sample_id}-${r.age_days}`,
+      sampleId: r.sample_id,
+      sampleNo: r.sample_no,
+      age: r.age_days,
+      due: r.due_on,
+      label: [r.concrete_class, r.site_name].filter(Boolean).join(' · '),
+      specs: (r.specimens as unknown as { id: string; no: number; type: string }[]).map((s) => ({
+        id: s.id,
+        sample_id: r.sample_id,
+        specimen_no: s.no,
+        specimen_type: s.type,
+        planned_test_age_days: r.age_days,
+      })),
+    }));
   }, [activeCompany]);
 
   useEffect(() => {

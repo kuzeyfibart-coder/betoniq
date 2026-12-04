@@ -9,7 +9,7 @@ import { volumes } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
 import { predictions, strengthPoints } from '@/lib/insights';
 import { listNonconformities } from '@/lib/quality';
-import { dueOn, listForConformity, listPendingSpecimens, listSamples, todayTr } from '@/lib/samples';
+import { listDueGroups, listForConformity, listSamples, todayTr } from '@/lib/samples';
 
 import { formatNumber } from './aggregate-charts';
 import { Icons, type IconName } from './icons';
@@ -77,26 +77,23 @@ export async function TodayPanel() {
   const id = company.company_id;
 
   const [pending, history, ncs, aggregates, aggTests, recent] = await Promise.all([
-    lab || site ? listPendingSpecimens(id) : Promise.resolve([]),
+    lab || site ? listDueGroups(id, today) : Promise.resolve([]),
     lab || quality ? listForConformity(id, 365) : Promise.resolve([]),
     quality ? listNonconformities(id) : Promise.resolve([]),
     agg ? listAggregates(id) : Promise.resolve([]),
     agg ? listTests(id, { limit: 300 }) : Promise.resolve([]),
-    site || quality ? listSamples(id, 60) : Promise.resolve([]),
+    site || quality ? listSamples(id, 1000, new Date(now - 7 * 86_400_000).toISOString()) : Promise.resolve([]),
   ]);
 
-  // Crushing
-  const groups = new Map<string, { sampleId: string; no: string; age: number; due: string; count: number; label: string }>();
-  for (const p of pending ?? []) {
-    if (!p.planned_test_age_days || p.sample.status === 'cancelled') continue;
-    const due = dueOn(p.sample.sampled_at, p.planned_test_age_days);
-    if (due > today) continue;
-    const key = `${p.sample_id}-${p.planned_test_age_days}`;
-    const g = groups.get(key) ?? { sampleId: p.sample_id, no: p.sample.sample_no, age: p.planned_test_age_days, due, count: 0, label: [p.sample.concrete_class, p.sample.site_name].filter(Boolean).join(' · ') };
-    g.count += 1;
-    groups.set(key, g);
-  }
-  const crush = [...groups.values()].sort((a, b) => a.due.localeCompare(b.due));
+  // Crushing: groups due today or earlier come straight from the database.
+  const crush = (pending ?? []).map((p) => ({
+    sampleId: p.sample_id,
+    no: p.sample_no,
+    age: p.age_days,
+    due: p.due_on,
+    count: p.specimen_count,
+    label: [p.concrete_class, p.site_name].filter(Boolean).join(' · '),
+  }));
   const late = crush.filter((g) => g.due < today);
   const todays = crush.filter((g) => g.due === today);
   const crushItems: Item[] = crush.map((g) => ({

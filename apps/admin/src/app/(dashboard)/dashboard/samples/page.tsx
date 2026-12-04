@@ -8,7 +8,7 @@ import { EmptyState, SpecimensArt } from '@/components/illustrations';
 import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
-import { STATUS_TONE, dueOn, listPendingSpecimens, listSamples, todayTr } from '@/lib/samples';
+import { STATUS_TONE, countPendingSpecimens, countSamplesSince, listDueGroups, listSamples, todayTr } from '@/lib/samples';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('samples.title') };
@@ -17,12 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function SamplesContent() {
   const [{ company, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
-  const [samples, pending] = await Promise.all([listSamples(company.company_id, 200), listPendingSpecimens(company.company_id)]);
-  if (!samples || !pending) return <Alert tone="error">{t('samples.loadError')}</Alert>;
   const { today } = todayTr();
-  const dueToday = pending.filter((p) => p.planned_test_age_days && dueOn(p.sample.sampled_at, p.planned_test_age_days) <= today).length;
+  // Month start in Türkiye time (UTC+3) as an exact instant.
+  const monthStart = new Date(Date.parse(`${today.slice(0, 7)}-01T00:00:00+03:00`)).toISOString();
+  const [samples, curing, due, thisMonth] = await Promise.all([
+    listSamples(company.company_id, 200),
+    countPendingSpecimens(company.company_id),
+    listDueGroups(company.company_id, today),
+    countSamplesSince(company.company_id, monthStart),
+  ]);
+  if (!samples || curing === null || !due || thisMonth === null) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const dueToday = due.reduce((n, g) => n + g.specimen_count, 0);
   const canWrite = permissions.has('samples.write');
-  const thisMonth = samples.filter((s) => s.sampled_at.slice(0, 7) === today.slice(0, 7)).length;
 
   return (
     <>
@@ -33,7 +39,7 @@ async function SamplesContent() {
         description={t('samples.intro')}
         stats={[
           { label: t('samples.statMonth'), value: thisMonth },
-          { label: t('samples.statCuring'), value: pending.length },
+          { label: t('samples.statCuring'), value: curing },
           { label: t('samples.statDue'), value: dueToday },
         ]}
         actions={

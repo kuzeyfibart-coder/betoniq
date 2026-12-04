@@ -907,6 +907,7 @@ export const tr = {
     writerRequired: 'Numune kaydetmek için numune yetkisi gerekir.',
     labWriterRequired: 'Kırım sonucu girmek için laboratuvar yetkisi gerekir.',
     loadError: 'Numune bilgileri yüklenemedi. Sayfayı yenileyin.',
+    truncated: 'Çok sayıda numune var; yalnızca en yeni 10.000 numune hesaba katıldı. Tarih aralığını daraltın.',
     listTitle: 'Son numuneler',
     emptyTitle: 'Henüz numune yok',
     emptyWriter: 'Sağ üstteki "Yeni numune" düğmesiyle ilk numunenizi kaydedin.',

@@ -8,7 +8,7 @@ import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
-import { listForConformity } from '@/lib/samples';
+import { listForConformityAll } from '@/lib/samples';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('conformity.title') };
@@ -16,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function ConformityContent() {
   const [{ company }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
-  const samples = await listForConformity(company.company_id);
-  if (!samples) return <Alert tone="error">{t('samples.loadError')}</Alert>;
-  const list = volumes(samples);
+  const all = await listForConformityAll(company.company_id);
+  if (!all) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const list = volumes(all.rows);
   const decided = list.filter((v) => v.group && v.group.conformity !== 'no_data');
   const bad = decided.filter((v) => v.group!.conformity === 'nonconforming').length;
 
@@ -35,6 +35,7 @@ async function ConformityContent() {
           { label: t('conformity.statWaiting'), value: list.length - decided.length },
         ]}
       />
+      {all.truncated ? <Alert tone="warning">{t('samples.truncated')}</Alert> : null}
       <Card>
         <CardHeader title={t('conformity.listTitle')} description={t('conformity.listIntro')} />
         {list.length === 0 ? (

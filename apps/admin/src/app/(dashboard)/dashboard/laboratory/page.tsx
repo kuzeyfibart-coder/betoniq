@@ -7,7 +7,7 @@ import { Icons } from '@/components/icons';
 import { Alert, Badge, Card, CardHeader, PageBand, Skeleton, cx } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
-import { dueOn, listPendingSpecimens, todayTr } from '@/lib/samples';
+import { listDueGroups, todayTr } from '@/lib/samples';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('samples.labTitle') };
@@ -25,29 +25,22 @@ type Group = {
 
 async function LabContent() {
   const [{ company, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
-  const pending = await listPendingSpecimens(company.company_id);
-  if (!pending) return <Alert tone="error">{t('samples.loadError')}</Alert>;
   const { today } = todayTr();
   const in7 = new Date(Date.parse(`${today}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const in60 = new Date(Date.parse(`${today}T12:00:00Z`) + 60 * 86_400_000).toISOString().slice(0, 10);
+  // Everything due within 60 days; "later" is shown as a count-limited list.
+  const due = await listDueGroups(company.company_id, in60);
+  if (!due) return <Alert tone="error">{t('samples.loadError')}</Alert>;
 
-  const map = new Map<string, Group>();
-  for (const p of pending) {
-    if (!p.planned_test_age_days || p.sample.status === 'cancelled') continue;
-    const key = `${p.sample_id}-${p.planned_test_age_days}`;
-    const g = map.get(key);
-    if (g) g.count += 1;
-    else
-      map.set(key, {
-        key,
-        sampleId: p.sample_id,
-        sampleNo: p.sample.sample_no,
-        age: p.planned_test_age_days,
-        due: dueOn(p.sample.sampled_at, p.planned_test_age_days),
-        count: 1,
-        label: [p.sample.concrete_class, p.sample.customer_name, p.sample.site_name].filter(Boolean).join(' · '),
-      });
-  }
-  const groups = [...map.values()].sort((a, b) => a.due.localeCompare(b.due) || a.sampleNo.localeCompare(b.sampleNo));
+  const groups: Group[] = due.map((d) => ({
+    key: `${d.sample_id}-${d.age_days}`,
+    sampleId: d.sample_id,
+    sampleNo: d.sample_no,
+    age: d.age_days,
+    due: d.due_on,
+    count: d.specimen_count,
+    label: [d.concrete_class, d.customer_name, d.site_name].filter(Boolean).join(' · '),
+  }));
   const late = groups.filter((g) => g.due < today);
   const todays = groups.filter((g) => g.due === today);
   const soon = groups.filter((g) => g.due > today && g.due <= in7);

@@ -10,7 +10,7 @@ import { Alert, Badge, Card, CardHeader, PageBand, Skeleton } from '@/components
 import { requireActiveCompany } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 import { learnRatios, predictions, strengthPoints } from '@/lib/insights';
-import { listForConformity } from '@/lib/samples';
+import { listForConformityAll } from '@/lib/samples';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('strength.title') };
@@ -24,9 +24,9 @@ function sd(values: number[]): number | null {
 
 async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?: string }> }) {
   const [{ company }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
-  const samples = await listForConformity(company.company_id, 365);
-  if (!samples) return <Alert tone="error">{t('samples.loadError')}</Alert>;
-  const points = strengthPoints(samples);
+  const all = await listForConformityAll(company.company_id, 365);
+  if (!all) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const points = strengthPoints(all.rows);
   const classes = [...new Set(points.map((p) => p.concreteClass))].sort((a, b) => Number(a.slice(1).split('/')[0]) - Number(b.slice(1).split('/')[0]));
   const cls = sp.cls && classes.includes(sp.cls) ? sp.cls : (classes[0] ?? null);
   const { company: companyRatio, byClass } = learnRatios(points);

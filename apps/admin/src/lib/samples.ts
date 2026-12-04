@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { fetchAllPages } from '@betoniq/shared';
+
 import { createSupabaseServerClient } from './supabase/server';
 
 export type FreshMeasurements = {
@@ -66,17 +68,27 @@ export type SessionRow = {
 const SAMPLE_COLUMNS =
   'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, consistency_class, structural_element, sampling_location, status, field_measurements, notes';
 
-export async function listSamples(companyId: string, limit = 100): Promise<SampleRow[] | null> {
+/** Latest samples; `since` (ISO time) keeps only samples taken at or after it. */
+export async function listSamples(companyId: string, limit = 100, since?: string): Promise<SampleRow[] | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from('samples')
-    .select(SAMPLE_COLUMNS)
-    .eq('company_id', companyId)
-    .is('deleted_at', null)
-    .order('sampled_at', { ascending: false })
-    .limit(limit);
+  let q = supabase.from('samples').select(SAMPLE_COLUMNS).eq('company_id', companyId).is('deleted_at', null);
+  if (since) q = q.gte('sampled_at', since);
+  const { data, error } = await q.order('sampled_at', { ascending: false }).limit(limit);
   if (error) return null;
   return (data ?? []) as unknown as SampleRow[];
+}
+
+/** Exact number of (not deleted) samples taken at or after `since` (ISO time). */
+export async function countSamplesSince(companyId: string, since: string): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from('samples')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', companyId)
+    .is('deleted_at', null)
+    .gte('sampled_at', since);
+  if (error) return null;
+  return count ?? 0;
 }
 
 export async function getSample(companyId: string, id: string) {
@@ -112,22 +124,41 @@ export async function getSample(companyId: string, id: string) {
   };
 }
 
-/** Specimens still waiting to be tested, with their samples (for the lab schedule). */
-export async function listPendingSpecimens(companyId: string) {
+export type DueGroup = {
+  sample_id: string;
+  sample_no: string;
+  sampled_at: string;
+  concrete_class: string | null;
+  customer_name: string | null;
+  site_name: string | null;
+  age_days: number;
+  due_on: string;
+  specimen_count: number;
+};
+
+/**
+ * Untested specimens grouped per (sample, age), computed in the database so
+ * the result is complete however many samples exist. `until` (YYYY-MM-DD)
+ * keeps only groups due on or before that day; omit it for everything.
+ */
+export async function listDueGroups(companyId: string, until?: string): Promise<DueGroup[] | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
+  const { data, error } = await supabase.rpc('due_sample_groups', { p_company_id: companyId, ...(until ? { p_until: until } : {}) });
+  if (error) return null;
+  return (data ?? []) as unknown as DueGroup[];
+}
+
+/** Number of untested specimens (exact count, not limited by page size). */
+export async function countPendingSpecimens(companyId: string): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
     .from('sample_specimens')
-    .select('id, sample_id, specimen_no, specimen_type, planned_test_age_days, status, samples!inner(id, sample_no, sampled_at, concrete_class, site_name, customer_name, status, deleted_at)')
+    .select('id', { count: 'exact', head: true })
     .eq('company_id', companyId)
     .in('status', ['curing', 'ready'])
-    .is('deleted_at', null)
-    .is('samples.deleted_at', null)
-    .limit(1000);
+    .is('deleted_at', null);
   if (error) return null;
-  return (data ?? []).map((r) => {
-    const s = r.samples as unknown as Pick<SampleRow, 'id' | 'sample_no' | 'sampled_at' | 'concrete_class' | 'site_name' | 'customer_name' | 'status'>;
-    return { ...(r as unknown as SpecimenRow), sample: s };
-  });
+  return count ?? 0;
 }
 
 /** Field inspections (standalone fresh concrete checks). */
@@ -211,20 +242,31 @@ export async function listSameVolume(companyId: string, sample: SampleRow) {
 }
 
 /** Samples of the last `days` days with specimens and results (conformity overview). */
-export async function listForConformity(companyId: string, days = 120) {
+export async function listForConformityAll(companyId: string, days = 120) {
   const supabase = await createSupabaseServerClient();
   const from = new Date(Date.now() - days * 86_400_000).toISOString();
-  const { data, error } = await supabase
-    .from('samples')
-    .select(
-      'id, sample_no, sampled_at, concrete_class, site_name, customer_name, sample_specimens(id, specimen_type, planned_test_age_days, status), test_sessions(test_age_days, test_results(sample_specimen_id, calc_value, status))',
-    )
-    .eq('company_id', companyId)
-    .is('deleted_at', null)
-    .neq('status', 'cancelled')
-    .gte('sampled_at', from)
-    .order('sampled_at', { ascending: false })
-    .limit(1000);
-  if (error) return null;
-  return (data ?? []) as unknown as import('./conformity').VolumeSample[];
+  // Pages of 500 (nested rows make big pages heavy); safety cap 10 000 samples.
+  const all = await fetchAllPages(
+    (a, b) =>
+      supabase
+        .from('samples')
+        .select(
+          'id, sample_no, sampled_at, concrete_class, site_name, customer_name, sample_specimens(id, specimen_type, planned_test_age_days, status), test_sessions(test_age_days, test_results(sample_specimen_id, calc_value, status))',
+        )
+        .eq('company_id', companyId)
+        .is('deleted_at', null)
+        .neq('status', 'cancelled')
+        .gte('sampled_at', from)
+        .order('sampled_at', { ascending: false })
+        .order('id')
+        .range(a, b),
+    { pageSize: 500, maxRows: 10_000 },
+  );
+  if (!all) return null;
+  return { rows: all.rows as unknown as import('./conformity').VolumeSample[], truncated: all.truncated };
+}
+
+/** Rows only (see listForConformityAll for the "more rows exist" flag). */
+export async function listForConformity(companyId: string, days = 120) {
+  return (await listForConformityAll(companyId, days))?.rows ?? null;
 }

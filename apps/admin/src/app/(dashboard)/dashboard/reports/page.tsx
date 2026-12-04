@@ -11,7 +11,7 @@ import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
 import { getLocale, getT } from '@/lib/i18n';
 import { listNonconformities } from '@/lib/quality';
-import { listForConformity, todayTr } from '@/lib/samples';
+import { listForConformityAll, todayTr } from '@/lib/samples';
 
 import { PrintButton } from '../samples/[id]/report/print-button';
 
@@ -32,12 +32,13 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
   const { today } = todayTr();
   const months = monthsBack(today, 12);
   const month = sp.month && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : months[0]!;
-  const [samples, ncs, aggTests] = await Promise.all([
-    listForConformity(company.company_id, 400),
+  const [all, ncs, aggTests] = await Promise.all([
+    listForConformityAll(company.company_id, 400),
     listNonconformities(company.company_id),
     listTests(company.company_id, { limit: 500 }),
   ]);
-  if (!samples || !ncs || !aggTests) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  if (!all || !ncs || !aggTests) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const samples = all.rows;
 
   const inMonth = (iso: string) => new Date(Date.parse(iso) + 3 * 3600_000).toISOString().slice(0, 7) === month;
   const monthSamples = samples.filter((s) => inMonth(s.sampled_at));
@@ -75,6 +76,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
         </div>
       </div>
 
+      {all.truncated ? <Alert tone="warning">{t('samples.truncated')}</Alert> : null}
       <h2 className="mb-4 text-xl font-bold text-graphite-900">{t('reports.periodTitle', { month: monthLabel })}</h2>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-4">

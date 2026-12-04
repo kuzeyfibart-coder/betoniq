@@ -249,3 +249,54 @@ describe('delivery recorded from the sample entry', () => {
     ).rejects.toThrow(/yetkiniz yok/);
   });
 });
+
+describe('due_sample_groups (audit item Y1: no silent truncation)', () => {
+  const day = (offset: number) => new Date(Date.parse('2026-12-04T09:00:00Z') + offset * 86_400_000).toISOString();
+  async function mk(userId: string, company: string, sampledAt: string, plan: object[]) {
+    const [r] = await db.as<{ id: string }>(userId, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [
+      JSON.stringify({ company_id: company, plant_id: company === f.companyA ? f.plantA1 : null, concrete_class: 'C30/37', sampled_at: sampledAt }),
+      JSON.stringify(plan),
+    ]);
+    return r!.id;
+  }
+
+  it('groups specimens per sample and age, computes the due date and filters by it', async () => {
+    const a = await mk(U.bob, f.companyA, day(-7), [{ count: 3, type: 'cube_150', age: 7 }, { count: 3, type: 'cube_150', age: 28 }]);
+    const rows = await db.as<{ sample_id: string; age_days: number; due_on: string; specimen_count: number; specimens: unknown[] }>(
+      U.bob,
+      `select sample_id, age_days, due_on::text due_on, specimen_count, specimens from public.due_sample_groups($1, '2026-12-04') where sample_id = $2`,
+      [f.companyA, a],
+    );
+    expect(rows).toHaveLength(1); // the 28-day group is not due yet
+    expect(rows[0]).toMatchObject({ age_days: 7, due_on: '2026-12-04', specimen_count: 3 });
+    expect(rows[0]?.specimens).toHaveLength(3);
+    const all = await db.as<{ age_days: number }>(U.bob, `select age_days from public.due_sample_groups($1, null) where sample_id = $2 order by age_days`, [f.companyA, a]);
+    expect(all.map((x) => x.age_days)).toEqual([7, 28]);
+  });
+
+  it('is not limited to 1000 specimens: 400 samples x 6 specimens come back as 800 groups', async () => {
+    const before = await db.as<{ n: number }>(U.bob, `select count(*)::int n from public.due_sample_groups($1, null)`, [f.companyA]);
+    await db.admin(
+      `with s as (
+         insert into public.samples (company_id, plant_id, sample_no, concrete_class, sampled_at, status)
+         select $1, $2, 'BULK-' || g, 'C30/37', '2026-11-01T09:00:00Z', 'curing' from generate_series(1, 400) g
+         returning id)
+       insert into public.sample_specimens (company_id, sample_id, specimen_no, specimen_type, planned_test_age_days, status)
+       select $1, s.id, n, 'cube_150', case when n <= 3 then 7 else 28 end, 'curing' from s, generate_series(1, 6) n`,
+      [f.companyA, f.plantA1],
+    );
+    const after = await db.as<{ n: number }>(U.bob, `select count(*)::int n from public.due_sample_groups($1, null)`, [f.companyA]);
+    expect(after[0]!.n - before[0]!.n).toBe(800);
+    const specimens = await db.as<{ n: number }>(U.bob, `select coalesce(sum(specimen_count),0)::int n from public.due_sample_groups($1, null)`, [f.companyA]);
+    expect(specimens[0]!.n).toBeGreaterThan(2400); // well past the old 1000-row cut
+  });
+
+  it('respects tenants and drops tested or cancelled specimens', async () => {
+    const own = await db.as<{ n: number }>(U.erin, `select count(*)::int n from public.due_sample_groups($1, null)`, [f.companyA]);
+    expect(own[0]?.n).toBe(0); // company B cannot see company A
+    const s = await mk(U.bob, f.companyA, day(-8), [{ count: 2, type: 'cube_150', age: 7 }]);
+    await db.admin(`update public.samples set status = 'cancelled' where id = $1`, [s]);
+    const rows = await db.as(U.bob, `select 1 from public.due_sample_groups($1, null) where sample_id = $2`, [f.companyA, s]);
+    expect(rows).toHaveLength(0);
+  });
+});

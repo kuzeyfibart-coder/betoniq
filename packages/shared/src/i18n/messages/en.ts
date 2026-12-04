@@ -906,6 +906,7 @@ export const en: Messages = {
     writerRequired: 'Registering samples requires the sample permission.',
     labWriterRequired: 'Entering test results requires the laboratory permission.',
     loadError: 'Sample data could not be loaded. Refresh the page.',
+    truncated: 'There are many samples; only the newest 10,000 were included. Narrow the date range.',
     listTitle: 'Recent samples',
     emptyTitle: 'No samples yet',
     emptyWriter: 'Register your first sample with the "New sample" button at the top.',

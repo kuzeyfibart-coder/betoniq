@@ -14,13 +14,6 @@ import { useT } from '@/providers/i18n-provider';
 
 type Today = { dueToday: number; late: number; openNc: number };
 
-/** Due date (YYYY-MM-DD, Türkiye time). */
-const dueOn = (sampledAt: string, age: number) => {
-  const d = new Date(Date.parse(sampledAt) + 3 * 3600_000);
-  d.setUTCDate(d.getUTCDate() + age);
-  return d.toISOString().slice(0, 10);
-};
-
 export default function DashboardScreen() {
   const { session } = useAuth();
   const { activeCompany, subscription, permissions } = useCompany();
@@ -32,15 +25,10 @@ export default function DashboardScreen() {
   const fetchToday = useCallback(async (): Promise<Today | null> => {
     if (!activeCompany) return null;
     const sb = requireSupabase();
-    const [{ data: specs }, { count }] = await Promise.all([
-      sb
-        .from('sample_specimens')
-        .select('sample_id, planned_test_age_days, samples!inner(sampled_at, deleted_at, status)')
-        .eq('company_id', activeCompany.company_id)
-        .in('status', ['curing', 'ready'])
-        .is('deleted_at', null)
-        .is('samples.deleted_at', null)
-        .limit(1000),
+    const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+    const [{ data: due }, { count }] = await Promise.all([
+      // Computed in the database: complete however many samples exist.
+      sb.rpc('due_sample_groups', { p_company_id: activeCompany.company_id, p_until: day }),
       sb
         .from('nonconformities')
         .select('id', { count: 'exact', head: true })
@@ -48,14 +36,7 @@ export default function DashboardScreen() {
         .is('deleted_at', null)
         .not('status', 'in', '(closed,cancelled)'),
     ]);
-    const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
-    const groups = new Map<string, string>();
-    for (const r of specs ?? []) {
-      const smp = r.samples as unknown as { sampled_at: string; status: string };
-      if (!r.planned_test_age_days || smp.status === 'cancelled') continue;
-      groups.set(`${r.sample_id}-${r.planned_test_age_days}`, dueOn(smp.sampled_at, r.planned_test_age_days));
-    }
-    const dues = [...groups.values()];
+    const dues = (due ?? []).map((g) => g.due_on);
     return { dueToday: dues.filter((d) => d === day).length, late: dues.filter((d) => d < day).length, openNc: count ?? 0 };
   }, [activeCompany]);
 

@@ -3064,6 +3064,21 @@ export type Database = {
         Args: { p_sample: Json; p_specimens: Json }
         Returns: string
       }
+      due_sample_groups: {
+        Args: { p_company_id: string; p_until?: string }
+        Returns: {
+          sample_id: string
+          sample_no: string
+          sampled_at: string
+          concrete_class: string | null
+          customer_name: string | null
+          site_name: string | null
+          age_days: number
+          due_on: string
+          specimen_count: number
+          specimens: Json
+        }[]
+      }
       decline_invitation: {
         Args: { p_membership_id: string }
         Returns: undefined
