@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import {
   CalculationInputError,
@@ -11,6 +11,7 @@ import {
   evaluateSieve,
   evaluateSieveStandard,
   finesCategoriesFor,
+  effectiveMbMax,
   gradingCategoriesFor,
   type AggregateLimits,
 } from '@betoniq/calculations';
@@ -318,7 +319,7 @@ export async function saveMethyleneBlueTestAction(_prev: FormState, formData: Fo
     tested_at: `${input.tested_on}T12:00:00Z`,
     tested_by: ctx.user.id,
     raw_measurements: { sample_mass_g: input.sample_mass_g, dye_volume_ml: input.dye_volume_ml },
-    calc_results: { ...result, limit: aggregate.limits.maxMbValue ?? null, failures: conformity.failures },
+    calc_results: { ...result, limit: effectiveMbMax(aggregate.limits), failures: conformity.failures },
     calculation_method: METHYLENE_BLUE.method,
     calculation_version: METHYLENE_BLUE.version,
     calculated_at: new Date().toISOString(),

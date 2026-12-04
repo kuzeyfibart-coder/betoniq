@@ -1,4 +1,4 @@
-import { referenceEnvelope, type SieveResult } from '@betoniq/calculations';
+﻿import { effectiveMbMax, referenceEnvelope, type SieveResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -103,7 +103,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
                 locale={locale}
                 unit="g/kg"
                 title={t('aggregate.mbTrend')}
-                limit={aggregate.limits.maxMbValue ?? null}
+                limit={effectiveMbMax(aggregate.limits)}
                 points={mbTests.map((x) => ({
                   id: x.id,
                   label: formatDate(locale, x.tested_at, 'short').slice(0, 5),

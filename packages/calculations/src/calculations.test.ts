@@ -91,7 +91,11 @@ describe('conformity against user limits', () => {
   it('without limits the answer is "no_limits", never "conforming"', () => {
     expect(evaluateSieve(result, null).conformity).toBe('no_limits');
     expect(evaluateSieve(result, { sieve: [{ sizeMm: 2, minPassingPct: null, maxPassingPct: null }] }).conformity).toBe('no_limits');
-    expect(evaluateMethyleneBlue(1.5, {}).conformity).toBe('no_limits');
+  });
+
+  it('MB uses the default upper limit 1.5 when the card has none', () => {
+    expect(evaluateMethyleneBlue(1.5, {}).conformity).toBe('conforming');
+    expect(evaluateMethyleneBlue(1.6, {}).failures).toEqual([{ kind: 'mb', value: 1.6, max: 1.5 }]);
   });
 
   it('checks the grading envelope and fines', () => {

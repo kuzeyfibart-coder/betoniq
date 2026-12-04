@@ -1,4 +1,4 @@
-import { METHYLENE_BLUE, calculateMethyleneBlue, evaluateMethyleneBlue } from '@betoniq/calculations';
+﻿import { METHYLENE_BLUE, calculateMethyleneBlue, effectiveMbMax, evaluateMethyleneBlue } from '@betoniq/calculations';
 import { colors, fonts, fontSize, friendlyError, spacing } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -40,7 +40,7 @@ export default function AggregateMb() {
     }
   }, [mass, dye]);
   const verdict = calc?.result && source ? evaluateMethyleneBlue(calc.result.mbValue, source.limits) : null;
-  const limitMax = typeof source?.limits.maxMbValue === 'number' ? source.limits.maxMbValue : null;
+  const limitMax = source ? effectiveMbMax(source.limits) : null;
   const mbState = calc?.result && limitMax !== null ? rangeStatus(calc.result.mbValue, null, limitMax) : 'inside';
 
   if (!permissions.has('aggregate.write')) {
@@ -72,7 +72,7 @@ export default function AggregateMb() {
           tested_at: `${todayIso()}T12:00:00Z`,
           tested_by: session?.user.id ?? null,
           raw_measurements: { sample_mass_g: toNum(mass), dye_volume_ml: toNum(dye) },
-          calc_results: JSON.parse(JSON.stringify({ ...calc.result, limit: source.limits.maxMbValue ?? null, failures: verdict.failures })),
+          calc_results: JSON.parse(JSON.stringify({ ...calc.result, limit: effectiveMbMax(source.limits), failures: verdict.failures })),
           calculation_method: METHYLENE_BLUE.method,
           calculation_version: METHYLENE_BLUE.version,
           calculated_at: new Date().toISOString(),

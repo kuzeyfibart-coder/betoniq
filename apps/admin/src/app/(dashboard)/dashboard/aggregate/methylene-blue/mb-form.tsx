@@ -1,6 +1,6 @@
-'use client';
+﻿'use client';
 
-import { calculateMethyleneBlue, evaluateMethyleneBlue } from '@betoniq/calculations';
+import { calculateMethyleneBlue, effectiveMbMax, evaluateMethyleneBlue } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
 import Link from 'next/link';
 import { useActionState, useMemo, useState } from 'react';
@@ -60,7 +60,7 @@ function MbFormInner({
     }
   }, [mass, volume]);
   const conformity = result && aggregate ? evaluateMethyleneBlue(result.mbValue, aggregate.limits) : null;
-  const limit = aggregate?.limits.maxMbValue ?? null;
+  const limit = aggregate ? effectiveMbMax(aggregate.limits) : null;
 
   return (
     <form onSubmit={keepValuesOnSubmit(formAction)} className="grid gap-6 lg:grid-cols-2" noValidate>

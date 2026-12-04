@@ -100,10 +100,20 @@ export function combineConformity(...results: ConformityResult[]): Conformity {
   return 'no_limits';
 }
 
+/**
+ * Default MB upper limit (g/kg). ⚠️ Set by the owner, NOT from a TS standard (the standards give no fixed number:
+ * TS 706 Ek D leaves it to local requirements) - owner to confirm. A card's own maxMbValue still wins.
+ */
+export const DEFAULT_MB_MAX = 1.5;
+
+export function effectiveMbMax(limits: AggregateLimits | null | undefined): number {
+  return has(limits?.maxMbValue) ? limits.maxMbValue : DEFAULT_MB_MAX;
+}
+
 export function evaluateMethyleneBlue(mbValue: number, limits: AggregateLimits | null | undefined): ConformityResult {
-  if (!has(limits?.maxMbValue)) return { conformity: 'no_limits', failures: [] };
-  if (mbValue > limits.maxMbValue) {
-    return { conformity: 'nonconforming', failures: [{ kind: 'mb', value: mbValue, max: limits.maxMbValue }] };
+  const max = effectiveMbMax(limits);
+  if (mbValue > max) {
+    return { conformity: 'nonconforming', failures: [{ kind: 'mb', value: mbValue, max }] };
   }
   return { conformity: 'conforming', failures: [] };
 }
