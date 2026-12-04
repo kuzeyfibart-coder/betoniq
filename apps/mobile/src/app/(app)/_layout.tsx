@@ -24,6 +24,14 @@ export default function AppLayout() {
         </Stack.Protected>
         <Stack.Protected guard={!!activeCompany}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="samples" options={{ headerShown: true, title: t('mobile.historyTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="sample-detail" options={{ headerShown: true, title: t('samples.detailTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="quality" options={{ headerShown: true, title: t('quality.title'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="quality-new" options={{ headerShown: true, title: t('quality.newTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="quality-detail" options={{ headerShown: true, title: t('quality.title'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="conformity" options={{ headerShown: true, title: t('mobile.confTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="aggregate" options={{ headerShown: true, title: t('mobile.aggTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="reports" options={{ headerShown: true, title: t('reports.title'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="subscription" options={{ headerShown: true, title: t('mobile.subscriptionTitle'), headerBackTitle: t('common.back') }} />
         </Stack.Protected>
       </Stack>

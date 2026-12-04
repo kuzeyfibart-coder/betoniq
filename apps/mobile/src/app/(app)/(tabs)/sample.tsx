@@ -1,8 +1,10 @@
 import { roundSlump } from '@betoniq/calculations';
 import { colors, fonts, fontSize, spacing, friendlyError } from '@betoniq/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { PickerField } from '@/components/picker';
 import { Button, Card, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
@@ -44,8 +46,12 @@ type Recent = { id: string; sample_no: string; concrete_class: string | null; si
 export default function SampleScreen() {
   const { activeCompany, permissions } = useCompany();
   const { t, locale } = useI18n();
-  const empty = { plate: '', dep: '', arr: '', site: '', customer: '', note: '', element: '', slump: '', ctemp: '', atemp: '', air: '', n7: '3', n28: '3' };
+  const empty = { plate: '', dep: '', arr: '', site: '', customer: '', note: '', element: '', slump: '', ctemp: '', atemp: '', air: '' };
+  const emptyPlan = [{ age: '7', count: '3' }, { age: '28', count: '3' }];
   const [f, setF] = useState(empty);
+  // Cube plan: one row per test age (7 and 28 days by default; other ages can be added).
+  const [plan, setPlan] = useState(emptyPlan);
+  const setRow = (i: number, k: 'age' | 'count', v: string) => setPlan((p) => p.map((r, j) => (j === i ? { ...r, [k]: v.replace(/\D/g, '') } : r)));
   const [cls, setCls] = useState('C30/37');
   const [slumpClass, setSlumpClass] = useState('S4');
   const [busy, setBusy] = useState(false);
@@ -75,35 +81,44 @@ export default function SampleScreen() {
     };
   }, [fetchRecent]);
 
-  // Saved customers and their sites, offered as one-tap choices (typing a new name still works).
+  // Saved customers and their sites, in a searchable list (a company can have dozens of customers).
   const [directory, setDirectory] = useState<{ name: string; sites: string[] }[]>([]);
+  const [recentPairs, setRecentPairs] = useState<{ customer: string; site: string | null }[]>([]);
   const loadDirectory = useCallback(async () => {
     if (!activeCompany) return;
     const sb = requireSupabase();
-    const [{ data: cs }, { data: ps }] = await Promise.all([
-      sb.from('customers').select('id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(200),
-      sb.from('projects').select('customer_id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(500),
+    const [{ data: cs }, { data: ps }, { data: ss }] = await Promise.all([
+      sb.from('customers').select('id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(1000),
+      sb.from('projects').select('customer_id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(2000),
+      sb
+        .from('samples')
+        .select('customer_name, site_name')
+        .eq('company_id', activeCompany.company_id)
+        .is('deleted_at', null)
+        .not('customer_name', 'is', null)
+        .order('sampled_at', { ascending: false })
+        .limit(150),
     ]);
     setDirectory(
       (cs ?? []).map((c) => ({ name: c.name, sites: (ps ?? []).filter((p) => p.customer_id === c.id).map((p) => p.name) })),
     );
+    setRecentPairs((ss ?? []).map((s) => ({ customer: s.customer_name as string, site: s.site_name })));
   }, [activeCompany]);
   useEffect(() => {
     loadDirectory();
   }, [loadDirectory]);
 
   const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
-  const typedCustomer = norm(f.customer);
-  const matched = directory.find((c) => norm(c.name) === typedCustomer);
-  // While typing, narrow the list; once a saved name is chosen keep it visible (selected) so it can be cleared.
-  const customerChoices = matched
-    ? [matched.name]
-    : directory.filter((c) => !typedCustomer || norm(c.name).includes(typedCustomer)).slice(0, 30).map((c) => c.name);
-  const typedSite = norm(f.site);
-  const matchedSite = (matched?.sites ?? []).find((s) => norm(s) === typedSite);
-  const siteChoices = matchedSite
-    ? [matchedSite]
-    : (matched?.sites ?? []).filter((s) => !typedSite || norm(s).includes(typedSite)).slice(0, 30);
+  const matched = directory.find((c) => norm(c.name) === norm(f.customer));
+  const customerOptions = useMemo(() => directory.map((c) => c.name), [directory]);
+  const recentCustomers = useMemo(() => [...new Set(recentPairs.map((r) => r.customer))], [recentPairs]);
+  const siteOptions = matched?.sites ?? [];
+  const recentSites = useMemo(
+    () => [...new Set(recentPairs.filter((r) => r.site && norm(r.customer) === norm(f.customer)).map((r) => r.site as string))],
+    [recentPairs, f.customer],
+  );
+  // Choosing another customer drops a site that belonged to the previous one.
+  const pickCustomer = (v: string) => setF((p) => ({ ...p, customer: v, site: v === p.customer ? p.site : '' }));
 
   if (!permissions.has('samples.write')) {
     return (
@@ -117,13 +132,15 @@ export default function SampleScreen() {
   async function save() {
     setMsg(null);
     if (!isTime(f.dep) || !isTime(f.arr)) return setMsg({ tone: 'error', text: t('samples.v.time') });
-    const n7 = Number(f.n7 || 0);
-    const n28 = Number(f.n28 || 0);
-    const plan = [
-      ...(n7 > 0 ? [{ count: Math.min(12, n7), type: 'cube_150', age: 7 }] : []),
-      ...(n28 > 0 ? [{ count: Math.min(12, n28), type: 'cube_150', age: 28 }] : []),
-    ];
-    if (!plan.length) return setMsg({ tone: 'error', text: t('samples.v.noSpecimens') });
+    // Same age entered twice: counts add up (one schedule line per age).
+    const byAge = new Map<number, number>();
+    for (const r of plan) {
+      const age = Number(r.age);
+      const count = Number(r.count || 0);
+      if (age >= 1 && age <= 365 && count > 0) byAge.set(age, Math.min(12, (byAge.get(age) ?? 0) + count));
+    }
+    const specimens = [...byAge].sort((a, b) => a[0] - b[0]).map(([age, count]) => ({ count, type: 'cube_150', age }));
+    if (!specimens.length) return setMsg({ tone: 'error', text: t('samples.v.noSpecimens') });
     if (f.note.trim() && !f.customer.trim()) return setMsg({ tone: 'error', text: t('samples.v.customerForDelivery') });
     const fm: Record<string, number> = {};
     const s = num(f.slump);
@@ -166,13 +183,14 @@ export default function SampleScreen() {
         structural_element: f.element.trim() || null,
         field_measurements: fm,
       },
-      p_specimens: plan,
+      p_specimens: specimens,
     });
     setBusy(false);
     if (error) return setMsg({ tone: 'error', text: friendlyError(error.message, locale) });
     const { data: row } = await requireSupabase().from('samples').select('sample_no').eq('id', data as string).maybeSingle();
     setMsg({ tone: 'success', text: t('samples.created', { no: row?.sample_no ?? '' }) });
     setF(empty);
+    setPlan(emptyPlan);
     setRecent(await fetchRecent());
     loadDirectory();
   }
@@ -184,10 +202,8 @@ export default function SampleScreen() {
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
 
       <Card>
-        <TextField label={t('samples.f.customer')} value={f.customer} onChangeText={set('customer')} autoComplete="off" />
-        {customerChoices.length ? <ChipRow value={f.customer.trim()} options={customerChoices} onChange={set('customer')} /> : null}
-        <TextField label={t('samples.f.site')} value={f.site} onChangeText={set('site')} autoComplete="off" />
-        {siteChoices.length ? <ChipRow value={f.site.trim()} options={siteChoices} onChange={set('site')} /> : null}
+        <PickerField label={t('samples.f.customer')} value={f.customer} onChange={pickCustomer} options={customerOptions} recent={recentCustomers} />
+        <PickerField label={t('samples.f.site')} value={f.site} onChange={set('site')} options={siteOptions} recent={recentSites} />
         <Text style={styles.section}>{t('samples.f.concreteClass')}</Text>
         <ChipRow value={cls} options={CLASSES} onChange={setCls} />
         <Text style={styles.section}>{t('samples.f.consistency')}</Text>
@@ -231,14 +247,22 @@ export default function SampleScreen() {
 
       <Card>
         <Text style={styles.section}>{t('mobile.cubesTitle')}</Text>
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <TextField label={t('mobile.cubes7')} value={f.n7} onChangeText={set('n7')} keyboardType="number-pad" maxLength={2} />
+        {plan.map((r, i) => (
+          <View key={i} style={styles.planRow}>
+            <View style={styles.flex}>
+              <TextField label={t('mobile.cubesAgeLabel')} value={r.age} onChangeText={(v) => setRow(i, 'age', v)} keyboardType="number-pad" maxLength={3} />
+            </View>
+            <View style={styles.flex}>
+              <TextField label={t('mobile.cubesCountLabel')} value={r.count} onChangeText={(v) => setRow(i, 'count', v)} keyboardType="number-pad" maxLength={2} />
+            </View>
+            {plan.length > 1 ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('mobile.cubesRemove')} onPress={() => setPlan((p) => p.filter((_, j) => j !== i))} style={styles.removeBtn}>
+                <Text style={styles.removeText}>✕</Text>
+              </Pressable>
+            ) : null}
           </View>
-          <View style={styles.flex}>
-            <TextField label={t('mobile.cubes28')} value={f.n28} onChangeText={set('n28')} keyboardType="number-pad" maxLength={2} />
-          </View>
-        </View>
+        ))}
+        {plan.length < 6 ? <Button label={t('mobile.cubesAddAge')} variant="secondary" onPress={() => setPlan((p) => [...p, { age: '', count: '3' }])} /> : null}
         <Muted>{t('mobile.cubesHint')}</Muted>
       </Card>
 
@@ -248,11 +272,12 @@ export default function SampleScreen() {
         <Card>
           <Text style={styles.section}>{t('samples.listTitle')}</Text>
           {recent.map((r) => (
-            <View key={r.id} style={styles.recent}>
+            <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/sample-detail', params: { id: r.id } })} style={styles.recent}>
               <Text style={styles.recentNo}>{r.sample_no}</Text>
               <Text style={styles.recentMeta}>{[r.concrete_class, r.site_name].filter(Boolean).join(' · ')}</Text>
-            </View>
+            </Pressable>
           ))}
+          <Button label={t('mobile.historyAll')} variant="secondary" onPress={() => router.push('/samples')} />
         </Card>
       ) : null}
     </Screen>
@@ -263,6 +288,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: spacing.md },
   section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: colors.graphite900, marginBottom: spacing.sm },
+  planRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  removeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.concrete300 },
+  removeText: { fontSize: fontSize.md, color: colors.concrete500 },
   chipRow: { flexGrow: 0, marginBottom: spacing.md },
   chipRowContent: { gap: spacing.sm, paddingRight: spacing.md },
   chip: { borderWidth: 1, borderColor: colors.concrete300, borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: 8, backgroundColor: colors.white },

@@ -31,10 +31,13 @@ export function Screen({
   hero,
   backdrop,
   header,
+  underHeader = false,
 }: {
   children: ReactNode;
   dark?: boolean;
   center?: boolean;
+  /** The navigation header above already covers the status bar (stack screens): no extra top space. */
+  underHeader?: boolean;
   hero?: ReactNode;
   /** Full-bleed photo behind the whole screen (sign-in screens); content sits on it. */
   backdrop?: ImageSourcePropType;
@@ -58,7 +61,7 @@ export function Screen({
     );
   }
   return (
-    <SafeAreaView style={[styles.screen, dark && styles.screenDark]} edges={hero ? ['bottom'] : ['top', 'bottom']}>
+    <SafeAreaView style={[styles.screen, dark && styles.screenDark]} edges={hero || underHeader ? ['bottom'] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerStyle={hero ? styles.scrollHero : [styles.scroll, center && styles.scrollCenter]}

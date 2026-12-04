@@ -122,10 +122,10 @@ export default function DashboardScreen() {
           </Pressable>
         ) : null}
         {canQuality ? (
-          <View style={[styles.kpi, (today?.openNc ?? 0) > 0 && styles.kpiWarn]}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/quality')} style={[styles.kpi, (today?.openNc ?? 0) > 0 && styles.kpiWarn]}>
             <Text style={styles.kpiValue}>{today?.openNc ?? '—'}</Text>
             <Text style={styles.kpiLabel}>{t('today.kpiNc')}</Text>
-          </View>
+          </Pressable>
         ) : null}
       </View>
 
@@ -136,8 +136,28 @@ export default function DashboardScreen() {
             <Button label={t('mobile.labTab')} variant="secondary" onPress={() => router.push('/lab')} />
           </View>
         ) : null}
-        <Text style={styles.sectionText}>{t('mobile.webHint')}</Text>
       </Card>
+
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle}>{t('mobile.moreTitle')}</Text>
+      </View>
+      <View style={styles.modules}>
+        {(
+          [
+            ['mobile.moreSamples', '/samples'],
+            ['mobile.moreQuality', '/quality'],
+            ['mobile.moreConformity', '/conformity'],
+            ['mobile.moreAggregate', '/aggregate'],
+            ['mobile.moreReports', '/reports'],
+          ] as const
+        ).map(([label, href], i) => (
+          <Pressable key={href} accessibilityRole="button" onPress={() => router.push(href)} style={({ pressed }) => [styles.module, i > 0 && styles.moduleBorder, pressed && styles.modulePressed]}>
+            <Text style={styles.moduleText}>{t(label)}</Text>
+            <Text style={styles.moduleChevron}>›</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.sectionText}>{t('mobile.webHint')}</Text>
     </Screen>
   );
 }
@@ -169,5 +189,11 @@ const styles = StyleSheet.create({
   kpiBad: { borderColor: '#EF4444', backgroundColor: '#FEF2F2' },
   kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.graphite900 },
   kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.concrete500 },
+  modules: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.concrete200, overflow: 'hidden' },
+  module: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+  moduleBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.concrete200 },
+  modulePressed: { backgroundColor: colors.concrete100 },
+  moduleText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
+  moduleChevron: { fontFamily: fonts.display, fontSize: fontSize.xl, color: colors.concrete400 },
   sectionText: { fontSize: fontSize.sm, fontFamily: fonts.body, color: colors.concrete500, lineHeight: 20 },
 });
