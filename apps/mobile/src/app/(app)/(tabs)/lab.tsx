@@ -167,7 +167,7 @@ export default function LabScreen() {
                 ))}
                 {devices.length > 0 ? (
                   <View style={styles.devices}>
-                    <Text style={styles.deviceLabel}>{t('labTests.equipment' as never)}</Text>
+                    <Text style={styles.deviceLabel}>{t('labTests.f.equipment' as never)}</Text>
                     {[{ id: '', name: t('labTests.noEquipment' as never), dueOn: null as string | null }, ...devices].map((d) => {
                       const expired = d.id !== '' && (!d.dueOn || d.dueOn < today);
                       const on = (deviceId ?? '') === d.id;
