@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { signOutAction } from '@/app/actions/auth';
 import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getLocale, getT } from '@/lib/i18n';
 
 import { Icons } from './icons';
@@ -15,6 +16,9 @@ export async function Topbar() {
   const [{ user, company, companies, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
   const name = company.display_name ?? company.company_name;
   const logoUrl = await signedAssetUrl(company.logo_path);
+  const supabase = await createSupabaseServerClient();
+  const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+  const fullName = profile?.full_name?.trim() || null;
 
   return (
     <div className="flex items-center justify-between gap-4">
@@ -44,8 +48,8 @@ export async function Topbar() {
       <div className="flex shrink-0 items-center gap-3">
         <LocaleSwitcher />
         <Link href="/dashboard/profile" className="hidden text-right sm:block">
-          <span className="block text-xs text-concrete-500">{t('common.session')}</span>
-          <span className="block max-w-48 truncate text-sm font-medium text-graphite-800">{user.email}</span>
+          <span className="block max-w-48 truncate text-xs text-concrete-500">{fullName ? user.email : t('common.session')}</span>
+          <span className="block max-w-48 truncate text-sm font-medium text-graphite-800">{fullName ?? user.email}</span>
         </Link>
         <form action={signOutAction}>
           <button
