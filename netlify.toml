@@ -1,0 +1,11 @@
+# Web yonetim paneli (apps/admin) Netlify'da yayinlanir.
+# npm workspaces kullanildigi icin bagimliliklar depo kokunden kurulur;
+# Netlify base klasorunden calisir ve Next.js eklentisini kendisi ekler.
+
+[build]
+  base = "apps/admin"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

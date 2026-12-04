@@ -121,6 +121,14 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 
 Depo henüz bir GitHub uzak deposuna bağlı değil; bağlanınca CI kendiliğinden çalışır. Ayrıca depo bağlandığında `main` dalını korumalı yapın (CI yeşil olmadan birleştirme yok).
 
+## 9b. Web panelinin yayını (Netlify)
+
+- Barındırma: Netlify **Personal** planı (aylık 9 dolar, 1000 kredi). Ücretsiz plan önerilmez: kredi bitince proje durur. Otomatik ek kredi yüklemeyi açık tutun; ilk ay **Usage** sayfasından tüketime bakın.
+- `netlify.toml` kökte; `base = apps/admin`. Ortam değişkenleri Netlify > Site configuration > Environment variables:
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (`https://betoniq.kuzeyfibart.com`), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Gizli anahtar girilmez.
+- Alan adı: Domain management > `betoniq.kuzeyfibart.com` ekle; Natro DNS'te `betoniq` için Netlify'ın gösterdiği CNAME. Mevcut Resend kayıtlarına dokunmayın.
+- Yayından sonra Supabase `site_url` ve `additional_redirect_urls` yeni adrese çevrilir (`supabase/config.jsonc`, `config diff` sonra `config push`).
+
 ## 10. Yayına hazırlık kontrol listesi
 
 - [x] SMTP (bölüm 3) ve şablonlar
