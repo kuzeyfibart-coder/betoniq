@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
 import { photos } from '@/lib/photos';
 import { requireSupabase } from '@/lib/supabase';
 import { useI18n } from '@/providers/i18n-provider';
@@ -46,15 +46,8 @@ export default function LoginScreen() {
   }
 
   return (
-    <Screen
-      dark
-      hero={
-        <PhotoHero source={photos.pumpSunset} height={300}>
-          <Brand subtitle={t('common.appTagline')} />
-        </PhotoHero>
-      }
-    >
-      <Card>
+    <Screen backdrop={photos.pumpSunset} header={<Brand subtitle={t('common.appTagline')} />}>
+      <Card glass>
         <Text style={styles.heading}>{t('mobile.loginTitle')}</Text>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
         <TextField

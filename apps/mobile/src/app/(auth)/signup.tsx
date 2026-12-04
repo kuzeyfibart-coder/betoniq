@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Notice, Screen, TextField } from '@/components/ui';
 import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
@@ -61,15 +61,8 @@ export default function SignUpScreen() {
 
   if (done) {
     return (
-      <Screen
-        dark
-        hero={
-          <PhotoHero source={photos.bootsConcrete} height={260}>
-            <Brand subtitle={t('mobile.signupDoneSubtitle')} />
-          </PhotoHero>
-        }
-      >
-        <Card>
+      <Screen backdrop={photos.bootsConcrete} header={<Brand subtitle={t('mobile.signupDoneSubtitle')} />}>
+        <Card glass>
           <Notice tone="success">{done}</Notice>
           <Link href="/login" style={styles.link}>
             {t('mobile.backToLoginScreen')}
@@ -82,15 +75,8 @@ export default function SignUpScreen() {
   const open = (path: string) => webUrl && Linking.openURL(`${webUrl}${path}`);
 
   return (
-    <Screen
-      dark
-      hero={
-        <PhotoHero source={photos.pourChute} height={220}>
-          <Brand subtitle={t('mobile.signupSubtitle')} />
-        </PhotoHero>
-      }
-    >
-      <Card>
+    <Screen backdrop={photos.pourChute} header={<Brand subtitle={t('mobile.signupSubtitle')} />}>
+      <Card glass>
         <Text style={styles.heading}>{t('auth.signupTitle')}</Text>
         {formError ? <Notice tone="error">{formError}</Notice> : null}
         <TextField

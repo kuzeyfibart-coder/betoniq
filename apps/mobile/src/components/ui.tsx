@@ -1,5 +1,5 @@
 import { colors, fonts, fontSize, radius, semantic, spacing } from '@betoniq/shared';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -29,12 +29,34 @@ export function Screen({
   dark = false,
   center = false,
   hero,
+  backdrop,
+  header,
 }: {
   children: ReactNode;
   dark?: boolean;
   center?: boolean;
   hero?: ReactNode;
+  /** Full-bleed photo behind the whole screen (sign-in screens); content sits on it. */
+  backdrop?: ImageSourcePropType;
+  /** Content at the top of a backdrop screen (brand). */
+  header?: ReactNode;
 }) {
+  if (backdrop) {
+    return (
+      <View style={[styles.screen, styles.screenDark]}>
+        <ImageBackground source={backdrop} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+        <LinearGradient colors={['rgba(8,18,29,0.60)', 'rgba(8,18,29,0.12)', 'rgba(8,18,29,0.72)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+          <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <ScrollView contentContainerStyle={styles.scrollBackdrop} keyboardShouldPersistTaps="handled">
+              <View>{header}</View>
+              <View style={styles.backdropBody}>{children}</View>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </View>
+    );
+  }
   return (
     <SafeAreaView style={[styles.screen, dark && styles.screenDark]} edges={hero ? ['bottom'] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -205,8 +227,17 @@ export function Brand({ subtitle }: { subtitle?: string }) {
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+const GlassContext = createContext(false);
+
+/** glass: translucent white card for sign-in screens, so the photo stays visible (as on the web). */
+export function Card({ children, style, glass = false }: { children: ReactNode; style?: ViewStyle; glass?: boolean }) {
+  if (!glass) return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <View style={[styles.glass, style]}>
+      <LinearGradient colors={['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.72)']} style={StyleSheet.absoluteFill} />
+      <GlassContext.Provider value>{children}</GlassContext.Provider>
+    </View>
+  );
 }
 
 export function Title({ children }: { children: ReactNode }) {
@@ -255,13 +286,14 @@ export function Button({ label, onPress, variant = 'primary', loading = false, d
 type FieldProps = TextInputProps & { label: string; error?: string | undefined };
 
 export function TextField({ label, error, style, ...props }: FieldProps) {
+  const glass = useContext(GlassContext);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.concrete400}
         accessibilityLabel={label}
-        style={[styles.input, error ? styles.inputError : null, style]}
+        style={[styles.input, glass && styles.inputGlass, error ? styles.inputError : null, style]}
         {...props}
       />
       {error ? <Text style={styles.fieldError}>{error}</Text> : null}
@@ -301,6 +333,17 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, padding: spacing.xl, gap: spacing.lg },
   scrollCenter: { justifyContent: 'center' },
   scrollHero: { flexGrow: 1 },
+  scrollBackdrop: { flexGrow: 1, justifyContent: 'space-between', padding: spacing.xl, gap: spacing.xl },
+  backdropBody: { gap: spacing.lg },
+  glass: {
+    overflow: 'hidden',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  inputGlass: { backgroundColor: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.9)' },
   heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 
   hero: { width: '100%', justifyContent: 'flex-end', overflow: 'hidden' },

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Turnstile, turnstileEnabled } from '@/components/turnstile';
-import { Brand, Button, Card, Muted, Notice, PhotoHero, Screen, TextField } from '@/components/ui';
+import { Brand, Button, Card, Muted, Notice, Screen, TextField } from '@/components/ui';
 import { photos } from '@/lib/photos';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
@@ -52,15 +52,8 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen
-      dark
-      hero={
-        <PhotoHero source={photos.bootsSlab} height={220}>
-          <Brand subtitle={t('mobile.resetSubtitle')} />
-        </PhotoHero>
-      }
-    >
-      <Card>
+    <Screen backdrop={photos.bootsSlab} header={<Brand subtitle={t('mobile.resetSubtitle')} />}>
+      <Card glass>
         <Text style={styles.heading}>{t('mobile.forgotTitle')}</Text>
         {sent ? (
           <>
