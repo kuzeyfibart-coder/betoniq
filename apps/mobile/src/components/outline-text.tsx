@@ -15,8 +15,8 @@ const DIRECTIONS: [number, number][] = [
 ];
 
 /**
- * Big heading: lime fill with a cyan outline (brand look). React Native has no text stroke,
- * so the outline is drawn by stacking copies of the text around the lime one. Use for large
+ * Big heading: cyan fill with a lime outline (brand look). React Native has no text stroke,
+ * so the outline is drawn by stacking copies of the text around the cyan one. Use for large
  * titles only (about 20 pt and up); small text stays plain.
  */
 export function OutlineText({
@@ -24,8 +24,8 @@ export function OutlineText({
   style,
   stroke,
   numberOfLines,
-  fill = semantic.highlight,
-  outline = colors.amber500,
+  fill = colors.amber500,
+  outline = semantic.highlight,
 }: {
   children: ReactNode;
   style?: StyleProp<TextStyle>;

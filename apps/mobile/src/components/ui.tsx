@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontFamily: fonts.body,
     color: semantic.text,
-    backgroundColor: '#0B1B2C',
+    backgroundColor: '#12263B',
   },
   inputError: { borderColor: semantic.danger },
   fieldError: { fontSize: fontSize.xs, color: semantic.danger },

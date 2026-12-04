@@ -85,7 +85,7 @@ export function BrandCube({ size = 180 }: { size?: number }) {
   const t = (Date.now() - t0.current) / 1000;
   const intro = Math.min(1, t / 0.9);
   const grow = intro >= 1 ? 1 : Math.max(0, easeOutBack(intro));
-  const ay = t * 0.95 + (1 - intro) * 3;
+  const ay = t * ((Math.PI * 2) / 2.4); // exactly one full turn every 2.4 s
   const ax = 0.62 + Math.sin(t * 0.8) * 0.22;
   const az = Math.sin(t * 0.55) * 0.12;
   const bob = Math.sin(t * 1.9) * 0.05;

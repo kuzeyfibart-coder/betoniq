@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   navBtn: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: semantic.border, backgroundColor: semantic.surface, alignItems: 'center', justifyContent: 'center' },
   navOff: { opacity: 0.35 },
   navText: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text, lineHeight: fontSize.xl + 4 },
-  month: { fontFamily: fonts.display, fontSize: fontSize.lg, color: semantic.highlight, textTransform: 'capitalize' },
+  month: { fontFamily: fonts.display, fontSize: fontSize.lg, color: colors.amber500, textTransform: 'capitalize' },
   kpis: { flexDirection: 'row', gap: spacing.sm },
   kpi: { flex: 1, backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, padding: spacing.md },
   kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },

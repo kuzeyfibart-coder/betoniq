@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   itemInner: { alignItems: 'center', gap: 3 },
   glow: { width: 54, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  glowOn: { backgroundColor: 'rgba(200,240,74,0.16)', borderWidth: 1, borderColor: 'rgba(200,240,74,0.55)', shadowColor: '#C8F04A', shadowOpacity: 0.7, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
+  glowOn: { backgroundColor: 'rgba(200,240,74,0.16)', borderWidth: 1, borderColor: 'rgba(200,240,74,0.55)', },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12 },
   labelOn: { fontFamily: fonts.bodySemibold },
   marker: { position: 'absolute', top: -10, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: semantic.highlight },

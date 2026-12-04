@@ -17,7 +17,7 @@ import { I18nProvider, useT } from '@/providers/i18n-provider';
 
 void SplashScreen.preventAutoHideAsync();
 
-const MIN_SPLASH_MS = 1700;
+const MIN_SPLASH_MS = 3000; // a bit over one full turn of the cube
 
 /**
  * Branded start-up: the spinning cube and a progress bar stay up until the session and the

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * BetonIQ design tokens - Yön C "Mühendislik Zekâsı":
  * gece mavisi (navy) chrome, camgöbeği (cyan) interaction, limon (lime) for
  * highlighted data, buz (ice) surfaces. Shared by the Android app
@@ -55,16 +55,16 @@ export const fonts = {
  * (The web dashboard keeps its own light CSS variables.)
  */
 export const semantic = {
-  background: '#0A1622',
-  surface: '#102238',
-  surfaceAlt: '#16304B',
-  surfacePressed: '#1B3A5C',
-  border: '#24425F',
+  background: '#15293F',
+  surface: '#1D3652',
+  surfaceAlt: '#274767',
+  surfacePressed: '#2F5278',
+  border: '#3A5D80',
   text: '#F1F7FA',
   textSoft: '#C4D6E3',
   textMuted: '#93AABD',
   link: colors.amber400,
-  accentSoft: '#0F3A47',
+  accentSoft: '#14495A',
   primary: colors.amber500,
   primaryPressed: colors.amber400,
   onPrimary: colors.graphite950,
