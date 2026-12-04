@@ -5,6 +5,8 @@
 [build]
   base = "apps/admin"
   command = "npm run build"
+  # base'e gore yol: arayuzde otomatik dolan "apps/admin/.next" ikiye katlanir.
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
