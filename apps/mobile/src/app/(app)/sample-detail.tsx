@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { OutlineText } from '@/components/outline-text';
+import { PhotoSection } from '@/components/photo-section';
 import { Button, Card, LoadingView, Notice, Screen } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
@@ -200,6 +201,8 @@ export default function SampleDetail() {
           <Text style={styles.noteText}>{sample.notes}</Text>
         </Card>
       ) : null}
+
+      <PhotoSection relatedTable="samples" relatedId={sample.id} category="photo" />
 
       {permissions.has('lab.write') ? <Button label={t('mobile.detailCrushNow')} variant="secondary" onPress={() => router.navigate('/lab')} /> : null}
     </Screen>

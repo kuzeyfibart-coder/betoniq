@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/choice';
 import { OutlineText } from '@/components/outline-text';
+import { PhotoSection } from '@/components/photo-section';
 import { Button, Card, LoadingView, Notice, Screen, TextField } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
@@ -215,6 +216,8 @@ export default function QualityDetail() {
           );
         })}
       </Card>
+
+      <PhotoSection relatedTable="nonconformities" relatedId={nc.id} category="nonconformity_evidence" />
 
       {canWrite && open ? (
         <Card>
