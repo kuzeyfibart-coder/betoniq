@@ -10,9 +10,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Lets a production build live beside a running dev server (performance checks).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Pages visited in the last 30 s reopen instantly from the browser's cache; saving anything
+  // (a server action) clears it, and a refresh always shows live data.
+  experimental: { staleTimes: { dynamic: 30 } },
   // Hide the floating Next.js "N" dev indicator (development only; never shown in production).
   devIndicators: false,
   // Workspace packages are shipped as TypeScript source.

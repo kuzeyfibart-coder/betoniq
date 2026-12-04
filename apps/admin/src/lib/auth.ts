@@ -61,22 +61,34 @@ export type ActiveContext = {
  * otherwise sends the user to the company selection page.
  */
 export const requireActiveCompany = cache(async (): Promise<ActiveContext> => {
-  const user = await requireUser();
-  const companies = await getMyCompanies();
-  if (companies.length === 0) redirect('/select-company');
-
   const cookieValue = (await cookies()).get(ACTIVE_COMPANY_COOKIE)?.value;
   const parsedId = uuidSchema.safeParse(cookieValue);
+  const supabase = await createSupabaseServerClient();
+
+  // One network round trip instead of four in a row: the user check, the company list and (when the
+  // cookie names a company) its permissions and subscription are all requested at once. Nothing here
+  // is trusted before the checks below pass, and RLS still decides what each call may return.
+  const guess = parsedId.success ? parsedId.data : null;
+  const [user, companies, guessedPerms, guessedSubs] = await Promise.all([
+    getCurrentUser(),
+    getMyCompanies(),
+    guess ? supabase.rpc('my_permissions', { p_company_id: guess }) : null,
+    guess ? supabase.rpc('my_subscription', { p_company_id: guess }) : null,
+  ]);
+  if (!user) redirect('/login');
+  if (companies.length === 0) redirect('/select-company');
+
   const company =
-    (parsedId.success ? companies.find((c) => c.company_id === parsedId.data) : undefined) ??
-    (companies.length === 1 ? companies[0] : undefined);
+    (guess ? companies.find((c) => c.company_id === guess) : undefined) ?? (companies.length === 1 ? companies[0] : undefined);
   if (!company) redirect('/select-company');
 
-  const supabase = await createSupabaseServerClient();
-  const [{ data: perms, error }, { data: subs, error: subError }] = await Promise.all([
-    supabase.rpc('my_permissions', { p_company_id: company.company_id }),
-    supabase.rpc('my_subscription', { p_company_id: company.company_id }),
-  ]);
+  const reuse = guessedPerms && guessedSubs && company.company_id === guess;
+  const [{ data: perms, error }, { data: subs, error: subError }] = reuse
+    ? [guessedPerms, guessedSubs]
+    : await Promise.all([
+        supabase.rpc('my_permissions', { p_company_id: company.company_id }),
+        supabase.rpc('my_subscription', { p_company_id: company.company_id }),
+      ]);
   if (error) throw new Error(`Could not load permissions: ${error.message}`);
   if (subError) throw new Error(`Could not load subscription: ${subError.message}`);
 
