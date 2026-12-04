@@ -1,4 +1,4 @@
-import {
+﻿import {
   CalculationInputError,
   SIEVE_ANALYSIS,
   STANDARD_SIEVES_MM,
@@ -148,9 +148,9 @@ export default function AggregateSieve() {
           <Card>
             <Text style={styles.h}>{t('aggregate.retainedTitle')}</Text>
             <View style={styles.headRow}>
-              <Text style={[styles.hc, { width: 64 }]}>{t('aggregate.sieveMm')}</Text>
-              <Text style={[styles.hc, { flex: 1 }]}>{t('aggregate.retainedG')}</Text>
-              <Text style={[styles.hc, { width: 64, textAlign: 'right' }]}>{t('aggregate.passingPct')}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.hc, { width: 72 }]}>{t('aggregate.sieveMm')}</Text>
+              <Text numberOfLines={1} style={[styles.hc, { flex: 1 }]}>{t('aggregate.retainedG')}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.hc, { width: 72, textAlign: 'right' }]}>{t('aggregate.passingPct')}</Text>
               <View style={{ width: 36 }} />
             </View>
             {sieves.map((s) => {
@@ -237,13 +237,17 @@ export default function AggregateSieve() {
 const styles = StyleSheet.create({
   h: { fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hc: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.concrete500 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, paddingVertical: 2 },
+  hc: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: colors.concrete500, includeFontPadding: false },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md },
   rowBad: { backgroundColor: '#FEF2F2' },
-  size: { width: 64, fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
+  size: { width: 72, fontFamily: fonts.display, fontSize: fontSize.md, color: colors.graphite900 },
   input: {
     flex: 1,
-    height: 44,
+    height: 42,
+    paddingVertical: 8,
+    lineHeight: 22,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
     borderWidth: 1,
     borderColor: semantic.border,
     borderRadius: radius.md,
@@ -253,8 +257,8 @@ const styles = StyleSheet.create({
     color: colors.graphite900,
     backgroundColor: semantic.surface,
   },
-  pass: { width: 64, textAlign: 'right', fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
-  x: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+  pass: { width: 72, textAlign: 'right', fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: colors.graphite900 },
+  x: { width: 36, height: 42, alignItems: 'center', justifyContent: 'center' },
   xText: { color: colors.concrete400, fontSize: fontSize.md },
   kpis: { flexDirection: 'row', gap: spacing.sm },
   kpi: { flex: 1, gap: 2 },
