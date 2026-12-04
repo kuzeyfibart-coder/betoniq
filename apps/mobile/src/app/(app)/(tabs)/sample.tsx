@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PickerField } from '@/components/picker';
 import { Button, Card, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
+import { enqueue, isNetworkError } from '@/lib/offline-queue';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -153,7 +154,7 @@ export default function SampleScreen() {
     if (air !== null) fm.air_content_pct = Math.round(air * 10) / 10;
 
     setBusy(true);
-    const { data, error } = await requireSupabase().rpc('create_sample', {
+    const args = {
       p_sample: {
         company_id: activeCompany!.company_id,
         concrete_class: cls || null,
@@ -184,7 +185,28 @@ export default function SampleScreen() {
         field_measurements: fm,
       },
       p_specimens: specimens,
-    });
+    };
+    let result: { data: unknown; error: { message: string; code?: string } | null };
+    try {
+      result = await requireSupabase().rpc('create_sample', args);
+    } catch (e) {
+      result = { data: null, error: { message: (e as Error).message } };
+    }
+    const { data, error } = result;
+    if (error && isNetworkError(error)) {
+      // No signal on site: keep the sample on the phone (with its real time) and send it later.
+      await enqueue({
+        kind: 'create_sample',
+        companyId: activeCompany!.company_id,
+        label: t('mobile.offlineSampleLabel', { info: [cls, f.site.trim() || f.customer.trim()].filter(Boolean).join(' · ') }),
+        args,
+      });
+      setBusy(false);
+      setMsg({ tone: 'success', text: t('mobile.offlineSavedSample') });
+      setF(empty);
+      setPlan(emptyPlan);
+      return;
+    }
     setBusy(false);
     if (error) return setMsg({ tone: 'error', text: friendlyError(error.message, locale) });
     const { data: row } = await requireSupabase().from('samples').select('sample_no').eq('id', data as string).maybeSingle();

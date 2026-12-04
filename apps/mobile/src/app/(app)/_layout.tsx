@@ -2,6 +2,7 @@ import { fonts, semantic } from '@betoniq/shared';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { OfflineSync } from '@/components/offline-sync';
 import { OutlineText } from '@/components/outline-text';
 import { LoadingView } from '@/components/ui';
 import { useCompany } from '@/providers/company-provider';
@@ -30,6 +31,7 @@ export default function AppLayout() {
     <>
       {/* The signed-in screens are dark: light clock, battery and signal icons stay readable. */}
       <StatusBar style="light" />
+      {activeCompany ? <OfflineSync /> : null}
       <Stack screenOptions={{ ...screenOptions, headerShown: false }}>
         <Stack.Protected guard={!activeCompany}>
           <Stack.Screen name="select-company" />

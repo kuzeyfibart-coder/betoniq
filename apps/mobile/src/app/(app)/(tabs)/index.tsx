@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DemoBanner, DemoOffer } from '@/components/demo-offer';
+import { PendingSync } from '@/components/offline-sync';
 import { SetupGuide } from '@/components/setup-guide';
 import { OutlineText } from '@/components/outline-text';
 import { Notice, Screen, StrengthCurve } from '@/components/ui';
@@ -121,6 +122,7 @@ export default function DashboardScreen() {
         <Notice tone="info">{t('banner.trialEndsIn', { days: trialDays })}</Notice>
       ) : null}
 
+      <PendingSync />
       <DemoBanner />
       {sampleCount === 0 && !activeCompany?.is_demo && !companies.some((c) => c.is_demo) ? <DemoOffer /> : null}
 

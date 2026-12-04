@@ -2,6 +2,7 @@ import type { MyCompany, MyInvitation, MySubscription, Permission } from '@beton
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { seedDemoData } from '@/lib/demo-data';
+import { isNetworkError, readCache, writeCache } from '@/lib/offline-queue';
 import { requireSupabase } from '@/lib/supabase';
 import { useAuth } from './auth-provider';
 
@@ -52,7 +53,26 @@ async function fetchCompanyScoped(companyId: string): Promise<CompanyScoped> {
   return { permissions: (perms ?? []) as Permission[], subscription: subs?.[0] ?? null };
 }
 
+/**
+ * Loads the user's companies. The last successful result is kept on the phone, so the app
+ * still opens (with the same company and permissions) when it is started without signal.
+ */
 async function fetchCompanies(userId: string): Promise<Loaded> {
+  const cacheName = `companies-${userId}.json`;
+  try {
+    const fresh = await fetchCompaniesOnline(userId);
+    void writeCache(cacheName, fresh);
+    return fresh;
+  } catch (e) {
+    if (isNetworkError(e as { message?: string; code?: string })) {
+      const cached = await readCache<Loaded>(cacheName);
+      if (cached && cached.userId === userId) return cached;
+    }
+    throw e;
+  }
+}
+
+async function fetchCompaniesOnline(userId: string): Promise<Loaded> {
   const supabase = requireSupabase();
   const [{ data: list, error: listError }, { data: profile, error: profileError }, { data: invitations, error: invError }] =
     await Promise.all([

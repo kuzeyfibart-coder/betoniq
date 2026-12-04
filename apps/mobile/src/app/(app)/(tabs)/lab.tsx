@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, LoadingView, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
+import { enqueue, isNetworkError, readCache, useOfflineQueue, writeCache } from '@/lib/offline-queue';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -19,6 +20,16 @@ const num = (v: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Groups due until `limit`; null when the request failed because there is no connection. */
+async function loadRows(companyId: string, limit: string) {
+  const { data, error } = await requireSupabase().rpc('due_sample_groups', { p_company_id: companyId, p_until: limit });
+  if (error) {
+    if (isNetworkError(error)) return null;
+    throw error;
+  }
+  return data ?? [];
+}
+
 /** "Kırım": the lab technician sees what is due and enters failure loads. */
 export default function LabScreen() {
   const { activeCompany, permissions } = useCompany();
@@ -30,13 +41,29 @@ export default function LabScreen() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
+  const [offline, setOffline] = useState(false);
+  const queued = useOfflineQueue();
 
   const fetchGroups = useCallback(async (): Promise<Group[]> => {
     if (!activeCompany) return [];
     const limit = new Date(Date.now() + 3 * 3600_000 + 7 * 86_400_000).toISOString().slice(0, 10);
     // Groups (sample + age) due within 7 days, computed in the database.
-    const { data } = await requireSupabase().rpc('due_sample_groups', { p_company_id: activeCompany.company_id, p_until: limit });
-    return (data ?? []).map((r) => ({
+    const cacheName = `lab-groups-${activeCompany.company_id}.json`;
+    let rows: Awaited<ReturnType<typeof loadRows>>;
+    try {
+      rows = await loadRows(activeCompany.company_id, limit);
+    } catch {
+      rows = null;
+    }
+    if (rows) {
+      setOffline(false);
+      void writeCache(cacheName, rows);
+    } else {
+      // No signal: show the list that was loaded last.
+      setOffline(true);
+      rows = await readCache<NonNullable<typeof rows>>(cacheName);
+    }
+    return (rows ?? []).map((r) => ({
       key: `${r.sample_id}-${r.age_days}`,
       sampleId: r.sample_id,
       sampleNo: r.sample_no,
@@ -85,6 +112,9 @@ export default function LabScreen() {
     );
   }
   if (!groups) return <LoadingView />;
+  // Groups whose results already wait in the queue are not shown again.
+  const waiting = new Set(queued.filter((j) => j.kind === 'record_tests').map((j) => `${j.args.p_sample_id}-${j.args.p_age_days}`));
+  const visible = groups.filter((g) => !waiting.has(g.key));
 
   async function save(g: Group) {
     setMsg(null);
@@ -100,7 +130,7 @@ export default function LabScreen() {
       return setMsg({ tone: 'error', text: t('samples.calc.load') });
     }
     setBusy(true);
-    const { error } = await requireSupabase().rpc('record_compressive_tests', {
+    const args = {
       p_sample_id: g.sampleId,
       p_age_days: g.age,
       p_tested_at: new Date().toISOString(),
@@ -108,7 +138,27 @@ export default function LabScreen() {
       p_version: COMPRESSIVE_STRENGTH.version,
       p_results: results,
       ...(deviceId ? { p_device_id: deviceId } : {}),
-    });
+    };
+    let error: { message: string; code?: string } | null;
+    try {
+      ({ error } = await requireSupabase().rpc('record_compressive_tests', args));
+    } catch (e) {
+      error = { message: (e as Error).message };
+    }
+    if (error && isNetworkError(error)) {
+      // No signal in the lab: keep the results (with the crush time) and send them later.
+      await enqueue({
+        kind: 'record_tests',
+        companyId: activeCompany!.company_id,
+        label: t('mobile.offlineTestLabel', { no: g.sampleNo, age: g.age }),
+        args,
+      });
+      setBusy(false);
+      setMsg({ tone: 'success', text: t('mobile.offlineSavedTest', { age: g.age }) });
+      setOpen(null);
+      setLoads({});
+      return;
+    }
     setBusy(false);
     if (error) return setMsg({ tone: 'error', text: friendlyError(error.message, locale) });
     setMsg({ tone: 'success', text: t('samples.testedSaved', { age: g.age }) });
@@ -122,8 +172,9 @@ export default function LabScreen() {
       <Title>{t('mobile.labTab')}</Title>
       <Muted>{t('mobile.labIntro')}</Muted>
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
-      {groups.length === 0 ? <Notice tone="info">{t('samples.noneSoon')}</Notice> : null}
-      {groups.map((g) => {
+      {offline ? <Notice tone="info">{t('mobile.offlineCached')}</Notice> : null}
+      {visible.length === 0 ? <Notice tone="info">{t('samples.noneSoon')}</Notice> : null}
+      {visible.map((g) => {
         const late = g.due < today;
         const isToday = g.due === today;
         const values = g.specs
