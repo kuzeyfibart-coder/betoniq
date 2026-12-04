@@ -44,7 +44,7 @@ async function SamplesContent() {
         ]}
         actions={
           canWrite ? (
-            <Link href="/dashboard/samples/new" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-graphite-950 hover:bg-accent-400">
+            <Link href="/dashboard/samples/new" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-page hover:bg-accent-400">
               <Icons.plus width={18} height={18} /> {t('samples.newTitle')}
             </Link>
           ) : undefined

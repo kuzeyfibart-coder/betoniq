@@ -60,7 +60,7 @@ async function WelcomeHero() {
           {canInvite ? (
           <Link
             href="/dashboard/team"
-            className="inline-flex h-10 items-center rounded-md bg-accent-500 px-4 text-sm font-semibold text-graphite-950 transition-colors hover:bg-accent-400"
+            className="inline-flex h-10 items-center rounded-md bg-accent-500 px-4 text-sm font-semibold text-page transition-colors hover:bg-accent-400"
           >
             {t('dashboard.inviteTeam')}
           </Link>

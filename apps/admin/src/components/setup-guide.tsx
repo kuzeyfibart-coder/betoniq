@@ -33,7 +33,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
           fill="none"
           strokeWidth="7"
           strokeLinecap="round"
-          stroke={pct === 1 ? '#c8f04a' : '#21c4c4'}
+          stroke={pct === 1 ? '#e6d787' : '#06bcb3'}
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
         />
@@ -130,7 +130,7 @@ export async function SetupGuide() {
                   aria-hidden="true"
                   className={cx(
                     'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
-                    s.done ? 'bg-accent-500 text-graphite-950' : 'border-2 border-line',
+                    s.done ? 'bg-accent-500 text-page' : 'border-2 border-line',
                   )}
                 >
                   {s.done ? <Icons.check width={14} height={14} strokeWidth={3} /> : null}

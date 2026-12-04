@@ -69,7 +69,7 @@ async function AggregatesContent() {
         actions={
           canWrite && active.length > 0 ? (
             <>
-              <Link href="/dashboard/aggregate/sieve" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-graphite-950 hover:bg-accent-400">
+              <Link href="/dashboard/aggregate/sieve" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-page hover:bg-accent-400">
                 <Icons.sieve width={18} height={18} /> {t('aggregate.newSieve')}
               </Link>
               <Link href="/dashboard/aggregate/methylene-blue" className="press inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">

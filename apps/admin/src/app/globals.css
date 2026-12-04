@@ -4,55 +4,62 @@
    Legacy names (graphite / concrete / accent) are kept as the primary scale names so
    existing screens re-skin automatically; new code may use navy / ice / cyan / lime. */
 @theme {
-  /* Gece mavisi (chrome, text) */
-  --color-graphite-950: #08121d;
-  --color-graphite-900: #0d1b2a;
-  --color-graphite-800: #13263a;
-  --color-graphite-700: #1b3a5c;
-  --color-graphite-600: #28507a;
-  /* Buz / arduvaz (surfaces, borders, muted text) */
-  --color-concrete-500: #5f7487;
-  --color-concrete-400: #8aa0b4;
-  --color-concrete-300: #c4d2dd;
-  --color-concrete-200: #dbe5ec;
-  --color-concrete-100: #eef4f8;
-  --color-concrete-50: #f5f9fb;
-  /* Camgöbeği (interaction) - 600/700 are AA-contrast for text on white */
-  --color-accent-700: #0b6266;
-  --color-accent-600: #0f7c80;
-  --color-accent-500: #21c4c4;
-  --color-accent-400: #3fd2d2;
-  --color-accent-100: #e1f4f6;
-  /* Limon (highlighted data only) */
-  --color-lime-400: #c8f04a;
-  --color-lime-300: #e1f79a;
-  /* Aliases for new code */
-  --color-navy-950: #08121d;
-  --color-navy-900: #0d1b2a;
-  --color-navy-800: #13263a;
-  --color-navy-700: #1b3a5c;
-  --color-navy-600: #28507a;
-  --color-cyan-500: #21c4c4;
-  --color-cyan-300: #7fe3e3;
+  /* SADECE 6 renkli site paleti:
+       turkuaz #06BCB3, sari #E6D787, koyu turkuaz #048280,
+       taba #A47F62, lavanta #B1ABD4, arduvaz #304C5A.
+     Asagidaki her deger bunlardan biridir ya da bunlarin birbirine karisimidir. */
+  --color-white: #e6d787;
+  --color-red-500: #a47f62;
+  --color-red-600: #a47f62;
+  --color-amber-500: #e6d787;
+  --color-emerald-500: #06bcb3;
+  --color-sky-400: #b1abd4;
+  --color-sky-600: #b1abd4;
 
-  /* Mobil uygulamayla ayni koyu palet (packages/shared/src/theme.ts > semantic). */
-  --color-page: #14262e;
-  --color-surface: #1e3641;
-  --color-surface-alt: #27444f;
-  --color-surface-hover: #304c5a;
-  --color-line: #3d5e6b;
-  --color-ink: #eecd8a;
-  --color-ink-soft: #86bdb9;
-  --color-ink-muted: #6e9a9a;
-  --color-link: #2fd3ca;
+  /* Eski olcek adlari (kodda kullaniliyor) palete esleniyor */
+  --color-graphite-950: #1c646b;
+  --color-graphite-900: #048280;
+  --color-graphite-800: #1c646b;
+  --color-graphite-700: #048280;
+  --color-graphite-600: #048280;
+  --color-concrete-500: #a47f62;
+  --color-concrete-400: #a47f62;
+  --color-concrete-300: #b1abd4;
+  --color-concrete-200: #b1abd4;
+  --color-concrete-100: #b1abd4;
+  --color-concrete-50: #b1abd4;
+  --color-accent-700: #048280;
+  --color-accent-600: #048280;
+  --color-accent-500: #06bcb3;
+  --color-accent-400: #06bcb3;
+  --color-accent-100: #1e6269;
+  --color-lime-400: #e6d787;
+  --color-lime-300: #e6d787;
+  --color-navy-950: #1c646b;
+  --color-navy-900: #048280;
+  --color-navy-800: #1c646b;
+  --color-navy-700: #048280;
+  --color-navy-600: #048280;
+  --color-cyan-500: #06bcb3;
+  --color-cyan-300: #06bcb3;
+
+  --color-page: #304c5a;
+  --color-surface: #265862;
+  --color-surface-alt: #1e6269;
+  --color-surface-hover: #186a6f;
+  --color-line: #048280;
+  --color-ink: #e6d787;
+  --color-ink-soft: #b1abd4;
+  --color-ink-muted: #8a8eaf;
+  --color-link: #06bcb3;
   --color-highlight: #e6d787;
-  --color-accent-soft: #0f4a4a;
-  --color-danger: #f87171;
-  --color-danger-soft: #3a1a22;
-  --color-success: #4ade80;
-  --color-success-soft: #12352a;
-  --color-warning: #fbbf24;
-  --color-warning-soft: #3a2e12;
+  --color-accent-soft: #1e6269;
+  --color-danger: #c9a081;
+  --color-danger-soft: #47565c;
+  --color-success: #06bcb3;
+  --color-success-soft: #27626c;
+  --color-warning: #e6d787;
+  --color-warning-soft: #506562;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -69,7 +76,7 @@ body {
 
 /* Subtle concrete texture for brand surfaces */
 .bg-concrete-texture {
-  background-color: var(--color-graphite-900);
+  background-color: var(--color-graphite-950);
   background-image:
     radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
     radial-gradient(rgb(255 255 255 / 0.02) 1px, transparent 1px);
@@ -158,12 +165,12 @@ h1, h2, h3, .font-display {
 /* Auth screens: the form sits on dark, clear glass over the photograph (same as the
    mobile sign-in cards), so the picture stays recognisable behind it. */
 .auth-glass :is(input, textarea, select) {
-  background-color: rgb(20 38 46 / 0.55);
+  background-color: rgb(48 76 90 / 0.6);
   border-color: rgb(255 255 255 / 0.18);
   backdrop-filter: blur(2px);
 }
 .auth-glass :is(input, textarea, select):focus {
-  background-color: rgb(20 38 46 / 0.85);
+  background-color: rgb(48 76 90 / 0.88);
 }
 .auth-glass :is(input, textarea)::placeholder {
   color: var(--color-ink-muted);

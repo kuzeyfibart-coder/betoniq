@@ -32,7 +32,7 @@ async function ProfileContent() {
         description={user.email ?? undefined}
         actions={
           <>
-            <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-sm font-semibold text-graphite-950">
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-sm font-semibold text-page">
               {t(`roles.${company.role}`)}
             </span>
             <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm">

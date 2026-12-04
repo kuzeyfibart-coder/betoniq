@@ -62,7 +62,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
         actions={
           canWrite && aggregate.is_active ? (
             <>
-              <Link href={`/dashboard/aggregate/sieve?a=${aggregate.id}`} className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-graphite-950 hover:bg-accent-400">
+              <Link href={`/dashboard/aggregate/sieve?a=${aggregate.id}`} className="press inline-flex h-10 items-center gap-2 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-page hover:bg-accent-400">
                 <Icons.sieve width={18} height={18} /> {t('aggregate.newSieve')}
               </Link>
               <Link href={`/dashboard/aggregate/methylene-blue?a=${aggregate.id}`} className="press inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">

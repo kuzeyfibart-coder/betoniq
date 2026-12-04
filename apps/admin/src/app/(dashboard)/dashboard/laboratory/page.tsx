@@ -77,7 +77,7 @@ async function LabContent() {
               {canTest ? (
                 <Link
                   href={`/dashboard/laboratory/test?sample=${g.sampleId}&age=${g.age}`}
-                  className="press inline-flex h-9 items-center gap-2 rounded-lg bg-accent-500 px-3 text-sm font-semibold text-graphite-950 hover:bg-accent-400"
+                  className="press inline-flex h-9 items-center gap-2 rounded-lg bg-accent-500 px-3 text-sm font-semibold text-page hover:bg-accent-400"
                 >
                   <Icons.lab width={16} height={16} /> {t('samples.enterResults')}
                 </Link>

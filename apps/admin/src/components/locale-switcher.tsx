@@ -45,7 +45,7 @@ export function LocaleSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }) 
             'press rounded-md px-2.5 py-1 uppercase',
             locale === current
               ? tone === 'dark'
-                ? 'bg-surface text-graphite-950'
+                ? 'bg-surface text-ink'
                 : 'bg-surface text-ink shadow-sm'
               : tone === 'dark'
                 ? 'text-white/80 hover:text-white'

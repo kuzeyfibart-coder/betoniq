@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { BrandCube } from './brand-cube';
+
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(' ');
 }
@@ -38,7 +40,7 @@ export function PageHeader({ title, description, children }: { title: string; de
 }
 
 const buttonVariants = {
-  primary: 'bg-accent-500 text-graphite-950 hover:bg-accent-400 disabled:bg-accent-400',
+  primary: 'bg-accent-500 text-page hover:bg-accent-400 disabled:bg-accent-400',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-hover',
   dark: 'bg-graphite-900 text-white hover:bg-graphite-800',
   ghost: 'text-ink-soft hover:bg-surface-hover',
@@ -152,11 +154,11 @@ export function Skeleton({ className }: { className?: string }) {
 export function BrandIcon({ size = 36, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden="true" className={className}>
-      <rect width="1024" height="1024" rx="230" fill="#0d1b2a" />
+      <rect width="1024" height="1024" rx="230" fill="#304c5a" />
       <g transform="translate(512 512) scale(1.1) translate(-512 -510)">
-        <path d="M292 300 V720 A220 80 0 0 0 732 720 V300 Z" fill="#1b3a5c" />
-        <ellipse cx="512" cy="300" rx="220" ry="80" fill="#21c4c4" />
-        <path d="M375 628 L471 523 L553 589 L663 444" fill="none" stroke="#c8f04a" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M292 300 V720 A220 80 0 0 0 732 720 V300 Z" fill="#048280" />
+        <ellipse cx="512" cy="300" rx="220" ry="80" fill="#06bcb3" />
+        <path d="M375 628 L471 523 L553 589 L663 444" fill="none" stroke="#e6d787" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </svg>
   );
@@ -165,7 +167,7 @@ export function BrandIcon({ size = 36, className }: { size?: number; className?:
 export function BrandMark({ inverted = false }: { inverted?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <BrandIcon size={36} className={inverted ? 'ring-1 ring-white/10 rounded-[8px]' : undefined} />
+      <BrandCube size={44} />
       <span className={cx('font-display text-xl font-bold tracking-tight', inverted ? 'text-white' : 'text-ink')}>
         Beton<span className={inverted ? 'text-accent-500' : 'text-link'}>IQ</span>
       </span>
@@ -206,8 +208,8 @@ export function StrengthCurve() {
       <svg viewBox="0 0 1000 48" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id="strength-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#21c4c4" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#21c4c4" stopOpacity="0" />
+            <stop offset="0" stopColor="#06bcb3" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#06bcb3" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5 V48 H0 Z" fill="url(#strength-fill)" />
@@ -216,7 +218,7 @@ export function StrengthCurve() {
           pathLength={1}
           d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5"
           fill="none"
-          stroke="#c8f04a"
+          stroke="#e6d787"
           strokeWidth="2.5"
           strokeLinecap="round"
         />

@@ -12,7 +12,7 @@ export default async function NotFound() {
         <h1 className="text-2xl font-bold text-ink">{t('common.notFoundTitle')}</h1>
         <p className="mt-2 text-sm text-ink-soft">{t('common.notFoundText')}</p>
       </div>
-      <Link href="/dashboard" className="rounded-md bg-accent-500 px-4 py-2 text-sm font-semibold text-graphite-950 hover:bg-accent-400">
+      <Link href="/dashboard" className="rounded-md bg-accent-500 px-4 py-2 text-sm font-semibold text-page hover:bg-accent-400">
         {t('common.notFoundAction')}
       </Link>
     </main>

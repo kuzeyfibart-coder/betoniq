@@ -34,7 +34,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
     .maybeSingle();
   const logo = await signedAssetUrl(settings?.logo_path);
   const signatories = (settings?.signatory_labels as string[] | null) ?? [];
-  const color = settings?.brand_primary_color ?? '#21C4C4';
+  const color = settings?.brand_primary_color ?? '#06BCB3';
   const resultBySpecimen = new Map(sessions.flatMap((s) => s.results.map((r) => [r.sample_specimen_id, r] as const)));
   const ages = [...new Set(specimens.map((s) => s.planned_test_age_days).filter((a): a is number => a !== null))].sort((a, b) => a - b);
   const fck = fckFor(sample.concrete_class, specimens[0]?.specimen_type ?? 'cube_150');

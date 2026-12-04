@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
  * Drawn from the concrete trade so empty screens still say where you are.
  */
 
-const NAVY = '#0d1b2a';
-const NAVY_SOFT = '#1b3a5c';
-const CYAN = '#21c4c4';
-const LIME = '#c8f04a';
-const ICE = '#dbe5ec';
+const NAVY = '#304c5a';
+const NAVY_SOFT = '#048280';
+const CYAN = '#06bcb3';
+const LIME = '#e6d787';
+const ICE = '#b1abd4';
 
 /** Ready-mix truck with a striped drum. */
 export function MixerArt() {

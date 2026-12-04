@@ -77,7 +77,7 @@ async function SettingsContent() {
           <Card>
             <CardHeader title={t('settings.reportPreviewTitle')} description={t('settings.reportPreviewIntro')} />
             <div className="rounded-xl bg-surface-alt p-4">
-              <div className="paper mx-auto flex aspect-[1/1.2] max-w-56 flex-col overflow-hidden rounded-md bg-surface shadow-[0_12px_30px_-18px_rgb(13_27_42/0.5)]">
+              <div className="paper mx-auto flex aspect-[1/1.2] max-w-56 flex-col overflow-hidden rounded-md bg-surface shadow-[0_12px_30px_-18px_rgb(0_0_0/0.35)]">
                 <div className="h-2.5" style={{ backgroundColor: values.brand_primary_color }} />
                 <div className="space-y-1 px-4 pt-4">
                   {logoUrl ? (
