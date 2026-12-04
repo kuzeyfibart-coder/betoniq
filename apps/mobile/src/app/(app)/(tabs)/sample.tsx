@@ -74,6 +74,33 @@ export default function SampleScreen() {
     };
   }, [fetchRecent]);
 
+  // Saved customers and their sites, offered as one-tap choices (typing a new name still works).
+  const [directory, setDirectory] = useState<{ name: string; sites: string[] }[]>([]);
+  const loadDirectory = useCallback(async () => {
+    if (!activeCompany) return;
+    const sb = requireSupabase();
+    const [{ data: cs }, { data: ps }] = await Promise.all([
+      sb.from('customers').select('id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(200),
+      sb.from('projects').select('customer_id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(500),
+    ]);
+    setDirectory(
+      (cs ?? []).map((c) => ({ name: c.name, sites: (ps ?? []).filter((p) => p.customer_id === c.id).map((p) => p.name) })),
+    );
+  }, [activeCompany]);
+  useEffect(() => {
+    loadDirectory();
+  }, [loadDirectory]);
+
+  const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
+  const typedCustomer = norm(f.customer);
+  const matched = directory.find((c) => norm(c.name) === typedCustomer);
+  // While typing, narrow the list; once a saved name is chosen keep it visible (selected) so it can be cleared.
+  const customerChoices = directory
+    .filter((c) => !typedCustomer || norm(c.name).includes(typedCustomer))
+    .slice(0, 8)
+    .map((c) => c.name);
+  const siteChoices = (matched?.sites ?? []).filter((s) => !norm(f.site) || norm(s).includes(norm(f.site)) || norm(s) === norm(f.site)).slice(0, 8);
+
   if (!permissions.has('samples.write')) {
     return (
       <Screen>
@@ -143,6 +170,7 @@ export default function SampleScreen() {
     setMsg({ tone: 'success', text: t('samples.created', { no: row?.sample_no ?? '' }) });
     setF(empty);
     setRecent(await fetchRecent());
+    loadDirectory();
   }
 
   return (
@@ -156,8 +184,10 @@ export default function SampleScreen() {
         <Chips value={cls} options={CLASSES} onChange={setCls} />
         <Text style={styles.section}>{t('samples.f.consistency')}</Text>
         <Chips value={slumpClass} options={SLUMP} onChange={setSlumpClass} />
-        <TextField label={t('samples.f.site')} value={f.site} onChangeText={set('site')} autoComplete="off" />
         <TextField label={t('samples.f.customer')} value={f.customer} onChangeText={set('customer')} autoComplete="off" />
+        {customerChoices.length ? <Chips value={f.customer.trim()} options={customerChoices} onChange={set('customer')} /> : null}
+        <TextField label={t('samples.f.site')} value={f.site} onChangeText={set('site')} autoComplete="off" />
+        {siteChoices.length ? <Chips value={f.site.trim()} options={siteChoices} onChange={set('site')} /> : null}
         <TextField label={t('samples.f.element')} value={f.element} onChangeText={set('element')} autoComplete="off" />
       </Card>
 
