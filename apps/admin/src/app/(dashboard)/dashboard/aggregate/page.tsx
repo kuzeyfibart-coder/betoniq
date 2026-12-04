@@ -89,7 +89,6 @@ async function AggregatesContent() {
               {aggregates.map((a) => {
                 const fraction = fractionLabel(a.size_fraction);
                 const late = overdue(a);
-                const hasLimits = (a.limits.sieve?.length ?? 0) > 0 || a.limits.maxFinesPct != null || a.limits.maxMbValue != null;
                 return (
                   <li key={a.id}>
                     <Link href={`/dashboard/aggregate/${a.id}`} className="lift -mx-2 flex flex-wrap items-center gap-4 rounded-xl px-2 py-4 hover:bg-concrete-50">
@@ -110,7 +109,6 @@ async function AggregatesContent() {
                           ) : null}
                           {!a.is_active ? <Badge tone="neutral">{t('aggregate.archived')}</Badge> : null}
                           {late ? <Badge tone="warning">{t('aggregate.overdue')}</Badge> : null}
-                          {!hasLimits && a.is_active ? <Badge tone="neutral">{t('aggregate.noLimitsBadge')}</Badge> : null}
                         </span>
                         <span className="mt-0.5 block text-sm text-concrete-500">
                           {t(`aggregate.types.${a.material_type}` as MessageKey)}

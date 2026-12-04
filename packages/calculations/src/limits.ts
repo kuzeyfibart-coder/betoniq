@@ -6,7 +6,7 @@
  * Nothing is invented: with no limits the result is 'no_limits', never 'conforming'.
  */
 import type { SieveResult } from './sieve';
-import { FINES_CATEGORIES, standardEnvelope, type FinesCategory, type GradingCategory } from './standard-limits';
+import { FINES_CATEGORIES, gradingCategoriesFor, standardEnvelope, type FinesCategory, type GradingCategory } from './standard-limits';
 
 export type EnvelopeRow = { sizeMm: number; min: number | null; max: number | null };
 
@@ -71,8 +71,10 @@ export function ownEnvelope(limits: AggregateLimits | null | undefined): Envelop
 
 /** Reference envelope chosen on the aggregate card (empty when none or not applicable). */
 export function referenceEnvelope(limits: AggregateLimits | null | undefined, d: number | null, D: number | null): EnvelopeRow[] {
-  if (!limits?.standardGrading || d === null || D === null) return [];
-  return standardEnvelope(limits.standardGrading, d, D);
+  if (d === null || D === null) return [];
+  // No category stored: the standard's first (default) category for this fraction applies automatically.
+  const category = limits?.standardGrading ?? gradingCategoriesFor(d, D)[0];
+  return category ? standardEnvelope(category, d, D) : [];
 }
 
 /** Against the user's own limits. */
