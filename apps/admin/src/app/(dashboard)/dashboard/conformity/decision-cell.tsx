@@ -21,12 +21,12 @@ export function DecisionCell({ groupKey, saved, canDecide, ready }: { groupKey: 
       {saved ? (
         <div className="space-y-1">
           <Badge tone={saved.decision === 'conforming' ? 'success' : 'danger'}>{t(`samples.conf.${saved.decision}` as MessageKey)}</Badge>
-          <p className="text-[11px] text-concrete-500">{t('conformityRecord.savedOn', { date: formatDate(locale, saved.evaluated_at, 'short') })}</p>
-          {saved.note ? <p className="text-[11px] text-concrete-600">{saved.note}</p> : null}
-          {saved.changed ? <p className="text-[11px] font-medium text-amber-700">{t('conformityRecord.changed')}</p> : null}
+          <p className="text-[11px] text-ink-soft">{t('conformityRecord.savedOn', { date: formatDate(locale, saved.evaluated_at, 'short') })}</p>
+          {saved.note ? <p className="text-[11px] text-ink-soft">{saved.note}</p> : null}
+          {saved.changed ? <p className="text-[11px] font-medium text-warning">{t('conformityRecord.changed')}</p> : null}
         </div>
       ) : (
-        <span className="text-xs text-concrete-400">{t('conformityRecord.none')}</span>
+        <span className="text-xs text-ink-muted">{t('conformityRecord.none')}</span>
       )}
       {canDecide && ready && (!saved || saved.changed) ? (
         <form action={formAction} className="space-y-1.5">

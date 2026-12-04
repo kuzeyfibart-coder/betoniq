@@ -186,7 +186,7 @@ export function ActionStatusButtons({ id, status }: { id: string; status: string
           </SubmitButton>
         </form>
       ))}
-      {state.status === 'error' ? <span className="text-xs text-red-600">{state.message}</span> : null}
+      {state.status === 'error' ? <span className="text-xs text-danger">{state.message}</span> : null}
     </div>
   );
 }

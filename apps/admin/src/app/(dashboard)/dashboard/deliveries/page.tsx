@@ -47,27 +47,27 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
             title={dayLabel}
             action={
               <span className="flex gap-1">
-                <Link href={`/dashboard/deliveries?day=${prev}`} className="rounded-lg border border-concrete-300 px-2 py-1 text-xs font-semibold hover:bg-concrete-100">
+                <Link href={`/dashboard/deliveries?day=${prev}`} className="rounded-lg border border-line px-2 py-1 text-xs font-semibold hover:bg-surface-hover">
                   ←
                 </Link>
                 {day !== today ? (
-                  <Link href="/dashboard/deliveries" className="rounded-lg border border-concrete-300 px-2 py-1 text-xs font-semibold hover:bg-concrete-100">
+                  <Link href="/dashboard/deliveries" className="rounded-lg border border-line px-2 py-1 text-xs font-semibold hover:bg-surface-hover">
                     {t('samples.today')}
                   </Link>
                 ) : null}
-                <Link href={`/dashboard/deliveries?day=${next}`} className="rounded-lg border border-concrete-300 px-2 py-1 text-xs font-semibold hover:bg-concrete-100">
+                <Link href={`/dashboard/deliveries?day=${next}`} className="rounded-lg border border-line px-2 py-1 text-xs font-semibold hover:bg-surface-hover">
                   →
                 </Link>
               </span>
             }
           />
           {deliveries.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('production.noDeliveries')}</p>
+            <p className="text-sm text-ink-soft">{t('production.noDeliveries')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
-                <thead className="text-left text-xs text-concrete-500">
-                  <tr className="border-b border-concrete-200">
+                <thead className="text-left text-xs text-ink-soft">
+                  <tr className="border-b border-line">
                     <th className="py-2 pr-3 font-medium">{t('production.f.deliveryNo')}</th>
                     <th className="py-2 pr-3 font-medium">{t('samples.truck')}</th>
                     <th className="py-2 pr-3 font-medium">{t('samples.f.site')}</th>
@@ -76,29 +76,29 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
                     <th className="py-2 pr-3 font-medium">{t('production.sample')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-concrete-100">
+                <tbody className="divide-y divide-line">
                   {deliveries.map((d) => (
                     <tr key={d.id}>
-                      <td className="py-2.5 pr-3 font-semibold text-graphite-900">
+                      <td className="py-2.5 pr-3 font-semibold text-ink">
                         {d.delivery_no}
-                        {d.recipe ? <span className="block text-xs font-normal text-concrete-500">{d.recipe.code}</span> : null}
+                        {d.recipe ? <span className="block text-xs font-normal text-ink-soft">{d.recipe.code}</span> : null}
                       </td>
-                      <td className="tabular py-2.5 pr-3 text-graphite-700">
+                      <td className="tabular py-2.5 pr-3 text-ink-soft">
                         {d.truck_plate ?? '—'}
-                        <span className="block text-xs text-concrete-500">
+                        <span className="block text-xs text-ink-soft">
                           {trTime(d.delivered_at)} → {trTime(d.arrived_at) ?? '—'}
                         </span>
                       </td>
-                      <td className="py-2.5 pr-3 text-graphite-800">
+                      <td className="py-2.5 pr-3 text-ink">
                         {d.project?.name ?? '—'}
-                        <span className="block text-xs text-concrete-500">{d.customer.name}</span>
+                        <span className="block text-xs text-ink-soft">{d.customer.name}</span>
                       </td>
                       <td className="py-2.5 pr-3 font-semibold">{[d.concrete_class, d.consistency_class].filter(Boolean).join(' ') || '—'}</td>
                       <td className="tabular py-2.5 pr-3">{d.quantity_m3 != null ? formatNumber(d.quantity_m3, locale, 1) : '—'}</td>
                       <td className="py-2.5 pr-3">
                         {d.samples.length ? (
                           d.samples.map((s) => (
-                            <Link key={s.id} href={`/dashboard/samples/${s.id}`} className="block font-semibold text-accent-700 hover:text-accent-600">
+                            <Link key={s.id} href={`/dashboard/samples/${s.id}`} className="block font-semibold text-link hover:text-accent-400">
                               {s.sample_no}
                             </Link>
                           ))

@@ -44,12 +44,12 @@ async function ConformityContent() {
       <Card>
         <CardHeader title={t('conformity.listTitle')} description={t('conformity.listIntro')} />
         {list.length === 0 ? (
-          <p className="text-sm text-concrete-500">{t('conformity.empty')}</p>
+          <p className="text-sm text-ink-soft">{t('conformity.empty')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
-              <thead className="text-left text-xs text-concrete-500">
-                <tr className="border-b border-concrete-200">
+              <thead className="text-left text-xs text-ink-soft">
+                <tr className="border-b border-line">
                   <th className="py-2 pr-3 font-medium">{t('conformity.day')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.site')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.concreteClass')}</th>
@@ -61,28 +61,28 @@ async function ConformityContent() {
                   <th className="py-2 pr-3 font-medium">{t('conformityRecord.column')}</th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-concrete-100">
+              <tbody className="tabular divide-y divide-line">
                 {list.map((v) => {
                   const g = v.group;
                   const waiting = v.samples.filter((s) => s.waiting).length;
                   return (
                     <tr key={v.key} className="align-top">
-                      <td className="py-2.5 pr-3 text-graphite-700">{formatDate(locale, `${v.day}T12:00:00Z`, 'short')}</td>
-                      <td className="py-2.5 pr-3 text-graphite-900">
+                      <td className="py-2.5 pr-3 text-ink-soft">{formatDate(locale, `${v.day}T12:00:00Z`, 'short')}</td>
+                      <td className="py-2.5 pr-3 text-ink">
                         {v.site ?? '—'}
-                        {v.customer ? <span className="block text-xs text-concrete-500">{v.customer}</span> : null}
+                        {v.customer ? <span className="block text-xs text-ink-soft">{v.customer}</span> : null}
                       </td>
-                      <td className="py-2.5 pr-3 font-semibold text-graphite-900">
+                      <td className="py-2.5 pr-3 font-semibold text-ink">
                         {v.concreteClass}
-                        {v.fck !== null ? <span className="block text-xs font-normal text-concrete-500">fck {v.fck} MPa</span> : null}
+                        {v.fck !== null ? <span className="block text-xs font-normal text-ink-soft">fck {v.fck} MPa</span> : null}
                       </td>
                       <td className="py-2.5 pr-3">
                         <span className="flex flex-col gap-0.5">
                           {v.samples.map((s) => (
-                            <Link key={s.id} href={`/dashboard/samples/${s.id}`} className="text-accent-700 hover:text-accent-600">
+                            <Link key={s.id} href={`/dashboard/samples/${s.id}`} className="text-link hover:text-accent-400">
                               {s.no}
                               {s.result28?.fci != null ? (
-                                <span className={s.result28.valid ? 'text-graphite-700' : 'text-red-600'}>
+                                <span className={s.result28.valid ? 'text-ink-soft' : 'text-danger'}>
                                   {' '}
                                   · {formatNumber(s.result28.fci, locale, 1)}
                                   {s.result28.valid ? '' : ` (${t('samples.invalidShort')})`}
@@ -96,7 +96,7 @@ async function ConformityContent() {
                       <td className="py-2.5 pr-3 font-semibold">
                         {g?.fcm != null ? formatNumber(g.fcm, locale, 1) : '—'}
                         {g?.meanCriterion ? (
-                          <span className={`block text-xs ${g.meanCriterion.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                          <span className={`block text-xs ${g.meanCriterion.ok ? 'text-success' : 'text-danger'}`}>
                             ≥ {formatNumber(g.meanCriterion.required, locale, 1)}
                           </span>
                         ) : null}
@@ -104,7 +104,7 @@ async function ConformityContent() {
                       <td className="py-2.5 pr-3">
                         {g?.minCriterion ? formatNumber(g.minCriterion.lowest, locale, 1) : '—'}
                         {g?.minCriterion ? (
-                          <span className={`block text-xs ${g.minCriterion.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                          <span className={`block text-xs ${g.minCriterion.ok ? 'text-success' : 'text-danger'}`}>
                             ≥ {formatNumber(g.minCriterion.required, locale, 1)}
                           </span>
                         ) : null}
@@ -116,7 +116,7 @@ async function ConformityContent() {
                           <Badge tone="neutral">{t('samples.conf.no_data')}</Badge>
                         )}
                         {waiting > 0 && g && g.conformity !== 'no_data' ? (
-                          <span className="mt-1 block text-[11px] text-amber-700">{t('conformity.morePending', { count: waiting })}</span>
+                          <span className="mt-1 block text-[11px] text-warning">{t('conformity.morePending', { count: waiting })}</span>
                         ) : null}
                       </td>
                       <td className="min-w-[180px] py-2.5 pr-3">
@@ -139,8 +139,8 @@ async function ConformityContent() {
             </table>
           </div>
         )}
-        <p className="mt-4 text-xs text-concrete-500">{t('samples.volumeNote')}</p>
-        {canDecide ? <p className="mt-1 text-xs text-concrete-500">{t('conformityRecord.hint')}</p> : null}
+        <p className="mt-4 text-xs text-ink-soft">{t('samples.volumeNote')}</p>
+        {canDecide ? <p className="mt-1 text-xs text-ink-soft">{t('conformityRecord.hint')}</p> : null}
       </Card>
       <div className="mt-6">
         <ExportCard permissions={permissions} defaultDataset="conformity" />

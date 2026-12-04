@@ -57,8 +57,8 @@ async function SamplesContent() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="text-left text-xs text-concrete-500">
-                <tr className="border-b border-concrete-200">
+              <thead className="text-left text-xs text-ink-soft">
+                <tr className="border-b border-line">
                   <th className="py-2 pr-3 font-medium">{t('samples.f.sampleNo')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.sampledAt')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.concreteClass')}</th>
@@ -68,28 +68,28 @@ async function SamplesContent() {
                   <th className="py-2 pr-3 font-medium">{t('samples.f.status')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-concrete-100">
+              <tbody className="divide-y divide-line">
                 {samples.map((s) => (
-                  <tr key={s.id} className="hover:bg-concrete-50">
+                  <tr key={s.id} className="hover:bg-surface-hover">
                     <td className="py-2.5 pr-3">
-                      <Link href={`/dashboard/samples/${s.id}`} className="font-display font-bold text-accent-700 hover:text-accent-600">
+                      <Link href={`/dashboard/samples/${s.id}`} className="font-display font-bold text-link hover:text-accent-400">
                         {s.sample_no}
                       </Link>
                     </td>
-                    <td className="tabular py-2.5 pr-3 text-graphite-700">{formatDate(locale, s.sampled_at, 'short')}</td>
-                    <td className="py-2.5 pr-3 font-semibold text-graphite-900">{s.concrete_class ?? '—'}</td>
-                    <td className="py-2.5 pr-3 text-graphite-700">
+                    <td className="tabular py-2.5 pr-3 text-ink-soft">{formatDate(locale, s.sampled_at, 'short')}</td>
+                    <td className="py-2.5 pr-3 font-semibold text-ink">{s.concrete_class ?? '—'}</td>
+                    <td className="py-2.5 pr-3 text-ink-soft">
                       {[s.customer_name, s.site_name].filter(Boolean).join(' · ') || '—'}
                     </td>
-                    <td className="tabular py-2.5 pr-3 text-graphite-700">
+                    <td className="tabular py-2.5 pr-3 text-ink-soft">
                       {s.truck_plate ?? '—'}
                       {s.truck_departure_time || s.truck_arrival_time ? (
-                        <span className="block text-[11px] text-concrete-500">
+                        <span className="block text-[11px] text-ink-soft">
                           {s.truck_departure_time?.slice(0, 5) ?? '—'} → {s.truck_arrival_time?.slice(0, 5) ?? '—'}
                         </span>
                       ) : null}
                     </td>
-                    <td className="tabular py-2.5 pr-3 text-graphite-700">
+                    <td className="tabular py-2.5 pr-3 text-ink-soft">
                       {s.field_measurements.slump_mm != null ? `${s.field_measurements.slump_mm} mm` : '—'}
                     </td>
                     <td className="py-2.5 pr-3">

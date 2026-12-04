@@ -65,7 +65,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
 
       {classes.length === 0 ? (
         <Card>
-          <p className="text-sm text-concrete-500">{t('strength.empty')}</p>
+          <p className="text-sm text-ink-soft">{t('strength.empty')}</p>
         </Card>
       ) : (
         <>
@@ -74,7 +74,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
               <Link
                 key={c}
                 href={`/dashboard/strength?cls=${encodeURIComponent(c)}`}
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${c === cls ? 'bg-graphite-900 text-white' : 'border border-concrete-300 bg-white text-graphite-700 hover:bg-concrete-100'}`}
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${c === cls ? 'bg-graphite-900 text-white' : 'border border-line bg-surface text-ink-soft hover:bg-surface-hover'}`}
               >
                 {c}
               </Link>
@@ -84,7 +84,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
           <div className="grid items-start gap-6 xl:grid-cols-3">
             <Card className="xl:col-span-2">
               <CardHeader title={t('strength.chartTitle', { cls: cls ?? '' })} description={t('strength.chartIntro')} />
-              {dots.length === 0 ? <p className="text-sm text-concrete-500">{t('strength.empty')}</p> : null}
+              {dots.length === 0 ? <p className="text-sm text-ink-soft">{t('strength.empty')}</p> : null}
               <StrengthChart
                 dots={dots}
                 fck={fck}
@@ -108,25 +108,25 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
                     ],
                   ] as [string, string][]
                 ).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-concrete-100 pb-2 last:border-0">
-                    <dt className="text-concrete-500">{k}</dt>
-                    <dd className="text-right font-semibold text-graphite-900">{v}</dd>
+                  <div key={k} className="flex justify-between gap-4 border-b border-line pb-2 last:border-0">
+                    <dt className="text-ink-soft">{k}</dt>
+                    <dd className="text-right font-semibold text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-xs text-concrete-500">{t('strength.statsNote')}</p>
+              <p className="mt-3 text-xs text-ink-soft">{t('strength.statsNote')}</p>
             </Card>
           </div>
 
           <Card className="mt-6">
             <CardHeader title={t('strength.predTitle')} description={t('strength.predIntro')} />
             {preds.length === 0 ? (
-              <p className="text-sm text-concrete-500">{companyRatio ? t('strength.noPred') : t('strength.notEnoughLong')}</p>
+              <p className="text-sm text-ink-soft">{companyRatio ? t('strength.noPred') : t('strength.notEnoughLong')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
-                  <thead className="text-left text-xs text-concrete-500">
-                    <tr className="border-b border-concrete-200">
+                  <thead className="text-left text-xs text-ink-soft">
+                    <tr className="border-b border-line">
                       <th className="py-2 pr-3 font-medium">{t('samples.f.sampleNo')}</th>
                       <th className="py-2 pr-3 font-medium">{t('samples.f.sampledAt')}</th>
                       <th className="py-2 pr-3 font-medium">{t('samples.f.concreteClass')}</th>
@@ -136,11 +136,11 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
                       <th className="py-2 pr-3 font-medium">{t('strength.risk')}</th>
                     </tr>
                   </thead>
-                  <tbody className="tabular divide-y divide-concrete-100">
+                  <tbody className="tabular divide-y divide-line">
                     {preds.map((p) => (
                       <tr key={p.id}>
                         <td className="py-2 pr-3">
-                          <Link href={`/dashboard/samples/${p.id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+                          <Link href={`/dashboard/samples/${p.id}`} className="font-semibold text-link hover:text-accent-400">
                             {p.no}
                           </Link>
                         </td>
@@ -160,7 +160,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
                 </table>
               </div>
             )}
-            <p className="mt-3 text-xs text-concrete-500">{t('strength.predNote')}</p>
+            <p className="mt-3 text-xs text-ink-soft">{t('strength.predNote')}</p>
           </Card>
         </>
       )}

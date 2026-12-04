@@ -38,14 +38,14 @@ async function TestsContent() {
           const Icon = Icons[k.icon];
           const date = last(k.code);
           return (
-            <Link key={k.code} href={k.href} className="lift flex gap-4 rounded-2xl border border-concrete-200 bg-white p-5 hover:border-accent-400">
+            <Link key={k.code} href={k.href} className="lift flex gap-4 rounded-2xl border border-line bg-surface p-5 hover:border-accent-400">
               <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-graphite-900 text-accent-400">
                 <Icon />
               </span>
               <span className="min-w-0">
-                <span className="block font-display font-bold text-graphite-900">{t(k.title)}</span>
-                <span className="mt-0.5 block text-sm text-concrete-500">{t(k.text)}</span>
-                <span className="mt-2 block text-xs text-concrete-400">{date ? formatDate(locale, date, 'short') : '—'}</span>
+                <span className="block font-display font-bold text-ink">{t(k.title)}</span>
+                <span className="mt-0.5 block text-sm text-ink-soft">{t(k.text)}</span>
+                <span className="mt-2 block text-xs text-ink-muted">{date ? formatDate(locale, date, 'short') : '—'}</span>
               </span>
             </Link>
           );
@@ -53,7 +53,7 @@ async function TestsContent() {
       </div>
       <Card>
         <CardHeader title={t('labTests.recent')} />
-        {tests.length === 0 ? <p className="text-sm text-concrete-500">{t('labTests.recentEmpty')}</p> : <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />}
+        {tests.length === 0 ? <p className="text-sm text-ink-soft">{t('labTests.recentEmpty')}</p> : <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />}
       </Card>
     </>
   );

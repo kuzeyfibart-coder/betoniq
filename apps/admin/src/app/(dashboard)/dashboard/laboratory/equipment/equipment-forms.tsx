@@ -104,7 +104,7 @@ export function CalibrationForm({ deviceId, intervalMonths, today }: { deviceId:
       <SubmitButton pending={pending} pendingLabel="…">
         {t('equipment.addCal')}
       </SubmitButton>
-      <p className="text-xs text-concrete-500">{t('equipment.appendOnly')}</p>
+      <p className="text-xs text-ink-soft">{t('equipment.appendOnly')}</p>
     </form>
   );
 }

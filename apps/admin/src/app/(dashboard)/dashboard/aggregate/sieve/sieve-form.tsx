@@ -165,11 +165,11 @@ function SieveFormInner({
 
         <div>
           <div className="mb-2 flex items-end justify-between gap-3">
-            <p className="text-sm font-medium text-graphite-800">{t('aggregate.retainedTitle')}</p>
+            <p className="text-sm font-medium text-ink">{t('aggregate.retainedTitle')}</p>
             {addable.length ? (
               <select
                 aria-label={t('aggregate.addSieve')}
-                className="h-8 rounded-md border border-concrete-300 bg-white px-2 text-xs"
+                className="h-8 rounded-md border border-line bg-surface px-2 text-xs"
                 value=""
                 onChange={(ev) => {
                   const v = Number(ev.target.value);
@@ -185,9 +185,9 @@ function SieveFormInner({
               </select>
             ) : null}
           </div>
-          <div className="overflow-hidden rounded-xl border border-concrete-200">
+          <div className="overflow-hidden rounded-xl border border-line">
             <table className="w-full text-sm">
-              <thead className="bg-concrete-50 text-left text-xs text-concrete-500">
+              <thead className="bg-surface-alt text-left text-xs text-ink-soft">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t('aggregate.sieveMm')}</th>
                   <th className="px-3 py-2 font-medium">{t('aggregate.retainedG')}</th>
@@ -195,12 +195,12 @@ function SieveFormInner({
                   <th className="w-8" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-concrete-200">
+              <tbody className="divide-y divide-line">
                 {sieves.map((s) => {
                   const row = result?.rows.find((r) => r.sizeMm === s);
                   return (
-                    <tr key={s} className={failing.has(s) ? 'bg-red-50' : undefined}>
-                      <td className="font-display tabular px-3 py-1.5 font-semibold text-graphite-800">
+                    <tr key={s} className={failing.has(s) ? 'bg-danger-soft' : undefined}>
+                      <td className="font-display tabular px-3 py-1.5 font-semibold text-ink">
                         {formatSize(s, locale)}
                         <input type="hidden" name="sieve_size" value={s} />
                       </td>
@@ -216,14 +216,14 @@ function SieveFormInner({
                           className="h-8"
                         />
                       </td>
-                      <td className={`tabular px-3 py-1.5 text-right font-semibold ${failing.has(s) ? 'text-red-600' : 'text-graphite-800'}`}>
+                      <td className={`tabular px-3 py-1.5 text-right font-semibold ${failing.has(s) ? 'text-danger' : 'text-ink'}`}>
                         {row ? formatNumber(row.passingPct, locale) : '—'}
                       </td>
                       <td className="pr-2">
                         <button
                           type="button"
                           aria-label={t('aggregate.removeSieve')}
-                          className="rounded p-1 text-concrete-400 hover:bg-concrete-100 hover:text-graphite-700"
+                          className="rounded p-1 text-ink-muted hover:bg-surface-hover hover:text-ink-soft"
                           onClick={() => setSieves((list) => list.filter((x) => x !== s))}
                         >
                           <Icons.close width={14} height={14} />
@@ -235,7 +235,7 @@ function SieveFormInner({
               </tbody>
             </table>
           </div>
-          {e.retained ? <p className="mt-1 text-xs font-medium text-red-600">{m(e.retained)}</p> : null}
+          {e.retained ? <p className="mt-1 text-xs font-medium text-danger">{m(e.retained)}</p> : null}
         </div>
 
         <DeviceSelect devices={devices} />
@@ -246,9 +246,9 @@ function SieveFormInner({
       </div>
 
       <div className="space-y-4 xl:col-span-3">
-        <div className="rounded-2xl border border-concrete-200 bg-white p-5">
+        <div className="rounded-2xl border border-line bg-surface p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="font-semibold text-graphite-900">{t('aggregate.gradingCurve')}</p>
+            <p className="font-semibold text-ink">{t('aggregate.gradingCurve')}</p>
             {own && standard ? (
               <span className="flex flex-wrap gap-2">
                 <CheckBadge label={t('aggregate.legendStd')} value={standard.conformity} />
@@ -267,20 +267,20 @@ function SieveFormInner({
               title={t('aggregate.gradingCurve')}
             />
           ) : (
-            <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-concrete-300 text-center text-sm text-concrete-500">
+            <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center text-sm text-ink-soft">
               <Icons.sieve width={32} height={32} className="mb-2 text-concrete-300" />
               {problem ? t(`aggregate.calc.${problem}` as MessageKey) : t('aggregate.chartEmpty')}
             </div>
           )}
           {standard?.unchecked?.length ? (
-            <p className="mt-2 text-xs text-amber-700">
+            <p className="mt-2 text-xs text-warning">
               {t('aggregate.uncheckedSieves', { sieves: standard.unchecked.map((s) => formatSize(s, locale)).join(', ') })}
             </p>
           ) : null}
           {aggregate && envelope.length === 0 && reference.length === 0 ? (
-            <p className="mt-3 text-xs text-concrete-500">
+            <p className="mt-3 text-xs text-ink-soft">
               {t('aggregate.noEnvelope')}{' '}
-              <Link href={`/dashboard/aggregate/${aggregate.id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+              <Link href={`/dashboard/aggregate/${aggregate.id}`} className="font-semibold text-link hover:text-accent-400">
                 {t('aggregate.enterLimits')}
               </Link>
             </p>
@@ -289,19 +289,19 @@ function SieveFormInner({
 
         {result ? (
           <dl className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-concrete-200 bg-white p-4">
-              <dt className="text-xs text-concrete-500">{t('aggregate.fines')}</dt>
-              <dd className={`font-display tabular mt-1 text-2xl font-bold ${conformity?.failures.some((f) => f.kind === 'fines') ? 'text-red-600' : 'text-graphite-900'}`}>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <dt className="text-xs text-ink-soft">{t('aggregate.fines')}</dt>
+              <dd className={`font-display tabular mt-1 text-2xl font-bold ${conformity?.failures.some((f) => f.kind === 'fines') ? 'text-danger' : 'text-ink'}`}>
                 %{formatNumber(result.finesPct, locale)}
               </dd>
             </div>
-            <div className="rounded-xl border border-concrete-200 bg-white p-4">
-              <dt className="text-xs text-concrete-500">{t('aggregate.totalRetained')}</dt>
-              <dd className="font-display tabular mt-1 text-2xl font-bold text-graphite-900">{formatNumber(result.totalRetainedG, locale)} g</dd>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <dt className="text-xs text-ink-soft">{t('aggregate.totalRetained')}</dt>
+              <dd className="font-display tabular mt-1 text-2xl font-bold text-ink">{formatNumber(result.totalRetainedG, locale)} g</dd>
             </div>
-            <div className="rounded-xl border border-concrete-200 bg-white p-4">
-              <dt className="text-xs text-concrete-500">{t('aggregate.massBalance')}</dt>
-              <dd className={`font-display tabular mt-1 text-2xl font-bold ${result.massBalanceWarning ? 'text-amber-600' : 'text-graphite-900'}`}>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <dt className="text-xs text-ink-soft">{t('aggregate.massBalance')}</dt>
+              <dd className={`font-display tabular mt-1 text-2xl font-bold ${result.massBalanceWarning ? 'text-warning' : 'text-ink'}`}>
                 %{formatNumber(result.massBalancePct, locale, 2)}
               </dd>
             </div>

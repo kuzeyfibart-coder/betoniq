@@ -14,7 +14,7 @@ export function DeleteAccountForm() {
   const m = useMessage();
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-graphite-700">
+      <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
         <li>{t('profile.deleteEffect1')}</li>
         <li>{t('profile.deleteEffect2')}</li>
         <li>{t('profile.deleteEffect3')}</li>

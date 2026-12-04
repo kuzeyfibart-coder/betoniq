@@ -19,8 +19,8 @@ export default function SetPasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-graphite-900">{t('auth.setPasswordTitle')}</h2>
-        <p className="mt-1 text-sm text-concrete-500">
+        <h2 className="text-2xl font-bold text-ink">{t('auth.setPasswordTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           {t('auth.setPasswordIntro', { min: PASSWORD_MIN_LENGTH })}
         </p>
       </div>

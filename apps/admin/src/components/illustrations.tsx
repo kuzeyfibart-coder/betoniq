@@ -72,10 +72,10 @@ export function CrewArt() {
 
 export function EmptyState({ art, title, text, children }: { art: ReactNode; title: string; text: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-concrete-50 px-6 py-8 text-center">
+    <div className="flex flex-col items-center rounded-2xl bg-surface-alt px-6 py-8 text-center">
       <div className="h-24 w-40">{art}</div>
-      <p className="mt-4 font-semibold text-graphite-900">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-concrete-500">{text}</p>
+      <p className="mt-4 font-semibold text-ink">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-ink-soft">{text}</p>
       {children ? <div className="mt-4">{children}</div> : null}
     </div>
   );

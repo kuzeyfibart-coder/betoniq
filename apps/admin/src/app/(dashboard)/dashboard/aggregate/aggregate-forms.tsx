@@ -30,7 +30,7 @@ export type AggregateFormValue = {
 export type PlantOption = { id: string; name: string };
 
 export const selectClass =
-  'block h-10 w-full rounded-md border border-concrete-300 bg-white px-3 text-sm text-graphite-900 shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
+  'block h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
 
 function fraction(value: string | null): { lower: string; upper: string } {
   const m = value ? /^([0-9.]+)-([0-9.]+)$/.exec(value) : null;
@@ -59,17 +59,17 @@ function AggregateFields({ value, state, plants }: { value?: AggregateFormValue;
         </select>
       </Field>
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-graphite-800">{t('aggregate.f.fraction')}</span>
+        <span className="block text-sm font-medium text-ink">{t('aggregate.f.fraction')}</span>
         <div className="flex items-center gap-2">
           <Input name="size_lower" aria-label={t('aggregate.f.sizeLower')} inputMode="decimal" defaultValue={f.lower} placeholder="0" invalid={Boolean(e.size_lower)} />
-          <span className="text-concrete-400">/</span>
+          <span className="text-ink-muted">/</span>
           <Input name="size_upper" aria-label={t('aggregate.f.sizeUpper')} inputMode="decimal" defaultValue={f.upper} placeholder="4" invalid={Boolean(e.size_upper)} />
-          <span className="text-sm text-concrete-500">mm</span>
+          <span className="text-sm text-ink-soft">mm</span>
         </div>
         {e.size_upper || e.size_lower ? (
-          <p className="text-xs font-medium text-red-600">{m(e.size_upper ?? e.size_lower)}</p>
+          <p className="text-xs font-medium text-danger">{m(e.size_upper ?? e.size_lower)}</p>
         ) : (
-          <p className="text-xs text-concrete-500">{t('aggregate.fractionHint')}</p>
+          <p className="text-xs text-ink-soft">{t('aggregate.fractionHint')}</p>
         )}
       </div>
       <Field label={t('aggregate.f.supplier')} name="supplier_name" error={m(e.supplier_name)}>
@@ -132,7 +132,7 @@ export function EditAggregateForm({ value, plants }: { value: AggregateFormValue
         <AggregateFields value={value} state={state} plants={plants} />
         <SubmitButton pending={pending} pendingLabel={t('common.saving')}>{t('common.save')}</SubmitButton>
       </form>
-      <form action={toggleAction} className="border-t border-concrete-200 pt-4">
+      <form action={toggleAction} className="border-t border-line pt-4">
         {toggleState.status === 'error' ? <Alert tone="error">{toggleState.message}</Alert> : null}
         <input type="hidden" name="id" value={value.id} />
         <input type="hidden" name="active" value={value.is_active ? 'false' : 'true'} />

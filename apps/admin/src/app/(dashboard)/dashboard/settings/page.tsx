@@ -76,21 +76,21 @@ async function SettingsContent() {
           </Card>
           <Card>
             <CardHeader title={t('settings.reportPreviewTitle')} description={t('settings.reportPreviewIntro')} />
-            <div className="rounded-xl bg-concrete-100 p-4">
-              <div className="mx-auto flex aspect-[1/1.2] max-w-56 flex-col overflow-hidden rounded-md bg-white shadow-[0_12px_30px_-18px_rgb(13_27_42/0.5)]">
+            <div className="rounded-xl bg-surface-alt p-4">
+              <div className="paper mx-auto flex aspect-[1/1.2] max-w-56 flex-col overflow-hidden rounded-md bg-surface shadow-[0_12px_30px_-18px_rgb(13_27_42/0.5)]">
                 <div className="h-2.5" style={{ backgroundColor: values.brand_primary_color }} />
                 <div className="space-y-1 px-4 pt-4">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
                     <img src={logoUrl} alt="" className="mb-2 h-6 w-auto object-contain" />
                   ) : null}
-                  <p className="font-display text-sm font-bold text-graphite-900">{values.display_name}</p>
-                  <p className="text-[11px] text-concrete-500">{values.report_title || t('settings.reportTitlePlaceholder')}</p>
+                  <p className="font-display text-sm font-bold text-ink">{values.display_name}</p>
+                  <p className="text-[11px] text-ink-soft">{values.report_title || t('settings.reportTitlePlaceholder')}</p>
                 </div>
                 <div className="space-y-1.5 px-4 pt-4" aria-hidden="true">
-                  <div className="h-1.5 w-full rounded bg-concrete-100" />
-                  <div className="h-1.5 w-5/6 rounded bg-concrete-100" />
-                  <div className="h-1.5 w-4/6 rounded bg-concrete-100" />
+                  <div className="h-1.5 w-full rounded bg-surface-alt" />
+                  <div className="h-1.5 w-5/6 rounded bg-surface-alt" />
+                  <div className="h-1.5 w-4/6 rounded bg-surface-alt" />
                 </div>
                 <div className="mt-auto px-4 pt-6 pb-0">
                   <div className="truncate rounded-sm px-2 py-1.5 text-[10px] text-white" style={{ backgroundColor: values.brand_secondary_color }}>
@@ -99,12 +99,12 @@ async function SettingsContent() {
                 </div>
               </div>
             </div>
-            <p className="mt-3 text-xs text-concrete-500">{t('settings.pdfNote')}</p>
+            <p className="mt-3 text-xs text-ink-soft">{t('settings.pdfNote')}</p>
           </Card>
         </div>
       </div>
       {permissions.has('company.manage') ? (
-        <Card className="border-red-200">
+        <Card className="border-danger/40">
           <CardHeader title={t('settings.closeTitle')} description={t('settings.closeIntro')} />
           <CloseCompanyForm companyName={company.display_name ?? company.company_name} />
         </Card>

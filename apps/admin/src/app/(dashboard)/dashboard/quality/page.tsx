@@ -46,18 +46,18 @@ async function QualityContent({ searchParams }: { searchParams: Promise<{ sample
         <Card className="xl:col-span-2">
           <CardHeader title={t('quality.listTitle')} />
           {ncs.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('quality.empty')}</p>
+            <p className="text-sm text-ink-soft">{t('quality.empty')}</p>
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {ncs.map((n) => {
                 const done = n.corrective_actions.filter((a) => a.status === 'completed' || a.status === 'verified').length;
                 return (
                   <li key={n.id}>
-                    <Link href={`/dashboard/quality/${n.id}`} className="-mx-2 flex flex-wrap items-center gap-3 rounded-xl px-2 py-3 hover:bg-concrete-50">
-                      <span className="font-display w-36 shrink-0 font-bold text-accent-700">{n.nc_no}</span>
+                    <Link href={`/dashboard/quality/${n.id}`} className="-mx-2 flex flex-wrap items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface-hover">
+                      <span className="font-display w-36 shrink-0 font-bold text-link">{n.nc_no}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-graphite-900">{n.title}</span>
-                        <span className="block text-xs text-concrete-500">
+                        <span className="block font-semibold text-ink">{n.title}</span>
+                        <span className="block text-xs text-ink-soft">
                           {formatDate(locale, n.detected_at, 'short')} · {t(`quality.source.${n.source_type}` as MessageKey)} ·{' '}
                           {t('quality.actionsProgress', { done, total: n.corrective_actions.length })}
                         </span>

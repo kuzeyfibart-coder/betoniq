@@ -50,8 +50,8 @@ export function StepHeading({ step, title, description }: { step: number; title:
         {step}
       </span>
       <div>
-        <h2 className="text-lg font-bold text-graphite-900">{title}</h2>
-        {description ? <p className="mt-0.5 text-sm text-concrete-500">{description}</p> : null}
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
+        {description ? <p className="mt-0.5 text-sm text-ink-soft">{description}</p> : null}
       </div>
     </div>
   );

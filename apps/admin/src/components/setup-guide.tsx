@@ -25,7 +25,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   return (
     <div className="relative h-24 w-24 shrink-0">
       <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" strokeWidth="7" className="text-concrete-100" />
+        <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" strokeWidth="7" className="text-surface-alt" />
         <circle
           cx="40"
           cy="40"
@@ -39,9 +39,9 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display tabular text-2xl font-bold text-graphite-900">
+        <span className="font-display tabular text-2xl font-bold text-ink">
           {done}
-          <span className="text-base font-medium text-concrete-400">/{total}</span>
+          <span className="text-base font-medium text-ink-muted">/{total}</span>
         </span>
       </div>
     </div>
@@ -111,13 +111,13 @@ export async function SetupGuide() {
   if (complete) return null;
 
   return (
-    <section className="mb-8 rounded-2xl border border-concrete-200 bg-white p-6">
+    <section className="mb-8 rounded-2xl border border-line bg-surface p-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
         <div className="flex items-center gap-5 lg:w-72 lg:shrink-0">
           <ProgressRing done={done} total={steps.length} />
           <div>
-            <h2 className="text-lg font-bold text-graphite-900">{complete ? t('setup.titleDone') : t('setup.title')}</h2>
-            <p className="mt-1 text-sm text-concrete-500">
+            <h2 className="text-lg font-bold text-ink">{complete ? t('setup.titleDone') : t('setup.title')}</h2>
+            <p className="mt-1 text-sm text-ink-soft">
               {complete ? t('setup.introDone') : t('setup.intro')}
             </p>
           </div>
@@ -130,33 +130,33 @@ export async function SetupGuide() {
                   aria-hidden="true"
                   className={cx(
                     'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
-                    s.done ? 'bg-accent-500 text-graphite-950' : 'border-2 border-concrete-300',
+                    s.done ? 'bg-accent-500 text-graphite-950' : 'border-2 border-line',
                   )}
                 >
                   {s.done ? <Icons.check width={14} height={14} strokeWidth={3} /> : null}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cx('block text-sm font-semibold', s.done ? 'text-concrete-500 line-through decoration-concrete-300' : 'text-graphite-900')}>
+                  <span className={cx('block text-sm font-semibold', s.done ? 'text-ink-soft line-through decoration-concrete-300' : 'text-ink')}>
                     {t(s.title)}
                     <span className="sr-only">{s.done ? ` ${t('setup.done')}` : ''}</span>
                   </span>
-                  <span className="block text-xs text-concrete-500">
+                  <span className="block text-xs text-ink-soft">
                     {!s.done && !s.allowed ? t('setup.adminDoes') : t(s.hint)}
                   </span>
                 </span>
                 {!s.done && s.allowed ? (
-                  <Icons.arrowRight width={16} height={16} className="mt-1 shrink-0 text-concrete-400 transition-transform group-hover:translate-x-0.5 group-hover:text-accent-600" />
+                  <Icons.arrowRight width={16} height={16} className="mt-1 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-400" />
                 ) : null}
               </>
             );
             return (
               <li key={s.title}>
                 {!s.done && s.allowed ? (
-                  <Link href={s.href} className="lift group flex items-start gap-3 rounded-xl border border-concrete-200 p-3 hover:border-accent-500">
+                  <Link href={s.href} className="lift group flex items-start gap-3 rounded-xl border border-line p-3 hover:border-accent-500">
                     {content}
                   </Link>
                 ) : (
-                  <div className="flex items-start gap-3 rounded-xl border border-transparent bg-concrete-50 p-3">{content}</div>
+                  <div className="flex items-start gap-3 rounded-xl border border-transparent bg-surface-alt p-3">{content}</div>
                 )}
               </li>
             );

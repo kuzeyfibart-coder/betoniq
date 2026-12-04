@@ -54,7 +54,7 @@ async function PlantsContent() {
               text={canManage ? t('plants.emptyAdmin') : t('plants.emptyMember')}
             />
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {plants.map((p) => (
                 <PlantRow key={p.id} plant={p} canManage={canManage} />
               ))}

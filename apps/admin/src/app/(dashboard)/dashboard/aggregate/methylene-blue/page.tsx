@@ -37,7 +37,7 @@ async function MbContent({ searchParams }: { searchParams: Promise<{ a?: string 
           <Card className="mb-6">
             <EmptyState art={<SpecimensArt />} title={t('aggregate.noAggregatesTitle')} text={t('aggregate.noAggregatesText')} />
             <div className="mt-4 text-center">
-              <Link href="/dashboard/aggregate" className="font-semibold text-accent-700 hover:text-accent-600">
+              <Link href="/dashboard/aggregate" className="font-semibold text-link hover:text-accent-400">
                 {t('aggregate.goAddAggregate')}
               </Link>
             </div>
@@ -55,7 +55,7 @@ async function MbContent({ searchParams }: { searchParams: Promise<{ a?: string 
       <Card>
         <CardHeader title={t('aggregate.recentMb')} />
         {tests.length === 0 ? (
-          <p className="text-sm text-concrete-500">{t('aggregate.noTestsYet')}</p>
+          <p className="text-sm text-ink-soft">{t('aggregate.noTestsYet')}</p>
         ) : (
           <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />
         )}

@@ -14,12 +14,12 @@ export function LogoForm({ logoUrl, canEdit }: { logoUrl: string | null; canEdit
   const m = useMessage();
   return (
     <div className="space-y-3">
-      <div className="flex h-28 items-center justify-center rounded-md border border-dashed border-concrete-300 bg-concrete-50">
+      <div className="flex h-28 items-center justify-center rounded-md border border-dashed border-line bg-surface-alt">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
           <img src={logoUrl} alt={t('settings.logoAlt')} className="max-h-24 max-w-[80%] object-contain" />
         ) : (
-          <span className="text-sm text-concrete-500">{t('settings.noLogo')}</span>
+          <span className="text-sm text-ink-soft">{t('settings.noLogo')}</span>
         )}
       </div>
       {canEdit ? (
@@ -32,7 +32,7 @@ export function LogoForm({ logoUrl, canEdit }: { logoUrl: string | null; canEdit
               name="logo"
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              className="block w-full text-sm text-graphite-700 file:mr-3 file:rounded-md file:border-0 file:bg-concrete-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-concrete-200"
+              className="block w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-surface-hover"
             />
           </Field>
           <SubmitButton variant="secondary" pendingLabel={t('settings.uploading')}>
@@ -40,7 +40,7 @@ export function LogoForm({ logoUrl, canEdit }: { logoUrl: string | null; canEdit
           </SubmitButton>
         </form>
       ) : null}
-      <p className="text-xs leading-5 text-concrete-500">
+      <p className="text-xs leading-5 text-ink-soft">
         {t('settings.logoPrivacy')}
       </p>
     </div>
@@ -54,7 +54,7 @@ export function CloseCompanyForm({ companyName }: { companyName: string }) {
   const m = useMessage();
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-graphite-700">
+      <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
         <li>{t('settings.closeEffect1')}</li>
         <li>{t('settings.closeEffect2')}</li>
         <li>

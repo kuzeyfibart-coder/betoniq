@@ -26,11 +26,11 @@ export async function Topbar() {
       <div className="flex min-w-0 items-center gap-3">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
-          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-concrete-200 object-contain" />
+          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-line object-contain" />
         ) : null}
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-graphite-900">{name}</p>
-          <p className="truncate text-xs text-concrete-500">
+          <p className="truncate text-sm font-semibold text-ink">{name}</p>
+          <p className="truncate text-xs text-ink-soft">
             {t(`roles.${company.role}`)}
             <span className="hidden sm:inline">, {companyTypeLabel(company.company_type, locale).toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')}</span>
           </p>
@@ -38,7 +38,7 @@ export async function Topbar() {
         {companies.length > 1 ? (
           <Link
             href="/select-company"
-            className="press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-concrete-300 px-2.5 py-1.5 text-xs font-medium text-graphite-700 hover:bg-concrete-100"
+            className="press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-soft hover:bg-surface-hover"
           >
             <Icons.swap width={14} height={14} />
             {t('nav.switchCompany')}
@@ -48,13 +48,13 @@ export async function Topbar() {
       <div className="flex shrink-0 items-center gap-3">
         <LocaleSwitcher />
         <Link href="/dashboard/profile" className="hidden text-right sm:block">
-          <span className="block max-w-48 truncate text-xs text-concrete-500">{fullName ? user.email : t('common.session')}</span>
-          <span className="block max-w-48 truncate text-sm font-medium text-graphite-800">{fullName ?? user.email}</span>
+          <span className="block max-w-48 truncate text-xs text-ink-soft">{fullName ? user.email : t('common.session')}</span>
+          <span className="block max-w-48 truncate text-sm font-medium text-ink">{fullName ?? user.email}</span>
         </Link>
         <form action={signOutAction}>
           <button
             type="submit"
-            className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-graphite-700 hover:bg-concrete-100"
+            className="press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-soft hover:bg-surface-hover"
           >
             <Icons.logout width={18} height={18} />
             <span className="hidden md:inline">{t('common.signOut')}</span>

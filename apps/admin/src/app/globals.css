@@ -35,17 +35,36 @@
   --color-cyan-500: #21c4c4;
   --color-cyan-300: #7fe3e3;
 
+  /* Mobil uygulamayla ayni koyu palet (packages/shared/src/theme.ts > semantic). */
+  --color-page: #14262e;
+  --color-surface: #1e3641;
+  --color-surface-alt: #27444f;
+  --color-surface-hover: #304c5a;
+  --color-line: #3d5e6b;
+  --color-ink: #eecd8a;
+  --color-ink-soft: #86bdb9;
+  --color-ink-muted: #6e9a9a;
+  --color-link: #2fd3ca;
+  --color-highlight: #e6d787;
+  --color-accent-soft: #0f4a4a;
+  --color-danger: #f87171;
+  --color-danger-soft: #3a1a22;
+  --color-success: #4ade80;
+  --color-success-soft: #12352a;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2e12;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--color-concrete-100);
-  color: var(--color-graphite-900);
+  background: var(--color-page);
+  color: var(--color-ink);
 }
 
 /* Subtle concrete texture for brand surfaces */
@@ -136,25 +155,43 @@ h1, h2, h3, .font-display {
   }
 }
 
-/* Auth screens: the form sits on light, clear glass over the photograph,
-   so the picture stays recognisable behind it. Text stays dark. */
+/* Auth screens: the form sits on dark, clear glass over the photograph (same as the
+   mobile sign-in cards), so the picture stays recognisable behind it. */
 .auth-glass :is(input, textarea, select) {
-  background-color: rgb(255 255 255 / 0.5);
-  border-color: rgb(255 255 255 / 0.7);
+  background-color: rgb(20 38 46 / 0.55);
+  border-color: rgb(255 255 255 / 0.18);
   backdrop-filter: blur(2px);
 }
 .auth-glass :is(input, textarea, select):focus {
-  background-color: rgb(255 255 255 / 0.85);
+  background-color: rgb(20 38 46 / 0.85);
 }
 .auth-glass :is(input, textarea)::placeholder {
-  color: rgb(27 58 92 / 0.6);
+  color: var(--color-ink-muted);
 }
-.auth-glass :not(input, textarea, select):is(.text-concrete-500, .text-concrete-400) {
-  color: var(--color-graphite-700);
+
+/* Kagit gibi kalmasi gereken alanlar (yazdirilan rapor ve onizlemesi): palet acik degerlere doner. */
+.paper {
+  color-scheme: light;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f9fb;
+  --color-surface-hover: #eef4f8;
+  --color-line: #dbe5ec;
+  --color-ink: #0d1b2a;
+  --color-ink-soft: #5f7487;
+  --color-ink-muted: #8aa0b4;
+  --color-link: #0f7c80;
+  --color-accent-soft: #e1f4f6;
+  --color-danger: #b42323;
+  --color-danger-soft: #fdeaea;
+  --color-success: #17834f;
+  --color-success-soft: #e3f6ec;
+  --color-warning: #92600a;
+  --color-warning-soft: #fdf3dc;
 }
-.auth-glass :is(.text-accent-600, .text-accent-700) {
-  color: var(--color-accent-700);
-}
-.auth-glass :is(.border-concrete-200, .border-concrete-300):not(input, textarea, select) {
-  border-color: rgb(255 255 255 / 0.55);
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #0d1b2a;
+  }
 }

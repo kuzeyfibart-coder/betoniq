@@ -51,25 +51,25 @@ async function LabContent() {
     <Card>
       <CardHeader title={title} action={<Badge tone={tone}>{items.length}</Badge>} />
       {items.length === 0 ? (
-        <p className="text-sm text-concrete-500">{empty}</p>
+        <p className="text-sm text-ink-soft">{empty}</p>
       ) : (
-        <ul className="divide-y divide-concrete-200">
+        <ul className="divide-y divide-line">
           {items.map((g) => (
             <li key={g.key} className="flex flex-wrap items-center gap-4 py-3">
               <span
                 className={cx(
                   'flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl font-display font-bold',
-                  tone === 'danger' ? 'bg-red-50 text-red-700' : tone === 'warning' ? 'bg-amber-50 text-amber-800' : 'bg-graphite-900 text-accent-400',
+                  tone === 'danger' ? 'bg-danger-soft text-danger' : tone === 'warning' ? 'bg-warning-soft text-warning' : 'bg-graphite-900 text-accent-400',
                 )}
               >
                 <span className="text-lg leading-none">{g.age}</span>
                 <span className="text-[10px] font-medium">{t('samples.dayShort')}</span>
               </span>
               <span className="min-w-0 flex-1">
-                <Link href={`/dashboard/samples/${g.sampleId}`} className="font-display font-bold text-graphite-900 hover:text-accent-700">
+                <Link href={`/dashboard/samples/${g.sampleId}`} className="font-display font-bold text-ink hover:text-accent-400">
                   {g.sampleNo}
                 </Link>
-                <span className="block text-sm text-concrete-500">
+                <span className="block text-sm text-ink-soft">
                   {formatDate(locale, `${g.due}T12:00:00Z`, 'short')} · {t('samples.specimensCount', { count: g.count })}
                   {g.label ? ` · ${g.label}` : ''}
                 </span>

@@ -92,24 +92,24 @@ async function PermissionsCard() {
           const mine = g.items.filter((p) => permissions.has(p));
           return (
             <div key={g.title}>
-              <p className="text-xs font-medium text-concrete-400">{t(g.title)}</p>
+              <p className="text-xs font-medium text-ink-muted">{t(g.title)}</p>
               {mine.length > 0 ? (
                 <ul className="mt-1.5 flex flex-wrap gap-1.5">
                   {mine.map((p) => (
-                    <li key={p} className="inline-flex items-center gap-1 rounded-full bg-accent-100 px-2.5 py-1 text-xs font-medium text-accent-700">
+                    <li key={p} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-link">
                       <Icons.check width={12} height={12} strokeWidth={3} />
                       {t(`permissions.${p}`)}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1 text-xs text-concrete-400">{t('dashboard.noPermissionInGroup')}</p>
+                <p className="mt-1 text-xs text-ink-muted">{t('dashboard.noPermissionInGroup')}</p>
               )}
             </div>
           );
         })}
       </div>
-      <p className="mt-5 border-t border-concrete-200 pt-3 text-xs text-concrete-500">{t('dashboard.permissionsNote')}</p>
+      <p className="mt-5 border-t border-line pt-3 text-xs text-ink-soft">{t('dashboard.permissionsNote')}</p>
     </Card>
   );
 }
@@ -126,7 +126,7 @@ export default async function DashboardPage() {
         <SetupGuide />
       </Suspense>
 
-      <h2 className="mb-4 text-xl font-bold text-graphite-900">{t('today.title')}</h2>
+      <h2 className="mb-4 text-xl font-bold text-ink">{t('today.title')}</h2>
       <Suspense fallback={<TodayPanelSkeleton />}>
         <TodayPanel />
       </Suspense>
@@ -137,7 +137,7 @@ export default async function DashboardPage() {
             <PermissionsCard />
           </Suspense>
         </div>
-        <div className="rounded-xl border border-dashed border-concrete-300 bg-concrete-50 p-4 text-sm text-concrete-500">
+        <div className="rounded-xl border border-dashed border-line bg-surface-alt p-4 text-sm text-ink-soft">
           {t('dashboard.ebisNoteStart')} <strong>{t('dashboard.ebisNoteStrong')}</strong> {t('dashboard.ebisNoteEnd')}
         </div>
       </div>

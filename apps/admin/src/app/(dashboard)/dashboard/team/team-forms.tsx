@@ -19,7 +19,7 @@ import { initialFormState, type FormState } from '@/lib/form-state';
 type PlantOption = { id: string; name: string; code: string };
 
 const selectClass =
-  'block h-10 w-full rounded-lg border border-concrete-300 bg-white px-3 text-sm text-graphite-900 shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
+  'block h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
 
 function Feedback({ state }: { state: FormState }) {
   if (state.status === 'error' && state.message) return <Alert tone="error">{state.message}</Alert>;
@@ -34,7 +34,7 @@ function PlantChecklist({ plants, selected }: { plants: PlantOption[]; selected:
       {plants.map((p) => (
         <label
           key={p.id}
-          className="flex cursor-pointer items-center gap-2 rounded-md border border-concrete-300 bg-white px-3 py-1.5 text-sm has-[:checked]:border-accent-500 has-[:checked]:bg-accent-100"
+          className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-sm has-[:checked]:border-accent-500 has-[:checked]:bg-accent-soft"
         >
           <input type="checkbox" name="plant_ids" value={p.id} defaultChecked={selected.includes(p.id)} className="accent-accent-500" />
           {p.name}
@@ -66,9 +66,9 @@ export function InviteForm({ plants }: { plants: PlantOption[] }) {
       </Field>
       {plants.length > 1 ? (
         <div className="space-y-1.5">
-          <p className="text-sm font-medium text-graphite-800">{t('team.plantRestrictionOptional')}</p>
+          <p className="text-sm font-medium text-ink">{t('team.plantRestrictionOptional')}</p>
           <PlantChecklist plants={plants} selected={[]} />
-          <p className="text-xs text-concrete-500">{t('team.plantRestrictionHint')}</p>
+          <p className="text-xs text-ink-soft">{t('team.plantRestrictionHint')}</p>
         </div>
       ) : null}
       <SubmitButton className="w-full" pendingLabel={t('team.sendingInvite')}>
@@ -110,39 +110,39 @@ export function MemberRow({
         <Avatar name={member.full_name || member.email || '?'} muted={member.status === 'disabled'} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className={cx('font-semibold', member.status === 'disabled' ? 'text-concrete-500' : 'text-graphite-900')}>
+            <p className={cx('font-semibold', member.status === 'disabled' ? 'text-ink-soft' : 'text-ink')}>
               {member.full_name || member.email || t('team.unnamed')}
-              {isSelf ? <span className="ml-1.5 text-xs font-normal text-concrete-500">({t('common.you')})</span> : null}
+              {isSelf ? <span className="ml-1.5 text-xs font-normal text-ink-soft">({t('common.you')})</span> : null}
             </p>
             <Badge tone={member.status === 'active' ? 'success' : member.status === 'invited' ? 'warning' : 'neutral'}>
               {t(`memberStatus.${member.status as 'invited' | 'active' | 'disabled'}`)}
             </Badge>
           </div>
-          <p className="mt-0.5 truncate text-sm text-concrete-500">{member.email ?? '—'}</p>
+          <p className="mt-0.5 truncate text-sm text-ink-soft">{member.email ?? '—'}</p>
           <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-concrete-400">{t('team.role')}</dt>
-              <dd className="font-medium text-graphite-800">
+              <dt className="text-xs text-ink-muted">{t('team.role')}</dt>
+              <dd className="font-medium text-ink">
                 {t(`roles.${member.role}`)}
-                {member.job_title ? <span className="block text-xs font-normal text-concrete-500">{member.job_title}</span> : null}
+                {member.job_title ? <span className="block text-xs font-normal text-ink-soft">{member.job_title}</span> : null}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-concrete-400">{t('team.plantAccess')}</dt>
-              <dd className="font-medium text-graphite-800">{restricted ? plantNames.join(', ') : t('team.allPlants')}</dd>
+              <dt className="text-xs text-ink-muted">{t('team.plantAccess')}</dt>
+              <dd className="font-medium text-ink">{restricted ? plantNames.join(', ') : t('team.allPlants')}</dd>
             </div>
             <div>
-              <dt className="text-xs text-concrete-400">
+              <dt className="text-xs text-ink-muted">
                 {member.status === 'invited' ? t('team.inviteDeadline') : member.status === 'disabled' ? t('team.disabledOn') : t('team.lastSignIn')}
               </dt>
-              <dd className="tabular font-medium text-graphite-800">
+              <dd className="tabular font-medium text-ink">
                 {member.status === 'invited'
                   ? fmtDate(member.invitation_expires_at)
                   : member.status === 'disabled'
                     ? fmtDate(member.disabled_at)
                     : fmtDate(member.last_sign_in_at)}
                 {member.status === 'disabled' && member.disabled_reason ? (
-                  <span className="block text-xs font-normal text-concrete-500">{member.disabled_reason}</span>
+                  <span className="block text-xs font-normal text-ink-soft">{member.disabled_reason}</span>
                 ) : null}
               </dd>
             </div>
@@ -151,8 +151,8 @@ export function MemberRow({
       </div>
 
       {editable ? (
-        <details className="group mt-4 ml-14 rounded-xl border border-concrete-200 bg-concrete-50 px-4 py-2.5 [&[open]]:pb-4">
-          <summary className="cursor-pointer list-none text-sm font-semibold text-accent-700 marker:hidden hover:text-accent-600">
+        <details className="group mt-4 ml-14 rounded-xl border border-line bg-surface-alt px-4 py-2.5 [&[open]]:pb-4">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-link marker:hidden hover:text-accent-400">
             <span className="group-open:hidden">{t('team.manage')}</span>
             <span className="hidden group-open:inline">{t('common.close')}</span>
           </summary>
@@ -161,7 +161,7 @@ export function MemberRow({
               <form action={roleAction} className="space-y-2">
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={roleState} />
-                <label htmlFor={`role-${member.membership_id}`} className="block text-sm font-medium text-graphite-800">
+                <label htmlFor={`role-${member.membership_id}`} className="block text-sm font-medium text-ink">
                   {t('team.role')}
                 </label>
                 <div className="flex gap-2">
@@ -183,9 +183,9 @@ export function MemberRow({
               <form action={plantAction} className="space-y-2">
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={plantState} />
-                <p className="text-sm font-medium text-graphite-800">{t('team.plantRestriction')}</p>
+                <p className="text-sm font-medium text-ink">{t('team.plantRestriction')}</p>
                 <PlantChecklist plants={plants} selected={member.plant_ids} />
-                <p className="text-xs text-concrete-500">{t('team.plantRestrictionHint')}</p>
+                <p className="text-xs text-ink-soft">{t('team.plantRestrictionHint')}</p>
                 <SubmitButton variant="secondary" pendingLabel="…">
                   {t('team.savePlants')}
                 </SubmitButton>
@@ -211,7 +211,7 @@ export function MemberRow({
                 </SubmitButton>
               </form>
             ) : (
-              <form action={disableAction} className="space-y-2 border-t border-concrete-200 pt-4">
+              <form action={disableAction} className="space-y-2 border-t border-line pt-4">
                 <input type="hidden" name="membership_id" value={member.membership_id} />
                 <Feedback state={disableState} />
                 <Field

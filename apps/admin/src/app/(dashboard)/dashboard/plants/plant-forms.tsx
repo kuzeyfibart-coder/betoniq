@@ -83,20 +83,20 @@ export function PlantRow({ plant, canManage }: { plant: PlantView; canManage: bo
             aria-hidden="true"
             className={cx(
               'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
-              plant.is_active ? 'bg-graphite-900 text-accent-400' : 'bg-concrete-100 text-concrete-400',
+              plant.is_active ? 'bg-graphite-900 text-accent-400' : 'bg-surface-alt text-ink-muted',
             )}
           >
             <Icons.plant />
           </span>
           <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-2 font-semibold text-graphite-900">
+            <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
               {plant.name}
-              <span className="font-display rounded-md bg-concrete-100 px-2 py-0.5 text-xs font-bold tracking-wide text-graphite-700">
+              <span className="font-display rounded-md bg-surface-alt px-2 py-0.5 text-xs font-bold tracking-wide text-ink-soft">
                 {plant.code}
               </span>
               {!plant.is_active ? <Badge tone="neutral">{t('plants.archived')}</Badge> : null}
             </p>
-            <p className="mt-0.5 text-sm text-concrete-500">{location || t('plants.noLocation')}</p>
+            <p className="mt-0.5 text-sm text-ink-soft">{location || t('plants.noLocation')}</p>
           </div>
         </div>
         {canManage ? (
@@ -115,8 +115,8 @@ export function PlantRow({ plant, canManage }: { plant: PlantView; canManage: bo
         </div>
       ) : null}
       {canManage ? (
-        <details className="group mt-4 ml-15 rounded-xl border border-concrete-200 bg-concrete-50 px-4 py-2.5 [&[open]]:pb-4">
-          <summary className="cursor-pointer list-none text-sm font-semibold text-accent-700 marker:hidden hover:text-accent-600">
+        <details className="group mt-4 ml-15 rounded-xl border border-line bg-surface-alt px-4 py-2.5 [&[open]]:pb-4">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-link marker:hidden hover:text-accent-400">
             <span className="group-open:hidden">{t('plants.edit')}</span>
             <span className="hidden group-open:inline">{t('common.close')}</span>
           </summary>

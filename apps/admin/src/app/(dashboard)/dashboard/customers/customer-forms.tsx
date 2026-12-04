@@ -51,7 +51,7 @@ export function NewSiteForm({ customerId }: { customerId: string }) {
   const m = useMessage();
   const e = state.fieldErrors ?? {};
   return (
-    <form ref={ref} onSubmit={keepValuesOnSubmit(action)} className="mt-3 space-y-2 rounded-xl border border-dashed border-concrete-300 p-3" noValidate autoComplete="off">
+    <form ref={ref} onSubmit={keepValuesOnSubmit(action)} className="mt-3 space-y-2 rounded-xl border border-dashed border-line p-3" noValidate autoComplete="off">
       {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'error'}>{state.message}</Alert> : null}
       <input type="hidden" name="customer_id" value={customerId} />
       <div className="grid gap-2 sm:grid-cols-3">

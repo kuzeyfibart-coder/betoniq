@@ -27,11 +27,11 @@ async function DeviceContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/dashboard/laboratory/equipment" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-accent-700 hover:text-accent-600">
+      <Link href="/dashboard/laboratory/equipment" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-link hover:text-accent-400">
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('equipment.back')}
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-2xl font-bold text-graphite-900">{d.name}</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{d.name}</h1>
         <Badge tone={CAL_TONE[d.cal]}>{t(`equipment.cal.${d.cal}` as MessageKey)}</Badge>
         {d.status !== 'active' ? <Badge tone="neutral">{t(`equipment.status.${d.status}` as MessageKey)}</Badge> : null}
       </div>
@@ -52,29 +52,29 @@ async function DeviceContent({ params }: { params: Promise<{ id: string }> }) {
                 ] as [MessageKey, string | number | null][]
               ).map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-xs text-concrete-500">{t(label)}</dt>
-                  <dd className="font-semibold text-graphite-900">{value ?? '—'}</dd>
+                  <dt className="text-xs text-ink-soft">{t(label)}</dt>
+                  <dd className="font-semibold text-ink">{value ?? '—'}</dd>
                 </div>
               ))}
             </dl>
-            {d.notes ? <p className="mt-4 text-sm text-concrete-600">{d.notes}</p> : null}
+            {d.notes ? <p className="mt-4 text-sm text-ink-soft">{d.notes}</p> : null}
           </Card>
           <Card>
             <CardHeader title={t('equipment.history')} />
             {calibrations.length === 0 ? (
-              <p className="text-sm text-concrete-500">{t('equipment.noHistory')}</p>
+              <p className="text-sm text-ink-soft">{t('equipment.noHistory')}</p>
             ) : (
-              <ul className="divide-y divide-concrete-200">
+              <ul className="divide-y divide-line">
                 {calibrations.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-4 py-3">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-graphite-900">
+                      <span className="block font-semibold text-ink">
                         {formatDate(locale, `${c.calibrated_on}T12:00:00Z`, 'short')} → {formatDate(locale, `${c.due_on}T12:00:00Z`, 'short')}
                       </span>
-                      <span className="block text-sm text-concrete-500">
+                      <span className="block text-sm text-ink-soft">
                         {[c.certificate_no, c.provider].filter(Boolean).join(' · ') || '—'}
                       </span>
-                      {c.notes ? <span className="block text-sm text-concrete-500">{c.notes}</span> : null}
+                      {c.notes ? <span className="block text-sm text-ink-soft">{c.notes}</span> : null}
                     </span>
                     <Badge tone={c.result === 'fail' ? 'danger' : c.result === 'adjusted' ? 'warning' : 'success'}>
                       {t(`equipment.resultName.${c.result}` as MessageKey)}

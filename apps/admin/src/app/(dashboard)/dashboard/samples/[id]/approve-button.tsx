@@ -16,7 +16,7 @@ export function ApproveButton({ id }: { id: string }) {
       <SubmitButton variant="dark" pendingLabel="…">
         {t('samples.approve')}
       </SubmitButton>
-      {state.status === 'error' ? <span className="text-xs text-red-600">{state.message}</span> : null}
+      {state.status === 'error' ? <span className="text-xs text-danger">{state.message}</span> : null}
     </form>
   );
 }

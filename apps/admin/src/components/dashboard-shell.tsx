@@ -20,7 +20,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label={t('nav.mainMenu')} className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
       {sections.map((section) => (
         <div key={section.title}>
-          <p className="px-3 pb-2 text-xs font-medium text-concrete-400">{t(section.title)}</p>
+          <p className="px-3 pb-2 text-xs font-medium text-ink-muted">{t(section.title)}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = Icons[item.icon];
@@ -77,7 +77,7 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
             <BrandMark inverted />
           </div>
           <SidebarNav />
-          <p className="px-6 py-4 text-[11px] text-concrete-500">{t('common.appTagline')}</p>
+          <p className="px-6 py-4 text-[11px] text-ink-soft">{t('common.appTagline')}</p>
         </SidebarFrame>
       </aside>
 
@@ -104,11 +104,11 @@ export function DashboardShell({ topbar, children }: { topbar: ReactNode; childr
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-concrete-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
             aria-label={t('nav.openMenu')}
-            className="rounded-md p-2 text-graphite-700 hover:bg-concrete-100 lg:hidden"
+            className="rounded-md p-2 text-ink-soft hover:bg-surface-hover lg:hidden"
             onClick={() => setOpen(true)}
           >
             <Icons.menu />

@@ -1,4 +1,4 @@
-﻿import { effectiveMbMax, referenceEnvelope, type SieveResult } from '@betoniq/calculations';
+import { effectiveMbMax, referenceEnvelope, type SieveResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -46,7 +46,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
 
   return (
     <>
-      <Link href="/dashboard/aggregate" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+      <Link href="/dashboard/aggregate" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink">
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('aggregate.backToList')}
       </Link>
       <PageBand
@@ -93,7 +93,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
                 }))}
               />
             ) : (
-              <p className="text-sm text-concrete-500">{t('aggregate.noSieveYet')}</p>
+              <p className="text-sm text-ink-soft">{t('aggregate.noSieveYet')}</p>
             )}
           </Card>
           <Card>
@@ -112,13 +112,13 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
                 }))}
               />
             ) : (
-              <p className="text-sm text-concrete-500">{t('aggregate.noMbYet')}</p>
+              <p className="text-sm text-ink-soft">{t('aggregate.noMbYet')}</p>
             )}
           </Card>
           <Card>
             <CardHeader title={t('aggregate.allTests')} />
             {tests.length === 0 ? (
-              <p className="text-sm text-concrete-500">{t('aggregate.noTestsYet')}</p>
+              <p className="text-sm text-ink-soft">{t('aggregate.noTestsYet')}</p>
             ) : (
               <TestList tests={tests.map(toClientTest)} canWrite={canWrite} showAggregate={false} />
             )}

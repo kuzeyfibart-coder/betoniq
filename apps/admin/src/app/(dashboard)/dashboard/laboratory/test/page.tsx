@@ -37,7 +37,7 @@ async function TestContent({ searchParams }: { searchParams: Promise<{ sample?: 
 
   return (
     <>
-      <Link href={`/dashboard/samples/${data.sample.id}`} className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+      <Link href={`/dashboard/samples/${data.sample.id}`} className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink">
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {data.sample.sample_no}
       </Link>
       <PageHeader

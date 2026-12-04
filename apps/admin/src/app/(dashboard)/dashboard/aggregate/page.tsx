@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const DAY = 86_400_000;
 
 function ResultChip({ test, locale, t }: { test: TestView | undefined; locale: 'tr' | 'en'; t: Awaited<ReturnType<typeof getT>> }) {
-  if (!test || !test.calc) return <span className="text-xs text-concrete-400">—</span>;
+  if (!test || !test.calc) return <span className="text-xs text-ink-muted">—</span>;
   const value =
     test.code === 'AGG_SIEVE'
       ? `${t('aggregate.fines')} %${formatNumber((test.calc as { finesPct: number }).finesPct, locale)}`
@@ -29,7 +29,7 @@ function ResultChip({ test, locale, t }: { test: TestView | undefined; locale: '
   return (
     <span className="flex flex-col items-start gap-1">
       <Badge tone={tone}>{value}</Badge>
-      <span className="text-[11px] text-concrete-400">{formatDate(locale, test.tested_at, 'short')}</span>
+      <span className="text-[11px] text-ink-muted">{formatDate(locale, test.tested_at, 'short')}</span>
     </span>
   );
 }
@@ -85,43 +85,43 @@ async function AggregatesContent() {
           {aggregates.length === 0 ? (
             <EmptyState art={<SpecimensArt />} title={t('aggregate.emptyTitle')} text={canWrite ? t('aggregate.emptyWriter') : t('aggregate.emptyReader')} />
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {aggregates.map((a) => {
                 const fraction = fractionLabel(a.size_fraction);
                 const late = overdue(a);
                 return (
                   <li key={a.id}>
-                    <Link href={`/dashboard/aggregate/${a.id}`} className="lift -mx-2 flex flex-wrap items-center gap-4 rounded-xl px-2 py-4 hover:bg-concrete-50">
+                    <Link href={`/dashboard/aggregate/${a.id}`} className="lift -mx-2 flex flex-wrap items-center gap-4 rounded-xl px-2 py-4 hover:bg-surface-hover">
                       <span
                         aria-hidden="true"
                         className={cx(
                           'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
-                          a.is_active ? 'bg-graphite-900 text-accent-400' : 'bg-concrete-100 text-concrete-400',
+                          a.is_active ? 'bg-graphite-900 text-accent-400' : 'bg-surface-alt text-ink-muted',
                         )}
                       >
                         <Icons.aggregate />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2 font-semibold text-graphite-900">
+                        <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
                           {a.name}
                           {fraction ? (
-                            <span className="font-display rounded-md bg-concrete-100 px-2 py-0.5 text-xs font-bold text-graphite-700">{fraction}</span>
+                            <span className="font-display rounded-md bg-surface-alt px-2 py-0.5 text-xs font-bold text-ink-soft">{fraction}</span>
                           ) : null}
                           {!a.is_active ? <Badge tone="neutral">{t('aggregate.archived')}</Badge> : null}
                           {late ? <Badge tone="warning">{t('aggregate.overdue')}</Badge> : null}
                         </span>
-                        <span className="mt-0.5 block text-sm text-concrete-500">
+                        <span className="mt-0.5 block text-sm text-ink-soft">
                           {t(`aggregate.types.${a.material_type}` as MessageKey)}
                           {a.supplier_name ? ` · ${a.supplier_name}` : ''}
                         </span>
                       </span>
                       <span className="flex gap-6">
                         <span>
-                          <span className="mb-1 block text-[11px] text-concrete-400">{t('aggregate.nav.sieve')}</span>
+                          <span className="mb-1 block text-[11px] text-ink-muted">{t('aggregate.nav.sieve')}</span>
                           <ResultChip test={last(a.id, 'AGG_SIEVE')} locale={locale} t={t} />
                         </span>
                         <span>
-                          <span className="mb-1 block text-[11px] text-concrete-400">{t('aggregate.nav.mb')}</span>
+                          <span className="mb-1 block text-[11px] text-ink-muted">{t('aggregate.nav.mb')}</span>
                           <ResultChip test={last(a.id, 'AGG_METHYLENE_BLUE')} locale={locale} t={t} />
                         </span>
                       </span>

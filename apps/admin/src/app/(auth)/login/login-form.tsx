@@ -44,13 +44,13 @@ export function LoginForm() {
         {t('auth.loginButton')}
       </SubmitButton>
       <p className="text-center text-sm">
-        <Link href="/forgot-password" className="font-medium text-accent-600 hover:underline">
+        <Link href="/forgot-password" className="font-medium text-link hover:underline">
           {t('auth.forgotLink')}
         </Link>
       </p>
-      <p className="border-t border-concrete-200 pt-4 text-center text-sm text-concrete-500">
+      <p className="border-t border-line pt-4 text-center text-sm text-ink-soft">
         {t('auth.noAccount')}{' '}
-        <Link href="/kayit" className="font-medium text-accent-600 hover:underline">
+        <Link href="/kayit" className="font-medium text-link hover:underline">
           {t('auth.tryFree')}
         </Link>
       </p>

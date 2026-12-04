@@ -80,24 +80,24 @@ export function GradingChart({
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="h-auto w-full">
         {[0, 20, 40, 60, 80, 100].map((p) => (
           <g key={p}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(p)} y2={y(p)} className="stroke-concrete-200" strokeWidth={1} />
-            <text x={PAD.left - 8} y={y(p) + 4} textAnchor="end" className="fill-concrete-500 text-[11px]">
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(p)} y2={y(p)} className="stroke-line" strokeWidth={1} />
+            <text x={PAD.left - 8} y={y(p) + 4} textAnchor="end" className="fill-ink-soft text-[11px]">
               {p}
             </text>
           </g>
         ))}
         {sizes.map((s) => (
           <g key={s}>
-            <line x1={x(s)} x2={x(s)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-concrete-200" strokeWidth={1} strokeDasharray="2 3" />
-            <text x={x(s)} y={H - PAD.bottom + 16} textAnchor="middle" className="fill-concrete-500 text-[10px]">
+            <line x1={x(s)} x2={x(s)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-line" strokeWidth={1} strokeDasharray="2 3" />
+            <text x={x(s)} y={H - PAD.bottom + 16} textAnchor="middle" className="fill-ink-soft text-[10px]">
               {formatSize(s, locale)}
             </text>
           </g>
         ))}
-        <text x={(W + PAD.left) / 2} y={H - 4} textAnchor="middle" className="fill-concrete-400 text-[10px]">
+        <text x={(W + PAD.left) / 2} y={H - 4} textAnchor="middle" className="fill-ink-muted text-[10px]">
           mm
         </text>
-        <text x={12} y={PAD.top + 4} className="fill-concrete-400 text-[10px]">
+        <text x={12} y={PAD.top + 4} className="fill-ink-muted text-[10px]">
           %
         </text>
 
@@ -143,7 +143,7 @@ export function GradingChart({
         })}
       </svg>
       {legend ? (
-        <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-concrete-600">
+        <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-ink-soft">
           <span className="flex items-center gap-1.5">
             <span className="h-0.5 w-5 rounded bg-accent-500" aria-hidden="true" /> {legend.latest}
           </span>
@@ -194,13 +194,13 @@ export function TrendChart({
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="h-auto w-full">
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-concrete-200" />
-            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="fill-concrete-500 text-[11px]">
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" />
+            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-soft text-[11px]">
               {formatNumber(v, locale, 1)}
             </text>
           </g>
         ))}
-        <text x={12} y={PAD.top + 4} className="fill-concrete-400 text-[10px]">
+        <text x={12} y={PAD.top + 4} className="fill-ink-muted text-[10px]">
           {unit}
         </text>
         {limit !== null ? (
@@ -219,7 +219,7 @@ export function TrendChart({
               <title>{`${p.label}: ${formatNumber(p.value, locale, 2)} ${unit}`}</title>
             </circle>
             {points.length <= 12 || i % Math.ceil(points.length / 12) === 0 ? (
-              <text x={x(i)} y={H - PAD.bottom + 16} textAnchor="middle" className="fill-concrete-500 text-[10px]">
+              <text x={x(i)} y={H - PAD.bottom + 16} textAnchor="middle" className="fill-ink-soft text-[10px]">
                 {p.label}
               </text>
             ) : null}

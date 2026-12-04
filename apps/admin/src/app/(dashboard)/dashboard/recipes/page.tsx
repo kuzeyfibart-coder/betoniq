@@ -34,19 +34,19 @@ async function RecipesContent() {
         <Card className="xl:col-span-3">
           <CardHeader title={t('production.recipeList')} />
           {recipes.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('production.noRecipes')}</p>
+            <p className="text-sm text-ink-soft">{t('production.noRecipes')}</p>
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {recipes.map((r) => (
                 <li key={r.id} className="py-4">
                   <details className="group">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 marker:hidden">
-                      <span className="font-display w-28 font-bold text-accent-700">{r.code}</span>
+                      <span className="font-display w-28 font-bold text-link">{r.code}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-graphite-900">
+                        <span className="block font-semibold text-ink">
                           {r.concrete_class} {r.consistency_class ?? ''} {r.name ? `· ${r.name}` : ''}
                         </span>
-                        <span className="block text-xs text-concrete-500">
+                        <span className="block text-xs text-ink-soft">
                           {[
                             r.cement_kg != null ? `${t('production.f.cement')} ${formatNumber(r.cement_kg, locale, 0)} kg` : null,
                             r.water_kg != null ? `${t('production.f.water')} ${formatNumber(r.water_kg, locale, 0)} kg` : null,
@@ -60,7 +60,7 @@ async function RecipesContent() {
                     </summary>
                     <div className="mt-3 space-y-3">
                       {r.aggregates.length ? (
-                        <ul className="text-sm text-graphite-700">
+                        <ul className="text-sm text-ink-soft">
                           {r.aggregates.map((a) => (
                             <li key={a.aggregate_id}>
                               {nameOf.get(a.aggregate_id) ?? '—'}: {formatNumber(a.kg, locale, 0)} kg

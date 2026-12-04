@@ -41,7 +41,7 @@ async function SieveContent({ searchParams }: { searchParams: Promise<{ a?: stri
               text={t('aggregate.noAggregatesText')}
             />
             <div className="mt-4 text-center">
-              <Link href="/dashboard/aggregate" className="font-semibold text-accent-700 hover:text-accent-600">
+              <Link href="/dashboard/aggregate" className="font-semibold text-link hover:text-accent-400">
                 {t('aggregate.goAddAggregate')}
               </Link>
             </div>
@@ -59,7 +59,7 @@ async function SieveContent({ searchParams }: { searchParams: Promise<{ a?: stri
       <Card>
         <CardHeader title={t('aggregate.recentSieve')} />
         {tests.length === 0 ? (
-          <p className="text-sm text-concrete-500">{t('aggregate.noTestsYet')}</p>
+          <p className="text-sm text-ink-soft">{t('aggregate.noTestsYet')}</p>
         ) : (
           <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />
         )}

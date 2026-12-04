@@ -68,12 +68,12 @@ async function FieldContent() {
       <Card>
         <CardHeader title={t('samples.fieldList')} />
         {rows.length === 0 ? (
-          <p className="text-sm text-concrete-500">{t('samples.fieldEmpty')}</p>
+          <p className="text-sm text-ink-soft">{t('samples.fieldEmpty')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
-              <thead className="text-left text-xs text-concrete-500">
-                <tr className="border-b border-concrete-200">
+              <thead className="text-left text-xs text-ink-soft">
+                <tr className="border-b border-line">
                   <th className="py-2 pr-3 font-medium">{t('samples.f.inspectedAt')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.fieldWhat')}</th>
                   <th className="py-2 pr-3 font-medium">{t('samples.f.slump')}</th>
@@ -83,19 +83,19 @@ async function FieldContent() {
                   <th className="py-2 pr-3 font-medium">{t('samples.f.result')}</th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-concrete-100">
+              <tbody className="tabular divide-y divide-line">
                 {rows.map((r) => (
                   <tr key={r.key}>
-                    <td className="py-2.5 pr-3 text-graphite-700">{formatDate(locale, r.at, 'short')}</td>
+                    <td className="py-2.5 pr-3 text-ink-soft">{formatDate(locale, r.at, 'short')}</td>
                     <td className="py-2.5 pr-3">
                       {r.href ? (
-                        <Link href={r.href} className="font-semibold text-accent-700 hover:text-accent-600">
+                        <Link href={r.href} className="font-semibold text-link hover:text-accent-400">
                           {r.label}
                         </Link>
                       ) : (
-                        <span className="font-semibold text-graphite-900">{r.label}</span>
+                        <span className="font-semibold text-ink">{r.label}</span>
                       )}
-                      <span className="block text-[11px] text-concrete-400">{t(r.source === 'sample' ? 'samples.fromSample' : 'samples.fieldCheck')}</span>
+                      <span className="block text-[11px] text-ink-muted">{t(r.source === 'sample' ? 'samples.fromSample' : 'samples.fieldCheck')}</span>
                     </td>
                     <td className="py-2.5 pr-3">{n(r.m.slump_mm, 'mm')}</td>
                     <td className="py-2.5 pr-3">{n(r.m.concrete_temp_c, '°C', 1)}</td>

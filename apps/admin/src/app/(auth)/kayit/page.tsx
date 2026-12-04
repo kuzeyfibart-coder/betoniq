@@ -13,8 +13,8 @@ export default async function SignUpPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-graphite-900">{t('auth.signupTitle')}</h2>
-        <p className="mt-1 text-sm text-concrete-500">{t('auth.signupIntro')}</p>
+        <h2 className="text-2xl font-bold text-ink">{t('auth.signupTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{t('auth.signupIntro')}</p>
       </div>
       <SignUpForm />
     </div>

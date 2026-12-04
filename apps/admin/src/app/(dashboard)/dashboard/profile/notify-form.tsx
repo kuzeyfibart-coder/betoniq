@@ -15,7 +15,7 @@ export function NotifyForm({ enabled }: { enabled: boolean }) {
   return (
     <form action={action} className="space-y-3">
       {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'error'}>{state.message}</Alert> : null}
-      <p className="text-sm text-graphite-700">{enabled ? t('profile.notifyOn') : t('profile.notifyOff')}</p>
+      <p className="text-sm text-ink-soft">{enabled ? t('profile.notifyOn') : t('profile.notifyOff')}</p>
       <input type="hidden" name="enabled" value={enabled ? 'false' : 'true'} />
       <SubmitButton variant="secondary" pendingLabel="…">
         {enabled ? t('profile.notifyTurnOff') : t('profile.notifyTurnOn')}

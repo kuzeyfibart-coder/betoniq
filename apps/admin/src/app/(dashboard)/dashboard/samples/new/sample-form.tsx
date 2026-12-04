@@ -187,7 +187,7 @@ export function SampleForm({
         <CardHeader title={t('samples.sectionPlan')} description={t('samples.sectionPlanIntro', { count: total })} />
         <div className="space-y-3">
           {plan.map((r) => (
-            <div key={r.key} className="grid grid-cols-2 gap-3 rounded-xl border border-concrete-200 p-3 sm:grid-cols-[90px_1fr_120px_1fr_auto] sm:items-end">
+            <div key={r.key} className="grid grid-cols-2 gap-3 rounded-xl border border-line p-3 sm:grid-cols-[90px_1fr_120px_1fr_auto] sm:items-end">
               <Field label={t('samples.f.count')} name={`plan_count_${r.key}`}>
                 <Input autoComplete="off" id={`plan_count_${r.key}`} name="plan_count" inputMode="numeric" value={r.count} onChange={(ev) => update(r.key, { count: ev.target.value })} />
               </Field>
@@ -217,17 +217,17 @@ export function SampleForm({
                 aria-label={t('samples.removeRow')}
                 disabled={plan.length === 1}
                 onClick={() => setPlan((p) => p.filter((x) => x.key !== r.key))}
-                className="h-10 rounded-md px-2 text-concrete-400 hover:bg-concrete-100 hover:text-graphite-700 disabled:opacity-30"
+                className="h-10 rounded-md px-2 text-ink-muted hover:bg-surface-hover hover:text-ink-soft disabled:opacity-30"
               >
                 <Icons.close width={16} height={16} />
               </button>
             </div>
           ))}
-          {e.specimens ? <p className="text-xs font-medium text-red-600">{m(e.specimens)}</p> : null}
+          {e.specimens ? <p className="text-xs font-medium text-danger">{m(e.specimens)}</p> : null}
           <button
             type="button"
             onClick={() => setPlan((p) => [...p, { key: Date.now(), count: '3', type: p.at(-1)?.type ?? 'cube_150', age: '3', curing: 'water_tank' }])}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700 hover:text-accent-600"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:text-accent-400"
           >
             <Icons.plus width={16} height={16} /> {t('samples.addRow')}
           </button>

@@ -45,7 +45,7 @@ async function PhysicalContent({ params, searchParams }: { params: Promise<{ kin
           <Card className="mb-6">
             <EmptyState art={<SpecimensArt />} title={t('aggregate.noAggregatesTitle')} text={t('aggregate.noAggregatesText')} />
             <div className="mt-4 text-center">
-              <Link href="/dashboard/aggregate" className="font-semibold text-accent-700 hover:text-accent-600">
+              <Link href="/dashboard/aggregate" className="font-semibold text-link hover:text-accent-400">
                 {t('aggregate.goAddAggregate')}
               </Link>
             </div>
@@ -62,7 +62,7 @@ async function PhysicalContent({ params, searchParams }: { params: Promise<{ kin
       )}
       <Card>
         <CardHeader title={t('labTests.recent')} />
-        {tests.length === 0 ? <p className="text-sm text-concrete-500">{t('labTests.recentEmpty')}</p> : <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />}
+        {tests.length === 0 ? <p className="text-sm text-ink-soft">{t('labTests.recentEmpty')}</p> : <TestList tests={tests.map(toClientTest)} canWrite={canWrite} />}
       </Card>
     </>
   );

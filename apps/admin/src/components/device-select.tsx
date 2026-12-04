@@ -10,7 +10,7 @@ import { Field } from '@/components/ui';
 export type DeviceOptionClient = { id: string; label: string; cal: 'valid' | 'expiring' | 'expired' | 'none'; dueOn: string | null };
 
 const selectClass =
-  'block h-10 w-full rounded-md border border-concrete-300 bg-white px-3 text-sm text-graphite-900 shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
+  'block h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30';
 
 /**
  * "Equipment used" select. The chosen device is stored with the test and tied to

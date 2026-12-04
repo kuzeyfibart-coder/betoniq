@@ -45,7 +45,7 @@ async function TeamContent() {
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader title={t('team.membersTitle')} description={t('team.membersIntro')} />
-          <ul className="divide-y divide-concrete-200">
+          <ul className="divide-y divide-line">
             {list.map((m) => (
               <MemberRow key={m.membership_id} member={m} plants={plants ?? []} canManage={canManage} isSelf={m.user_id === user.id} />
             ))}

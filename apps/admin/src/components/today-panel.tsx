@@ -21,19 +21,19 @@ type Item = { key: string; href: string; title: string; meta: string; tone: 'dan
 function Kpi({ label, value, tone, href, icon }: { label: string; value: number; tone: Item['tone']; href: string; icon: IconName }) {
   const Icon = Icons[icon];
   const tones = {
-    danger: 'bg-red-50 text-red-700',
-    warning: 'bg-amber-50 text-amber-800',
-    accent: 'bg-accent-100 text-accent-700',
-    neutral: 'bg-concrete-100 text-concrete-500',
+    danger: 'bg-danger-soft text-danger',
+    warning: 'bg-warning-soft text-warning',
+    accent: 'bg-accent-soft text-link',
+    neutral: 'bg-surface-alt text-ink-soft',
   } as const;
   return (
-    <Link href={href} className="lift flex items-center gap-4 rounded-2xl border border-concrete-200 bg-white p-4 hover:border-concrete-300">
+    <Link href={href} className="lift flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 hover:border-ink-muted">
       <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', value > 0 ? tones[tone] : tones.neutral)}>
         <Icon />
       </span>
       <span>
-        <span className="font-display tabular block text-3xl font-bold text-graphite-900">{value}</span>
-        <span className="block text-xs text-concrete-500">{label}</span>
+        <span className="font-display tabular block text-3xl font-bold text-ink">{value}</span>
+        <span className="block text-xs text-ink-soft">{label}</span>
       </span>
     </Link>
   );
@@ -45,18 +45,18 @@ function List({ title, items, empty, action }: { title: string; items: Item[]; e
     <Card>
       <CardHeader title={title} action={action} />
       {items.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm text-emerald-700">
+        <p className="flex items-center gap-2 text-sm text-success">
           <Icons.check width={16} height={16} /> {empty}
         </p>
       ) : (
-        <ul className="divide-y divide-concrete-100">
+        <ul className="divide-y divide-line">
           {items.slice(0, 8).map((i) => (
             <li key={i.key}>
-              <Link href={i.href} className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-concrete-50">
+              <Link href={i.href} className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-hover">
                 <span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', dot[i.tone])} aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-graphite-900">{i.title}</span>
-                  <span className="block text-xs text-concrete-500">{i.meta}</span>
+                  <span className="block text-sm font-semibold text-ink">{i.title}</span>
+                  <span className="block text-xs text-ink-soft">{i.meta}</span>
                 </span>
               </Link>
             </li>
@@ -213,6 +213,6 @@ export async function TodayPanel() {
 }
 
 export function TodayPanelSkeleton() {
-  return <div className="mb-8 h-64 animate-pulse rounded-2xl bg-concrete-200" />;
+  return <div className="mb-8 h-64 animate-pulse rounded-2xl bg-surface-hover" />;
 }
 

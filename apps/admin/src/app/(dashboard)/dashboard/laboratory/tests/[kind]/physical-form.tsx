@@ -116,7 +116,7 @@ function PhysicalFormInner({
               .filter((o) => !o.main)
               .map((o) => (
                 <div key={o.key}>
-                  <dt className="text-xs text-concrete-400">{t(o.label)}</dt>
+                  <dt className="text-xs text-ink-muted">{t(o.label)}</dt>
                   <dd className="tabular font-semibold">
                     {formatNumber(o.value, locale, o.decimals)} {o.unit}
                   </dd>
@@ -124,7 +124,7 @@ function PhysicalFormInner({
               ))}
           </dl>
         ) : null}
-        <p className="border-t border-white/10 pt-3 text-xs text-concrete-400">{t(spec.formula)}</p>
+        <p className="border-t border-white/10 pt-3 text-xs text-ink-muted">{t(spec.formula)}</p>
       </div>
     </form>
   );

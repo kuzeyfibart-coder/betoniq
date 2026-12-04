@@ -26,7 +26,7 @@ async function NewSampleContent() {
   ]);
   return (
     <>
-      <Link href="/dashboard/samples" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+      <Link href="/dashboard/samples" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink">
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('samples.title')}
       </Link>
       <PageHeader title={t('samples.newTitle')} description={t('samples.newIntro')} />

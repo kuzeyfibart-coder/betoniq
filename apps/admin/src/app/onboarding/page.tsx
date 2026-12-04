@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Greeting() {
   const [user, t] = await Promise.all([requireUser(), getT()]);
-  return <p className="mt-2 text-sm text-concrete-500">{t('onboarding.signedInAs', { email: user.email ?? '' })}</p>;
+  return <p className="mt-2 text-sm text-ink-soft">{t('onboarding.signedInAs', { email: user.email ?? '' })}</p>;
 }
 
 export default async function OnboardingPage() {
@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
   return (
     <SplitShell image="/img/mikser-oluk.jpg" imagePosition="object-[35%_center]" quote={t('onboarding.quote')}>
       <div>
-        <h1 className="text-3xl font-bold text-graphite-900">{t('onboarding.title')}</h1>
+        <h1 className="text-3xl font-bold text-ink">{t('onboarding.title')}</h1>
         <Suspense fallback={<Skeleton className="mt-2 h-4 w-48" />}>
           <Greeting />
         </Suspense>
@@ -32,7 +32,7 @@ export default async function OnboardingPage() {
         <OnboardingForm />
       </Suspense>
       <form action={signOutAction}>
-        <button type="submit" className="text-sm font-medium text-concrete-500 hover:text-graphite-900">
+        <button type="submit" className="text-sm font-medium text-ink-soft hover:text-ink">
           {t('common.signInOther')}
         </button>
       </form>

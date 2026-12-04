@@ -17,8 +17,8 @@ export default function UpdatePasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-graphite-900">{t('auth.updatePasswordTitle')}</h2>
-        <p className="mt-1 text-sm text-concrete-500">
+        <h2 className="text-2xl font-bold text-ink">{t('auth.updatePasswordTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           {t('auth.updatePasswordIntro', { min: PASSWORD_MIN_LENGTH })}
         </p>
       </div>

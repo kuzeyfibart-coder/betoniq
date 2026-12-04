@@ -98,7 +98,7 @@ export function RecipeForm({ value, aggregates }: { value?: RecipeValue; aggrega
         </Field>
       </div>
 
-      <p className="text-sm font-semibold text-graphite-900">{t('production.perM3')}</p>
+      <p className="text-sm font-semibold text-ink">{t('production.perM3')}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('production.f.cementType')} name="cement_type">
           <Input autoComplete="off" name="cement_type" defaultValue={value?.cement_type ?? ''} placeholder="CEM I 42,5 R" />
@@ -125,7 +125,7 @@ export function RecipeForm({ value, aggregates }: { value?: RecipeValue; aggrega
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-graphite-900">{t('production.aggregatesTitle')}</p>
+        <p className="mb-2 text-sm font-semibold text-ink">{t('production.aggregatesTitle')}</p>
         <div className="space-y-2">
           {rows.map((r) => (
             <div key={r.key} className="flex items-center gap-2">
@@ -156,7 +156,7 @@ export function RecipeForm({ value, aggregates }: { value?: RecipeValue; aggrega
                 type="button"
                 aria-label={t('samples.removeRow')}
                 onClick={() => setRows((p) => (p.length > 1 ? p.filter((x) => x.key !== r.key) : p))}
-                className="rounded p-2 text-concrete-400 hover:bg-concrete-100"
+                className="rounded p-2 text-ink-muted hover:bg-surface-hover"
               >
                 <Icons.close width={14} height={14} />
               </button>
@@ -165,24 +165,24 @@ export function RecipeForm({ value, aggregates }: { value?: RecipeValue; aggrega
           <button
             type="button"
             onClick={() => setRows((p) => [...p, { key: Date.now(), id: '', kg: '' }])}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent-700 hover:text-accent-600"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-link hover:text-accent-400"
           >
             <Icons.plus width={14} height={14} /> {t('samples.addRow')}
           </button>
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-3 rounded-xl bg-concrete-50 p-3 text-sm">
+      <dl className="grid grid-cols-3 gap-3 rounded-xl bg-surface-alt p-3 text-sm">
         <div>
-          <dt className="text-xs text-concrete-500">{t('production.wc')}</dt>
+          <dt className="text-xs text-ink-soft">{t('production.wc')}</dt>
           <dd className="font-display tabular text-lg font-bold">{wc !== null ? formatNumber(wc, locale, 2) : '—'}</dd>
         </div>
         <div>
-          <dt className="text-xs text-concrete-500">{t('production.wb')}</dt>
+          <dt className="text-xs text-ink-soft">{t('production.wb')}</dt>
           <dd className="font-display tabular text-lg font-bold">{wb !== null ? formatNumber(wb, locale, 2) : '—'}</dd>
         </div>
         <div>
-          <dt className="text-xs text-concrete-500">{t('production.aggTotal')}</dt>
+          <dt className="text-xs text-ink-soft">{t('production.aggTotal')}</dt>
           <dd className="font-display tabular text-lg font-bold">{aggTotal ? `${formatNumber(aggTotal, locale, 0)} kg` : '—'}</dd>
         </div>
       </dl>

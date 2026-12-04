@@ -30,7 +30,7 @@ export function LocaleSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }) 
       aria-label={t('common.language')}
       className={cx(
         'inline-flex rounded-lg p-0.5 text-xs font-semibold',
-        tone === 'dark' ? 'bg-white/10 ring-1 ring-white/20 backdrop-blur-sm' : 'bg-concrete-100 ring-1 ring-concrete-200',
+        tone === 'dark' ? 'bg-white/10 ring-1 ring-white/20 backdrop-blur-sm' : 'bg-surface-alt ring-1 ring-line',
         pending && 'opacity-60',
       )}
     >
@@ -45,11 +45,11 @@ export function LocaleSwitcher({ tone = 'light' }: { tone?: 'light' | 'dark' }) 
             'press rounded-md px-2.5 py-1 uppercase',
             locale === current
               ? tone === 'dark'
-                ? 'bg-white text-graphite-950'
-                : 'bg-white text-graphite-900 shadow-sm'
+                ? 'bg-surface text-graphite-950'
+                : 'bg-surface text-ink shadow-sm'
               : tone === 'dark'
                 ? 'text-white/80 hover:text-white'
-                : 'text-concrete-500 hover:text-graphite-900',
+                : 'text-ink-soft hover:text-ink',
           )}
         >
           {locale}

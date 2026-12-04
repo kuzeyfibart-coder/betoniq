@@ -60,7 +60,7 @@ export default function AuthCallbackPage() {
         {error ? (
           <Alert tone="error">{error}</Alert>
         ) : (
-          <p className="text-sm text-concrete-500" role="status">
+          <p className="text-sm text-ink-soft" role="status">
             {t('callback.preparing')}
           </p>
         )}

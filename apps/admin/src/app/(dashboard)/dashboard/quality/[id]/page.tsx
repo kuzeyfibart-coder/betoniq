@@ -32,7 +32,7 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
 
   return (
     <>
-      <Link href="/dashboard/quality" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+      <Link href="/dashboard/quality" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink">
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('quality.title')}
       </Link>
       {sp.created ? (
@@ -51,11 +51,11 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
         <div className="space-y-6 xl:col-span-2">
           <Card>
             <CardHeader title={t('quality.f.description')} />
-            <p className="whitespace-pre-wrap text-sm text-graphite-800">{nc.description || '—'}</p>
+            <p className="whitespace-pre-wrap text-sm text-ink">{nc.description || '—'}</p>
             {nc.sample_id ? (
               <p className="mt-3 text-sm">
                 {t('quality.f.sample')}:{' '}
-                <Link href={`/dashboard/samples/${nc.sample_id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+                <Link href={`/dashboard/samples/${nc.sample_id}`} className="font-semibold text-link hover:text-accent-400">
                   {sampleNo ?? nc.sample_id}
                 </Link>
               </p>
@@ -64,20 +64,20 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
 
           <Card>
             <CardHeader title={t('quality.actionsTitle')} description={t('quality.actionsIntro')} />
-            {actions.length === 0 ? <p className="mb-4 text-sm text-concrete-500">{t('quality.noActions')}</p> : null}
-            <ul className="mb-6 divide-y divide-concrete-200">
+            {actions.length === 0 ? <p className="mb-4 text-sm text-ink-soft">{t('quality.noActions')}</p> : null}
+            <ul className="mb-6 divide-y divide-line">
               {actions.map((a) => {
                 const late = a.due_on && a.due_on < today && (a.status === 'planned' || a.status === 'in_progress');
                 return (
                   <li key={a.id} className="py-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-graphite-900">{a.description}</p>
-                        <p className="text-xs text-concrete-500">
+                        <p className="text-sm font-semibold text-ink">{a.description}</p>
+                        <p className="text-xs text-ink-soft">
                           {t(`quality.actionType.${a.action_type}` as MessageKey)}
                           {a.responsible_user_id ? ` · ${nameOf.get(a.responsible_user_id) ?? '—'}` : ''}
                           {a.due_on ? ` · ${t('quality.dueLine', { date: formatDate(locale, `${a.due_on}T12:00:00Z`, 'short') })}` : ''}
-                          {late ? <span className="ml-1 font-semibold text-red-600">{t('samples.late')}</span> : null}
+                          {late ? <span className="ml-1 font-semibold text-danger">{t('samples.late')}</span> : null}
                         </p>
                       </div>
                       <Badge tone={ACTION_TONE[a.status]}>{t(`quality.actionStatus.${a.status}` as MessageKey)}</Badge>
@@ -101,7 +101,7 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
           ) : (
             <p className="whitespace-pre-wrap text-sm">{nc.root_cause || '—'}</p>
           )}
-          {nc.closed_at ? <p className="mt-3 text-xs text-concrete-500">{t('quality.closedOn', { date: formatDate(locale, nc.closed_at, 'short') })}</p> : null}
+          {nc.closed_at ? <p className="mt-3 text-xs text-ink-soft">{t('quality.closedOn', { date: formatDate(locale, nc.closed_at, 'short') })}</p> : null}
         </Card>
       </div>
     </>

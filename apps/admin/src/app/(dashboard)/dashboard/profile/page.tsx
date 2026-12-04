@@ -59,29 +59,29 @@ async function ProfileContent() {
           <CardHeader title={t("profile.accountTitle")} />
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="text-xs text-concrete-400">{t("profile.email")}</dt>
-              <dd className="font-medium text-graphite-900">{user.email}</dd>
+              <dt className="text-xs text-ink-muted">{t("profile.email")}</dt>
+              <dd className="font-medium text-ink">{user.email}</dd>
             </div>
             <div>
-              <dt className="text-xs text-concrete-400">
+              <dt className="text-xs text-ink-muted">
                 {t("profile.activeRole")}
               </dt>
-              <dd className="font-medium text-graphite-900">
+              <dd className="font-medium text-ink">
                 {t(`roles.${company.role}`)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-concrete-400">
+              <dt className="text-xs text-ink-muted">
                 {t("profile.memberships")}
               </dt>
               <dd>
                 <ul className="mt-1 space-y-1">
                   {companies.map((c) => (
-                    <li key={c.company_id} className="text-graphite-800">
+                    <li key={c.company_id} className="text-ink">
                       <span className="block font-medium">
                         {c.display_name ?? c.company_name}
                       </span>
-                      <span className="block text-xs text-concrete-500">
+                      <span className="block text-xs text-ink-soft">
                         {t(`roles.${c.role}`)}
                       </span>
                     </li>
@@ -95,7 +95,7 @@ async function ProfileContent() {
           <CardHeader title={t("profile.notifyTitle")} description={t("profile.notifyIntro")} />
           <NotifyForm enabled={profile?.notify_email ?? true} />
         </Card>
-        <Card className="border-red-200 lg:col-span-3">
+        <Card className="border-danger/40 lg:col-span-3">
           <CardHeader
             title={t("profile.deleteTitle")}
             description={t("profile.deleteIntro")}

@@ -69,7 +69,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
             <Link
               key={m}
               href={`/dashboard/reports?month=${m}`}
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${m === month ? 'bg-graphite-900 text-white' : 'border border-concrete-300 bg-white text-graphite-700 hover:bg-concrete-100'}`}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${m === month ? 'bg-graphite-900 text-white' : 'border border-line bg-surface text-ink-soft hover:bg-surface-hover'}`}
             >
               {new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale === 'en' ? 'en-US' : 'tr-TR', { month: 'short', year: '2-digit' })}
             </Link>
@@ -78,7 +78,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
       </div>
 
       {all.truncated ? <Alert tone="warning">{t('samples.truncated')}</Alert> : null}
-      <h2 className="mb-4 text-xl font-bold text-graphite-900">{t('reports.periodTitle', { month: monthLabel })}</h2>
+      <h2 className="mb-4 text-xl font-bold text-ink">{t('reports.periodTitle', { month: monthLabel })}</h2>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
         {(
@@ -90,8 +90,8 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
           ] as [MessageKey, number][]
         ).map(([k, v]) => (
           <Card key={k} className="p-4">
-            <p className="text-xs text-concrete-500">{t(k)}</p>
-            <p className="font-display tabular mt-1 text-3xl font-bold text-graphite-900">{v}</p>
+            <p className="text-xs text-ink-soft">{t(k)}</p>
+            <p className="font-display tabular mt-1 text-3xl font-bold text-ink">{v}</p>
           </Card>
         ))}
       </div>
@@ -100,11 +100,11 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
         <Card>
           <CardHeader title={t('reports.strengthTitle')} description={t('reports.strengthIntro')} />
           {byClass.size === 0 ? (
-            <p className="text-sm text-concrete-500">{t('reports.noData')}</p>
+            <p className="text-sm text-ink-soft">{t('reports.noData')}</p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-concrete-500">
-                <tr className="border-b border-concrete-200">
+              <thead className="text-left text-xs text-ink-soft">
+                <tr className="border-b border-line">
                   <th className="py-2 pr-3 font-medium">{t('samples.f.concreteClass')}</th>
                   <th className="py-2 pr-3 font-medium">{t('reports.samples')}</th>
                   <th className="py-2 pr-3 font-medium">{t('reports.results28')}</th>
@@ -113,7 +113,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
                   <th className="py-2 pr-3 font-medium">{t('reports.decisions')}</th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-concrete-100">
+              <tbody className="tabular divide-y divide-line">
                 {[...byClass.entries()].map(([cls, r]) => (
                   <tr key={cls}>
                     <td className="py-2 pr-3 font-semibold">{cls}</td>
@@ -122,7 +122,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
                     <td className="py-2 pr-3 font-semibold">{r.results.length ? formatNumber(meanStrength(r.results), locale, 1) : '—'}</td>
                     <td className="py-2 pr-3">{r.results.length ? formatNumber(Math.min(...r.results), locale, 1) : '—'}</td>
                     <td className="py-2 pr-3">
-                      <span className="text-emerald-700">✓ {r.ok}</span> <span className="text-red-700">✗ {r.bad}</span>
+                      <span className="text-success">✓ {r.ok}</span> <span className="text-danger">✗ {r.bad}</span>
                     </td>
                   </tr>
                 ))}
@@ -134,15 +134,15 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
         <Card>
           <CardHeader title={t('reports.ncTitle')} />
           {monthNcs.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('reports.noNc')}</p>
+            <p className="text-sm text-ink-soft">{t('reports.noNc')}</p>
           ) : (
-            <ul className="divide-y divide-concrete-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {monthNcs.map((n) => (
                 <li key={n.id} className="flex items-center justify-between gap-3 py-2">
-                  <Link href={`/dashboard/quality/${n.id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+                  <Link href={`/dashboard/quality/${n.id}`} className="font-semibold text-link hover:text-accent-400">
                     {n.nc_no}
                   </Link>
-                  <span className="min-w-0 flex-1 truncate text-graphite-700">{n.title}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink-soft">{n.title}</span>
                   <Badge tone={n.status === 'closed' ? 'success' : 'warning'}>{t(`quality.status.${n.status}` as MessageKey)}</Badge>
                 </li>
               ))}
@@ -152,20 +152,20 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
 
         <Card>
           <CardHeader title={t('reports.aggTitle')} />
-          <p className="text-sm text-graphite-700">{t('reports.aggLine', { total: monthAgg.length, bad: aggBad })}</p>
+          <p className="text-sm text-ink-soft">{t('reports.aggLine', { total: monthAgg.length, bad: aggBad })}</p>
         </Card>
 
         <Card className="print:hidden">
           <CardHeader title={t('reports.sampleReportsTitle')} description={t('reports.sampleReportsIntro')} />
           {monthSamples.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('reports.noData')}</p>
+            <p className="text-sm text-ink-soft">{t('reports.noData')}</p>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {monthSamples.map((s) => (
                 <li key={s.id}>
                   <Link
                     href={`/dashboard/samples/${s.id}/report`}
-                    className="inline-flex rounded-lg border border-concrete-300 px-2.5 py-1 text-xs font-semibold text-graphite-800 hover:bg-concrete-100"
+                    className="inline-flex rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-hover"
                   >
                     {s.sample_no}
                   </Link>
@@ -178,7 +178,7 @@ async function ReportsContent({ searchParams }: { searchParams: Promise<{ month?
       <div className="mt-6">
         <ExportCard permissions={permissions} />
       </div>
-      <p className="mt-6 text-xs text-concrete-500">{t('reports.footer', { date: formatDate(locale, new Date().toISOString(), 'short') })}</p>
+      <p className="mt-6 text-xs text-ink-soft">{t('reports.footer', { date: formatDate(locale, new Date().toISOString(), 'short') })}</p>
     </>
   );
 }

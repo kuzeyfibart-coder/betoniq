@@ -18,8 +18,8 @@ export default function ForgotPasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-graphite-900">{t('auth.forgotTitle')}</h2>
-        <p className="mt-1 text-sm text-concrete-500">{t('auth.forgotIntro')}</p>
+        <h2 className="text-2xl font-bold text-ink">{t('auth.forgotTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{t('auth.forgotIntro')}</p>
       </div>
       {state.status === 'success' ? (
         <Alert tone="success">{state.message}</Alert>
@@ -36,7 +36,7 @@ export default function ForgotPasswordPage() {
         </form>
       )}
       <p className="text-center text-sm">
-        <Link href="/login" className="font-medium text-accent-600 hover:underline">
+        <Link href="/login" className="font-medium text-link hover:underline">
           {t('auth.backToSignIn')}
         </Link>
       </p>

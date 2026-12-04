@@ -43,19 +43,19 @@ async function EquipmentContent() {
           {devices.length === 0 ? (
             <EmptyState art={<SpecimensArt />} title={t('equipment.empty')} text={canManage ? t('equipment.intro') : t('equipment.readOnly')} />
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {devices.map((d) => (
                 <li key={d.id}>
-                  <Link href={`/dashboard/laboratory/equipment/${d.id}`} className="lift -mx-2 flex flex-wrap items-center gap-4 rounded-xl px-2 py-4 hover:bg-concrete-50">
+                  <Link href={`/dashboard/laboratory/equipment/${d.id}`} className="lift -mx-2 flex flex-wrap items-center gap-4 rounded-xl px-2 py-4 hover:bg-surface-hover">
                     <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-graphite-900 text-accent-400">
                       <Icons.lab />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2 font-semibold text-graphite-900">
+                      <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
                         {d.name}
                         {d.status !== 'active' ? <Badge tone="neutral">{t(`equipment.status.${d.status}` as MessageKey)}</Badge> : null}
                       </span>
-                      <span className="mt-0.5 block text-sm text-concrete-500">
+                      <span className="mt-0.5 block text-sm text-ink-soft">
                         {t(`equipment.type.${d.device_type}` as MessageKey)}
                         {d.serial_no ? ` · ${d.serial_no}` : ''}
                       </span>
@@ -63,7 +63,7 @@ async function EquipmentContent() {
                     <span className="flex flex-col items-end gap-1">
                       <Badge tone={CAL_TONE[d.cal]}>{t(`equipment.cal.${d.cal}` as MessageKey)}</Badge>
                       {d.calibration_due_on ? (
-                        <span className="text-[11px] text-concrete-400">
+                        <span className="text-[11px] text-ink-muted">
                           {t('equipment.next')}: {formatDate(locale, `${d.calibration_due_on}T12:00:00Z`, 'short')}
                         </span>
                       ) : null}

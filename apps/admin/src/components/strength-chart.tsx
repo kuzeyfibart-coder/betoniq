@@ -33,18 +33,18 @@ export function StrengthChart({ dots, fck, locale, title, legend }: { dots: Stre
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="h-auto w-full">
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="stroke-concrete-200" />
-            <text x={P.l - 8} y={y(v) + 4} textAnchor="end" className="fill-concrete-500 text-[11px]">
+            <line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="stroke-line" />
+            <text x={P.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-soft text-[11px]">
               {formatNumber(v, locale, 0)}
             </text>
           </g>
         ))}
         {dateTicks.map((d) => (
-          <text key={d} x={x(d)} y={H - 12} textAnchor="middle" className="fill-concrete-500 text-[10px]">
+          <text key={d} x={x(d)} y={H - 12} textAnchor="middle" className="fill-ink-soft text-[10px]">
             {new Date(`${d}T12:00:00Z`).toLocaleDateString(locale === 'en' ? 'en-GB' : 'tr-TR', { day: '2-digit', month: '2-digit' })}
           </text>
         ))}
-        <text x={10} y={P.t + 4} className="fill-concrete-400 text-[10px]">
+        <text x={10} y={P.t + 4} className="fill-ink-muted text-[10px]">
           MPa
         </text>
         {fck !== null ? (
@@ -59,7 +59,7 @@ export function StrengthChart({ dots, fck, locale, title, legend }: { dots: Stre
         {dots.map((d) => (
           <g key={`${d.kind}-${d.id}`}>
             {d.kind === 'pred' ? (
-              <circle cx={x(d.day)} cy={y(d.value)} r={5} fill="none" className={d.bad ? 'stroke-red-500' : 'stroke-accent-600'} strokeWidth={2} strokeDasharray="2 2">
+              <circle cx={x(d.day)} cy={y(d.value)} r={5} fill="none" className={d.bad ? 'stroke-red-500' : 'stroke-accent-400'} strokeWidth={2} strokeDasharray="2 2">
                 <title>{d.label}</title>
               </circle>
             ) : (
@@ -67,7 +67,7 @@ export function StrengthChart({ dots, fck, locale, title, legend }: { dots: Stre
                 cx={x(d.day)}
                 cy={y(d.value)}
                 r={d.kind === 'r28' ? 4.5 : 3}
-                className={d.kind === 'r7' ? 'fill-concrete-400' : d.bad ? 'fill-red-500 stroke-white' : 'fill-accent-500 stroke-white'}
+                className={d.kind === 'r7' ? 'fill-ink-muted' : d.bad ? 'fill-red-500 stroke-white' : 'fill-accent-500 stroke-white'}
                 strokeWidth={1.5}
               >
                 <title>{d.label}</title>
@@ -76,7 +76,7 @@ export function StrengthChart({ dots, fck, locale, title, legend }: { dots: Stre
           </g>
         ))}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-concrete-600">
+      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-accent-500" /> {legend.r28}
         </span>
@@ -84,7 +84,7 @@ export function StrengthChart({ dots, fck, locale, title, legend }: { dots: Stre
           <span className="h-2 w-2 rounded-full bg-concrete-400" /> {legend.r7}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-accent-600" /> {legend.pred}
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-accent-400" /> {legend.pred}
         </span>
         {fck !== null ? (
           <span className="flex items-center gap-1.5">

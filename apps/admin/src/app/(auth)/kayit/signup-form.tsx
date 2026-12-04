@@ -19,10 +19,10 @@ export function SignUpForm() {
     return (
       <div className="space-y-4">
         <Alert tone="success">{state.message}</Alert>
-        <p className="text-sm text-concrete-500">
+        <p className="text-sm text-ink-soft">
           {t('auth.checkSpam')}
         </p>
-        <Link href="/login" className="text-sm font-medium text-accent-600 hover:underline">
+        <Link href="/login" className="text-sm font-medium text-link hover:underline">
           {t('auth.backToLogin')}
         </Link>
       </div>
@@ -48,30 +48,30 @@ export function SignUpForm() {
       </Field>
 
       <div className="space-y-1.5">
-        <label className="flex items-start gap-2.5 text-sm text-graphite-700">
+        <label className="flex items-start gap-2.5 text-sm text-ink-soft">
           <input
             type="checkbox"
             name="accept_terms"
-            className="mt-0.5 h-4 w-4 rounded border-concrete-300 accent-accent-500"
+            className="mt-0.5 h-4 w-4 rounded border-line accent-accent-500"
             aria-describedby={e.accept_terms ? 'accept_terms-error' : undefined}
           />
           <span>
             {t('auth.termsPrefix') ? `${t('auth.termsPrefix')} ` : null}
-            <Link href="/kullanim-kosullari" target="_blank" className="font-medium text-accent-600 hover:underline">
+            <Link href="/kullanim-kosullari" target="_blank" className="font-medium text-link hover:underline">
               {t('auth.termsLink')}
             </Link>{' '}
             {t('auth.termsAnd')}{' '}
-            <Link href="/gizlilik" target="_blank" className="font-medium text-accent-600 hover:underline">
+            <Link href="/gizlilik" target="_blank" className="font-medium text-link hover:underline">
               {t('auth.privacyLink')}
             </Link>
             {t('auth.termsSuffix')}{' '}
-            <Link href="/kvkk" target="_blank" className="text-concrete-500 hover:underline">
+            <Link href="/kvkk" target="_blank" className="text-ink-soft hover:underline">
               {t('auth.kvkkLink')}
             </Link>
           </span>
         </label>
         {e.accept_terms ? (
-          <p id="accept_terms-error" className="text-xs font-medium text-red-600">
+          <p id="accept_terms-error" className="text-xs font-medium text-danger">
             {m(e.accept_terms)}
           </p>
         ) : null}
@@ -82,9 +82,9 @@ export function SignUpForm() {
       <SubmitButton className="w-full" pendingLabel={t('auth.signupPending')}>
         {t('auth.tryFree')}
       </SubmitButton>
-      <p className="text-center text-sm text-concrete-500">
+      <p className="text-center text-sm text-ink-soft">
         {t('auth.haveAccount')}{' '}
-        <Link href="/login" className="font-medium text-accent-600 hover:underline">
+        <Link href="/login" className="font-medium text-link hover:underline">
           {t('auth.signInLink')}
         </Link>
       </p>

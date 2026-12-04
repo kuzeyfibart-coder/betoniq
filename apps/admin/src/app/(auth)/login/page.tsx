@@ -15,8 +15,8 @@ export default async function LoginPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-graphite-900">{t('auth.loginTitle')}</h2>
-        <p className="mt-1 text-sm text-concrete-500">{t('auth.loginIntro')}</p>
+        <h2 className="text-2xl font-bold text-ink">{t('auth.loginTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{t('auth.loginIntro')}</p>
       </div>
       {/* useSearchParams (next / error) requires a Suspense boundary */}
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>

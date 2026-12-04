@@ -77,13 +77,13 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/dashboard/samples/${sample.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-concrete-500 hover:text-graphite-900">
+        <Link href={`/dashboard/samples/${sample.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink">
           <Icons.arrowRight width={16} height={16} className="rotate-180" /> {sample.sample_no}
         </Link>
         <PrintButton />
       </div>
 
-      <article className="mx-auto max-w-[210mm] bg-white p-8 text-[13px] text-graphite-900 shadow-sm ring-1 ring-concrete-200 print:p-0 print:shadow-none print:ring-0">
+      <article className="paper mx-auto max-w-[210mm] bg-surface p-8 text-[13px] text-ink shadow-sm ring-1 ring-line print:p-0 print:shadow-none print:ring-0">
         <header className="flex items-start justify-between gap-6 border-b-4 pb-4" style={{ borderColor: color }}>
           <div className="flex items-center gap-4">
             {logo ? (
@@ -92,19 +92,19 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
             ) : null}
             <div>
               <p className="text-lg font-bold">{settings?.display_name ?? company.company_name}</p>
-              <p className="text-xs text-concrete-600">{[settings?.address, settings?.city, settings?.phone, settings?.email].filter(Boolean).join(' · ')}</p>
+              <p className="text-xs text-ink-soft">{[settings?.address, settings?.city, settings?.phone, settings?.email].filter(Boolean).join(' · ')}</p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-base font-bold">{settings?.report_title || t('samples.reportTitle')}</p>
-            <p className="text-xs text-concrete-600">{t('samples.reportDate', { date: formatDate(locale, new Date().toISOString(), 'short') })}</p>
+            <p className="text-xs text-ink-soft">{t('samples.reportDate', { date: formatDate(locale, new Date().toISOString(), 'short') })}</p>
           </div>
         </header>
 
         <section className="mt-5 grid grid-cols-2 gap-x-8 gap-y-1.5">
           {info.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3 border-b border-concrete-100 py-1">
-              <span className="text-concrete-600">{t(k)}</span>
+            <div key={k} className="flex justify-between gap-3 border-b border-line py-1">
+              <span className="text-ink-soft">{t(k)}</span>
               <span className="text-right font-semibold">{v ?? '—'}</span>
             </div>
           ))}
@@ -115,8 +115,8 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
         </h2>
         <div className="grid grid-cols-5 gap-2">
           {freshRows.map(([k, v]) => (
-            <div key={k} className="rounded border border-concrete-200 p-2">
-              <p className="text-[11px] text-concrete-600">{t(k)}</p>
+            <div key={k} className="rounded border border-line p-2">
+              <p className="text-[11px] text-ink-soft">{t(k)}</p>
               <p className="font-bold">{v ?? '—'}</p>
             </div>
           ))}
@@ -127,15 +127,15 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
         </h2>
         <table className="w-full border-collapse text-[12px]">
           <thead>
-            <tr className="bg-concrete-100 text-left">
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.f.age')}</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.dueShort')}</th>
-              <th className="border border-concrete-200 px-2 py-1">#</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.f.specimenType')}</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.f.load')} (kN)</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.strength')} (MPa)</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.density')} (kg/m³)</th>
-              <th className="border border-concrete-200 px-2 py-1">{t('samples.setResultShort')} (MPa)</th>
+            <tr className="bg-surface-alt text-left">
+              <th className="border border-line px-2 py-1">{t('samples.f.age')}</th>
+              <th className="border border-line px-2 py-1">{t('samples.dueShort')}</th>
+              <th className="border border-line px-2 py-1">#</th>
+              <th className="border border-line px-2 py-1">{t('samples.f.specimenType')}</th>
+              <th className="border border-line px-2 py-1">{t('samples.f.load')} (kN)</th>
+              <th className="border border-line px-2 py-1">{t('samples.strength')} (MPa)</th>
+              <th className="border border-line px-2 py-1">{t('samples.density')} (kg/m³)</th>
+              <th className="border border-line px-2 py-1">{t('samples.setResultShort')} (MPa)</th>
             </tr>
           </thead>
           <tbody>
@@ -152,29 +152,29 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
                 const det = r?.calc_details as { densityKgM3?: number | null } | null | undefined;
                 const out = r?.status === 'invalidated';
                 return (
-                  <tr key={g.id} className={out ? 'text-concrete-400' : undefined}>
+                  <tr key={g.id} className={out ? 'text-ink-muted' : undefined}>
                     {i === 0 ? (
                       <>
-                        <td rowSpan={group.length} className="border border-concrete-200 px-2 py-1 font-bold">
+                        <td rowSpan={group.length} className="border border-line px-2 py-1 font-bold">
                           {age}
                         </td>
-                        <td rowSpan={group.length} className="border border-concrete-200 px-2 py-1">
+                        <td rowSpan={group.length} className="border border-line px-2 py-1">
                           {formatDate(locale, `${dueOn(sample.sampled_at, age)}T12:00:00Z`, 'short')}
                         </td>
                       </>
                     ) : null}
-                    <td className="border border-concrete-200 px-2 py-1">{g.specimen_no}</td>
-                    <td className="border border-concrete-200 px-2 py-1">{t(`samples.types.${g.specimen_type}` as MessageKey)}</td>
-                    <td className="border border-concrete-200 px-2 py-1">{raw?.max_load_kn != null ? formatNumber(raw.max_load_kn, locale, 1) : '—'}</td>
-                    <td className={`border border-concrete-200 px-2 py-1 font-semibold ${out ? 'line-through' : ''}`}>
+                    <td className="border border-line px-2 py-1">{g.specimen_no}</td>
+                    <td className="border border-line px-2 py-1">{t(`samples.types.${g.specimen_type}` as MessageKey)}</td>
+                    <td className="border border-line px-2 py-1">{raw?.max_load_kn != null ? formatNumber(raw.max_load_kn, locale, 1) : '—'}</td>
+                    <td className={`border border-line px-2 py-1 font-semibold ${out ? 'line-through' : ''}`}>
                       {r?.calc_value != null ? formatNumber(r.calc_value, locale, 1) : '—'}
                       {out ? ` (${t('samples.excludedBadge')})` : ''}
                     </td>
-                    <td className="border border-concrete-200 px-2 py-1">{det?.densityKgM3 ?? '—'}</td>
+                    <td className="border border-line px-2 py-1">{det?.densityKgM3 ?? '—'}</td>
                     {i === 0 ? (
-                      <td rowSpan={group.length} className="border border-concrete-200 px-2 py-1 font-bold">
+                      <td rowSpan={group.length} className="border border-line px-2 py-1 font-bold">
                         {set?.fci != null ? formatNumber(set.fci, locale, 1) : meanStrength(values) ?? '—'}
-                        {set && !set.valid ? <span className="block text-[10px] font-normal text-red-600">{t('samples.invalidShort')}</span> : null}
+                        {set && !set.valid ? <span className="block text-[10px] font-normal text-danger">{t('samples.invalidShort')}</span> : null}
                       </td>
                     ) : null}
                   </tr>
@@ -183,8 +183,8 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
             })}
           </tbody>
         </table>
-        {fck !== null ? <p className="mt-2 text-[11px] text-concrete-600">{t('samples.fckLine', { cls: sample.concrete_class ?? '', fck })}</p> : null}
-        <p className="mt-1 text-[11px] text-concrete-600">{t('samples.reportMethod')}</p>
+        {fck !== null ? <p className="mt-2 text-[11px] text-ink-soft">{t('samples.fckLine', { cls: sample.concrete_class ?? '', fck })}</p> : null}
+        <p className="mt-1 text-[11px] text-ink-soft">{t('samples.reportMethod')}</p>
 
         {signatories.length ? (
           <section className="mt-10 grid gap-6" style={{ gridTemplateColumns: `repeat(${signatories.length}, minmax(0, 1fr))` }}>
@@ -197,7 +197,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
           </section>
         ) : null}
 
-        {settings?.report_footer ? <footer className="mt-8 border-t border-concrete-200 pt-2 text-[10px] text-concrete-600">{settings.report_footer}</footer> : null}
+        {settings?.report_footer ? <footer className="mt-8 border-t border-line pt-2 text-[10px] text-ink-soft">{settings.report_footer}</footer> : null}
       </article>
     </>
   );

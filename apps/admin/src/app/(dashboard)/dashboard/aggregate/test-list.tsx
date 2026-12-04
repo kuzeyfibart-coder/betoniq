@@ -26,7 +26,7 @@ function checks(test: ClientTest): { standard: Check; own: Check } | null {
 function LimitsLink({ test }: { test: ClientTest }) {
   const t = useT();
   return (
-    <Link href={`/dashboard/aggregate/${test.aggregate_source_id}#sinirlar`} className="font-semibold text-accent-700 hover:text-accent-600">
+    <Link href={`/dashboard/aggregate/${test.aggregate_source_id}#sinirlar`} className="font-semibold text-link hover:text-accent-400">
       {t('aggregate.enterLimits')}
     </Link>
   );
@@ -84,7 +84,7 @@ function PhysicalDetail({ test }: { test: ClientTest }) {
         .filter((f) => raw[f.key] != null)
         .map((f) => (
           <div key={f.key}>
-            <dt className="text-xs text-concrete-500">{t(f.label)}</dt>
+            <dt className="text-xs text-ink-soft">{t(f.label)}</dt>
             <dd className="tabular font-semibold">
               {formatNumber(raw[f.key] as number, locale, 3)} {f.unit}
             </dd>
@@ -92,8 +92,8 @@ function PhysicalDetail({ test }: { test: ClientTest }) {
         ))}
       {physicalOutputs(spec, test.calc).map((o) => (
         <div key={o.key}>
-          <dt className="text-xs text-concrete-500">{t(o.label)}</dt>
-          <dd className="tabular font-semibold text-accent-700">
+          <dt className="text-xs text-ink-soft">{t(o.label)}</dt>
+          <dd className="tabular font-semibold text-link">
             {formatNumber(o.value, locale, o.decimals)} {o.unit}
           </dd>
         </div>
@@ -109,22 +109,22 @@ function TestActions({ test }: { test: ClientTest }) {
   const m = useMessage();
   if (test.status === 'invalidated') return null;
   return (
-    <div className="mt-4 grid gap-4 border-t border-concrete-200 pt-4 sm:grid-cols-2">
+    <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
       {test.status === 'draft' ? (
         <form action={finAction} className="space-y-2">
           {finState.status === 'error' ? <Alert tone="error">{finState.message}</Alert> : null}
-          <p className="text-xs text-concrete-500">{t('aggregate.finalizeHint')}</p>
+          <p className="text-xs text-ink-soft">{t('aggregate.finalizeHint')}</p>
           <input type="hidden" name="id" value={test.id} />
           <SubmitButton variant="dark" pendingLabel="…">
             {t('aggregate.finalize')}
           </SubmitButton>
         </form>
       ) : (
-        <div className="text-xs text-concrete-500">{t('aggregate.finalLockedHint')}</div>
+        <div className="text-xs text-ink-soft">{t('aggregate.finalLockedHint')}</div>
       )}
       <form action={invAction} className="space-y-2">
         {invState.status === 'error' && invState.message ? <Alert tone="error">{invState.message}</Alert> : null}
-        <label htmlFor={`reason-${test.id}`} className="block text-xs text-concrete-500">
+        <label htmlFor={`reason-${test.id}`} className="block text-xs text-ink-soft">
           {t('aggregate.invalidateHint')}
         </label>
         <div className="flex gap-2">
@@ -134,7 +134,7 @@ function TestActions({ test }: { test: ClientTest }) {
             {t('aggregate.invalidate')}
           </SubmitButton>
         </div>
-        {invState.fieldErrors?.reason ? <p className="text-xs font-medium text-red-600">{m(invState.fieldErrors.reason)}</p> : null}
+        {invState.fieldErrors?.reason ? <p className="text-xs font-medium text-danger">{m(invState.fieldErrors.reason)}</p> : null}
       </form>
     </div>
   );
@@ -152,7 +152,7 @@ function SieveDetail({ test }: { test: ClientTest }) {
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="w-full min-w-[420px] text-sm">
-        <thead className="text-left text-xs text-concrete-500">
+        <thead className="text-left text-xs text-ink-soft">
           <tr>
             <th className="py-1.5 pr-3 font-medium">{t('aggregate.sieveMm')}</th>
             <th className="py-1.5 pr-3 font-medium">{t('aggregate.retainedG')}</th>
@@ -160,9 +160,9 @@ function SieveDetail({ test }: { test: ClientTest }) {
             <th className="py-1.5 pr-3 font-medium">{t('aggregate.passingPct')}</th>
           </tr>
         </thead>
-        <tbody className="tabular divide-y divide-concrete-100">
+        <tbody className="tabular divide-y divide-line">
           {calc.rows.map((r) => (
-            <tr key={r.sizeMm} className={bad.has(r.sizeMm) ? 'text-red-600' : 'text-graphite-800'}>
+            <tr key={r.sizeMm} className={bad.has(r.sizeMm) ? 'text-danger' : 'text-ink'}>
               <td className="py-1 pr-3 font-semibold">{formatSize(r.sizeMm, locale)}</td>
               <td className="py-1 pr-3">{formatNumber(r.retainedG, locale)}</td>
               <td className="py-1 pr-3">{formatNumber(r.retainedPct, locale)}</td>
@@ -171,12 +171,12 @@ function SieveDetail({ test }: { test: ClientTest }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-concrete-500">
+      <p className="mt-2 text-xs text-ink-soft">
         {t('aggregate.massBalance')}: %{formatNumber(calc.massBalancePct, locale, 2)}
         {calc.massBalanceWarning ? ` · ${t('aggregate.massBalanceWarning')}` : ''}
       </p>
       {noLimits ? (
-        <p className="mt-2 text-xs text-concrete-600">
+        <p className="mt-2 text-xs text-ink-soft">
           {t('aggregate.noLimitsAtTest')} <LimitsLink test={test} />
         </p>
       ) : null}
@@ -190,15 +190,15 @@ function MbDetail({ test }: { test: ClientTest }) {
   return (
     <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
       <div>
-        <dt className="text-xs text-concrete-500">{t('aggregate.f.sampleMass')}</dt>
+        <dt className="text-xs text-ink-soft">{t('aggregate.f.sampleMass')}</dt>
         <dd className="tabular font-semibold">{formatNumber(test.raw.sample_mass_g as number, locale, 2)} g</dd>
       </div>
       <div>
-        <dt className="text-xs text-concrete-500">{t('aggregate.f.dyeVolume')}</dt>
+        <dt className="text-xs text-ink-soft">{t('aggregate.f.dyeVolume')}</dt>
         <dd className="tabular font-semibold">{formatNumber(test.raw.dye_volume_ml as number, locale, 1)} ml</dd>
       </div>
       <div>
-        <dt className="text-xs text-concrete-500">{t('aggregate.limitUsed')}</dt>
+        <dt className="text-xs text-ink-soft">{t('aggregate.limitUsed')}</dt>
         <dd className="tabular font-semibold">
           {test.calc?.limit != null ? (
             `≤ ${formatNumber(test.calc.limit as number, locale, 2)} g/kg`
@@ -220,11 +220,11 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
   const t = useT();
   const locale = useLocale();
   return (
-    <ul className="divide-y divide-concrete-200">
+    <ul className="divide-y divide-line">
       {tests.map((test) => (
         <li key={test.id} className="py-1">
           <details className="group">
-            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-2 py-3 marker:hidden hover:bg-concrete-50">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-2 py-3 marker:hidden hover:bg-surface-hover">
               <span
                 aria-hidden="true"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-graphite-900 text-accent-400"
@@ -232,10 +232,10 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
                 {test.code === 'AGG_SIEVE' ? <Icons.sieve /> : <Icons.drop />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={test.status === 'invalidated' ? 'block font-semibold text-concrete-400 line-through' : 'block font-semibold text-graphite-900'}>
+                <span className={test.status === 'invalidated' ? 'block font-semibold text-ink-muted line-through' : 'block font-semibold text-ink'}>
                   {mainValue(test, locale, t)}
                 </span>
-                <span className="block text-xs text-concrete-500">
+                <span className="block text-xs text-ink-soft">
                   {formatDate(locale, test.tested_at, 'short')}
                   {showAggregate ? ` · ${test.aggregate_name}${test.fraction ? ` ${test.fraction}` : ''}` : ''}
                   {test.sample_ref ? ` · ${test.sample_ref}` : ''}
@@ -253,7 +253,7 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
                 <StatusBadge value={test.status} />
               </span>
             </summary>
-            <div className="mx-2 mb-3 rounded-xl border border-concrete-200 bg-concrete-50/60 p-4">
+            <div className="mx-2 mb-3 rounded-xl border border-line bg-surface-alt/60 p-4">
               {test.status === 'invalidated' && test.invalidation_reason ? (
                 <Alert tone="warning">
                   {t('aggregate.invalidatedReason')}: {test.invalidation_reason}
@@ -267,14 +267,14 @@ export function TestList({ tests, canWrite, showAggregate = true }: { tests: Cli
                 <PhysicalDetail test={test} />
               )}
               {test.device_name ? (
-                <p className={test.calibrated ? 'mt-3 text-xs text-concrete-600' : 'mt-3 text-xs font-medium text-amber-700'}>
+                <p className={test.calibrated ? 'mt-3 text-xs text-ink-soft' : 'mt-3 text-xs font-medium text-warning'}>
                   {t('labTests.f.equipment')}: {test.device_name}
                   {test.calibrated ? '' : ` · ${t('labTests.expiredShort')}`}
                 </p>
               ) : null}
-              {test.notes ? <p className="mt-3 text-sm text-concrete-600">{test.notes}</p> : null}
+              {test.notes ? <p className="mt-3 text-sm text-ink-soft">{test.notes}</p> : null}
               {showAggregate ? (
-                <Link href={`/dashboard/aggregate/${test.aggregate_source_id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-700 hover:text-accent-600">
+                <Link href={`/dashboard/aggregate/${test.aggregate_source_id}`} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-link hover:text-accent-400">
                   {t('aggregate.openCard')} <Icons.arrowRight width={16} height={16} />
                 </Link>
               ) : null}

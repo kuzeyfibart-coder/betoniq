@@ -7,7 +7,7 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 
 export function Card({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cx('rounded-2xl border border-concrete-200 bg-white p-6', className)}>
+    <section id={id} className={cx('rounded-2xl border border-line bg-surface p-6', className)}>
       {children}
     </section>
   );
@@ -17,8 +17,8 @@ export function CardHeader({ title, description, action }: { title: string; desc
   return (
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-lg font-bold text-graphite-900">{title}</h2>
-        {description ? <p className="mt-1 text-sm text-concrete-500">{description}</p> : null}
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-ink-soft">{description}</p> : null}
       </div>
       {action}
     </div>
@@ -29,8 +29,8 @@ export function PageHeader({ title, description, children }: { title: string; de
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-graphite-900">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-concrete-500">{description}</p> : null}
+        <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-ink-soft">{description}</p> : null}
       </div>
       {children}
     </div>
@@ -39,9 +39,9 @@ export function PageHeader({ title, description, children }: { title: string; de
 
 const buttonVariants = {
   primary: 'bg-accent-500 text-graphite-950 hover:bg-accent-400 disabled:bg-accent-400',
-  secondary: 'border border-concrete-300 bg-white text-graphite-900 hover:bg-concrete-100',
+  secondary: 'border border-line bg-surface text-ink hover:bg-surface-hover',
   dark: 'bg-graphite-900 text-white hover:bg-graphite-800',
-  ghost: 'text-graphite-700 hover:bg-concrete-100',
+  ghost: 'text-ink-soft hover:bg-surface-hover',
 } as const;
 
 export function Button({
@@ -72,23 +72,23 @@ type FieldProps = {
 export function Field({ label, name, error, hint, children }: FieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-sm font-medium text-graphite-800">
+      <label htmlFor={name} className="block text-sm font-medium text-ink">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${name}-error`} className="text-xs font-medium text-red-600">
+        <p id={`${name}-error`} className="text-xs font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-concrete-500">{hint}</p>
+        <p className="text-xs text-ink-soft">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const inputBase =
-  'block w-full rounded-md border bg-white px-3 text-sm text-graphite-900 placeholder:text-concrete-400 shadow-sm transition-colors focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30 disabled:bg-concrete-50 disabled:text-concrete-500';
+  'block w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted shadow-sm transition-colors focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30 disabled:bg-surface-alt disabled:text-ink-muted';
 
 export function Input({ invalid, className, ...props }: ComponentProps<'input'> & { invalid?: boolean }) {
   return (
@@ -96,7 +96,7 @@ export function Input({ invalid, className, ...props }: ComponentProps<'input'> 
       id={props.name}
       aria-invalid={invalid || undefined}
       aria-describedby={invalid ? `${props.name}-error` : undefined}
-      className={cx(inputBase, 'h-10', invalid ? 'border-red-500' : 'border-concrete-300', className)}
+      className={cx(inputBase, 'h-10', invalid ? 'border-red-500' : 'border-line', className)}
       {...props}
     />
   );
@@ -107,7 +107,7 @@ export function Textarea({ invalid, className, ...props }: ComponentProps<'texta
     <textarea
       id={props.name}
       aria-invalid={invalid || undefined}
-      className={cx(inputBase, 'py-2', invalid ? 'border-red-500' : 'border-concrete-300', className)}
+      className={cx(inputBase, 'py-2', invalid ? 'border-red-500' : 'border-line', className)}
       {...props}
     />
   );
@@ -115,10 +115,10 @@ export function Textarea({ invalid, className, ...props }: ComponentProps<'texta
 
 export function Alert({ tone, children }: { tone: 'error' | 'success' | 'info' | 'warning'; children: ReactNode }) {
   const tones = {
-    error: 'border-red-200 bg-red-50 text-red-800',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    info: 'border-blue-200 bg-blue-50 text-blue-800',
-    warning: 'border-accent-400/50 bg-accent-100 text-graphite-800',
+    error: 'border-danger/40 bg-danger-soft text-danger',
+    success: 'border-success/40 bg-success-soft text-success',
+    info: 'border-ink-soft/40 bg-surface-alt text-ink-soft',
+    warning: 'border-accent-400/50 bg-accent-soft text-ink',
   } as const;
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={cx('rounded-md border px-4 py-3 text-sm', tones[tone])}>
@@ -128,11 +128,11 @@ export function Alert({ tone, children }: { tone: 'error' | 'success' | 'info' |
 }
 
 const badgeTones = {
-  accent: { pill: 'bg-accent-100 text-accent-700', dot: 'bg-accent-500' },
-  success: { pill: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
-  warning: { pill: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
-  neutral: { pill: 'bg-concrete-100 text-concrete-500', dot: 'bg-concrete-400' },
-  danger: { pill: 'bg-red-50 text-red-700', dot: 'bg-red-500' },
+  accent: { pill: 'bg-accent-soft text-link', dot: 'bg-accent-500' },
+  success: { pill: 'bg-success-soft text-success', dot: 'bg-emerald-500' },
+  warning: { pill: 'bg-warning-soft text-warning', dot: 'bg-amber-500' },
+  neutral: { pill: 'bg-surface-alt text-ink-soft', dot: 'bg-concrete-400' },
+  danger: { pill: 'bg-danger-soft text-danger', dot: 'bg-red-500' },
 } as const;
 
 export function Badge({ children, tone = 'accent' }: { children: ReactNode; tone?: keyof typeof badgeTones }) {
@@ -145,7 +145,7 @@ export function Badge({ children, tone = 'accent' }: { children: ReactNode; tone
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('animate-pulse rounded-md bg-concrete-200', className)} />;
+  return <div className={cx('animate-pulse rounded-md bg-surface-hover', className)} />;
 }
 
 /** BetonIQ app icon: cylinder specimen + rising strength line (brand/icon-rounded.svg). */
@@ -166,8 +166,8 @@ export function BrandMark({ inverted = false }: { inverted?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <BrandIcon size={36} className={inverted ? 'ring-1 ring-white/10 rounded-[8px]' : undefined} />
-      <span className={cx('font-display text-xl font-bold tracking-tight', inverted ? 'text-white' : 'text-graphite-900')}>
-        Beton<span className={inverted ? 'text-accent-500' : 'text-accent-600'}>IQ</span>
+      <span className={cx('font-display text-xl font-bold tracking-tight', inverted ? 'text-white' : 'text-ink')}>
+        Beton<span className={inverted ? 'text-accent-500' : 'text-link'}>IQ</span>
       </span>
     </div>
   );
@@ -188,7 +188,7 @@ export function Avatar({ name, muted = false, size = 40 }: { name: string; muted
       style={{ width: size, height: size }}
       className={cx(
         'font-display inline-flex shrink-0 items-center justify-center rounded-full text-sm font-bold',
-        muted ? 'bg-concrete-100 text-concrete-400' : 'bg-graphite-900 text-accent-400',
+        muted ? 'bg-surface-alt text-ink-muted' : 'bg-graphite-900 text-accent-400',
       )}
     >
       {initials}
@@ -247,8 +247,8 @@ export function PageSkeleton() {
         </div>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="h-48 animate-pulse rounded-2xl bg-concrete-200/70" />
-        <div className="h-48 animate-pulse rounded-2xl bg-concrete-200/70" />
+        <div className="h-48 animate-pulse rounded-2xl bg-surface-hover/70" />
+        <div className="h-48 animate-pulse rounded-2xl bg-surface-hover/70" />
       </div>
     </div>
   );

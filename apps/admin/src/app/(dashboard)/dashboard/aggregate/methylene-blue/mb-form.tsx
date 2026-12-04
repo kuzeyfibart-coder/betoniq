@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { calculateMethyleneBlue, effectiveMbMax, evaluateMethyleneBlue } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
@@ -128,7 +128,7 @@ function MbFormInner({
             t('aggregate.chooseFirst')
           )}
         </div>
-        <p className="border-t border-white/10 pt-3 text-xs text-concrete-400">{t('aggregate.mbFormula')}</p>
+        <p className="border-t border-white/10 pt-3 text-xs text-ink-muted">{t('aggregate.mbFormula')}</p>
       </div>
     </form>
   );

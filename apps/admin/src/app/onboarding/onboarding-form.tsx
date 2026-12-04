@@ -27,14 +27,14 @@ export function OnboardingForm() {
             <Input name="name" placeholder={t('onboarding.companyNamePlaceholder')} required invalid={Boolean(e.name)} />
           </Field>
           <fieldset className="space-y-1.5">
-            <legend className="text-sm font-medium text-graphite-800">{t('onboarding.companyType')}</legend>
+            <legend className="text-sm font-medium text-ink">{t('onboarding.companyType')}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               {COMPANY_TYPES.map((type, i) => (
                 <label
                   key={type}
                   className={cx(
-                    'press flex cursor-pointer items-center gap-3 rounded-xl border border-concrete-300 bg-white px-4 py-3 text-sm font-medium text-graphite-800 hover:border-concrete-400',
-                    'has-[:checked]:border-accent-500 has-[:checked]:bg-accent-100 has-[:checked]:ring-2 has-[:checked]:ring-accent-500/20',
+                    'press flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-ink-muted',
+                    'has-[:checked]:border-accent-500 has-[:checked]:bg-accent-soft has-[:checked]:ring-2 has-[:checked]:ring-accent-500/20',
                   )}
                 >
                   <input type="radio" name="company_type" value={type} defaultChecked={i === 0} className="accent-accent-500" />
@@ -42,7 +42,7 @@ export function OnboardingForm() {
                 </label>
               ))}
             </div>
-            {e.company_type ? <p className="text-xs font-medium text-red-600">{m(e.company_type)}</p> : null}
+            {e.company_type ? <p className="text-xs font-medium text-danger">{m(e.company_type)}</p> : null}
           </fieldset>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('onboarding.cityOptional')} name="city" error={m(e.city)}>
@@ -65,7 +65,7 @@ export function OnboardingForm() {
             <Input name="plant_code" defaultValue="MERKEZ" maxLength={20} className="uppercase" required invalid={Boolean(e.plant_code)} />
           </Field>
         </div>
-        <p className="mt-3 text-xs text-concrete-500">{t('onboarding.morePlants')}</p>
+        <p className="mt-3 text-xs text-ink-soft">{t('onboarding.morePlants')}</p>
       </Card>
 
       <SubmitButton className="w-full" pendingLabel={t('onboarding.creating')}>

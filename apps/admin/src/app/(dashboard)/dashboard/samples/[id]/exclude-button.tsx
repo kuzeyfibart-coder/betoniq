@@ -15,7 +15,7 @@ export function ExcludeButton({ id }: { id: string }) {
   const t = useT();
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-concrete-500 underline hover:text-graphite-900">
+      <button type="button" onClick={() => setOpen(true)} className="text-xs font-semibold text-ink-soft underline hover:text-ink">
         {t('samples.exclude')}
       </button>
     );
@@ -27,7 +27,7 @@ export function ExcludeButton({ id }: { id: string }) {
       <SubmitButton variant="secondary" pendingLabel="…" className="h-8 px-2 text-xs">
         {t('samples.exclude')}
       </SubmitButton>
-      {state.status === 'error' ? <span className="w-full text-xs text-red-600">{state.message}</span> : null}
+      {state.status === 'error' ? <span className="w-full text-xs text-danger">{state.message}</span> : null}
     </form>
   );
 }

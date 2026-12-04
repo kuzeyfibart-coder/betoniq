@@ -18,14 +18,14 @@ function Usage({ label, used, max, t }: { label: string; used: number; max: numb
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-sm font-medium text-graphite-800">{label}</span>
-        <span className="font-display tabular text-lg font-bold text-graphite-900">
+        <span className="text-sm font-medium text-ink">{label}</span>
+        <span className="font-display tabular text-lg font-bold text-ink">
           {used}
-          <span className="ml-1 text-sm font-medium text-concrete-500">/ {max ?? t('common.unlimited')}</span>
+          <span className="ml-1 text-sm font-medium text-ink-soft">/ {max ?? t('common.unlimited')}</span>
         </span>
       </div>
       {max ? (
-        <div className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-concrete-100">
+        <div className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-surface-alt">
           <div className={full ? 'h-full rounded-full bg-amber-500' : 'h-full rounded-full bg-accent-500'} style={{ width: `${pct}%` }} />
           {Array.from({ length: Math.max(0, Math.min(max, 20) - 1) }, (_, i) => (
             <span key={i} className="absolute inset-y-0 w-px bg-white/70" style={{ left: `${((i + 1) / Math.min(max, 20)) * 100}%` }} />
@@ -86,7 +86,7 @@ async function SubscriptionContent() {
           <CardHeader title={t('subscription.howTitle')} />
           <ol className="space-y-4">
             {STEPS.map((step, i) => (
-              <li key={step} className="flex gap-3 text-sm text-graphite-700">
+              <li key={step} className="flex gap-3 text-sm text-ink-soft">
                 <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-graphite-900 text-xs font-bold text-accent-400">
                   {i + 1}
                 </span>
@@ -94,7 +94,7 @@ async function SubscriptionContent() {
               </li>
             ))}
           </ol>
-          <p className="mt-5 border-t border-concrete-200 pt-4 text-xs leading-5 text-concrete-500">
+          <p className="mt-5 border-t border-line pt-4 text-xs leading-5 text-ink-soft">
             {t('subscription.paymentNote')}
           </p>
         </Card>

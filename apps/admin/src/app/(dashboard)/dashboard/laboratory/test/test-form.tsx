@@ -77,17 +77,17 @@ export function TestForm({
           <DeviceSelect devices={devices} labelKey="labTests.f.equipment" />
           <div className="flex items-end justify-end">
             <div className="text-right">
-              <p className="text-xs text-concrete-500">{t('samples.mean')}</p>
-              <p className="font-display tabular text-4xl font-bold text-graphite-900">
-                {mean !== null ? formatNumber(mean, locale, 1) : '—'} <span className="text-lg text-concrete-500">MPa</span>
+              <p className="text-xs text-ink-soft">{t('samples.mean')}</p>
+              <p className="font-display tabular text-4xl font-bold text-ink">
+                {mean !== null ? formatNumber(mean, locale, 1) : '—'} <span className="text-lg text-ink-soft">MPa</span>
               </p>
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="text-left text-xs text-concrete-500">
-              <tr className="border-b border-concrete-200">
+            <thead className="text-left text-xs text-ink-soft">
+              <tr className="border-b border-line">
                 <th className="py-2 pr-2 font-medium">#</th>
                 <th className="py-2 pr-2 font-medium">{t('samples.f.load')} (kN)</th>
                 <th className="py-2 pr-2 font-medium">{t('samples.f.sideA')} (mm)</th>
@@ -98,7 +98,7 @@ export function TestForm({
                 <th className="py-2 pr-2 text-right font-medium">{t('samples.strength')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-concrete-100">
+            <tbody className="divide-y divide-line">
               {specimens.map((s, i) => {
                 const r = rows[s.id] ?? { load: '', a: '', b: '', h: '', m: '' };
                 const res = strengths[i];
@@ -121,8 +121,8 @@ export function TestForm({
                   <tr key={s.id}>
                     <td className="py-1.5 pr-2">
                       <input type="hidden" name="specimen_id" value={s.id} />
-                      <span className="font-display font-bold text-graphite-900">{s.specimen_no}</span>
-                      <span className="block text-[11px] text-concrete-400">{t(`samples.types.${s.specimen_type}` as MessageKey)}</span>
+                      <span className="font-display font-bold text-ink">{s.specimen_no}</span>
+                      <span className="block text-[11px] text-ink-muted">{t(`samples.types.${s.specimen_type}` as MessageKey)}</span>
                     </td>
                     {cell('load', 'load')}
                     {cell('a', 'a', t('samples.nominal'))}
@@ -130,14 +130,14 @@ export function TestForm({
                     {cell('h', 'h', t('samples.nominal'))}
                     {cell('m', 'm')}
                     <td className="py-1.5 pr-2">
-                      <select name={`fail_${s.id}`} aria-label={t('samples.f.failure')} defaultValue="satisfactory" className="h-9 rounded-md border border-concrete-300 bg-white px-2 text-xs">
+                      <select name={`fail_${s.id}`} aria-label={t('samples.f.failure')} defaultValue="satisfactory" className="h-9 rounded-md border border-line bg-surface px-2 text-xs">
                         <option value="satisfactory">{t('samples.failureOk')}</option>
                         <option value="unsatisfactory">{t('samples.failureBad')}</option>
                       </select>
                     </td>
                     <td className="tabular py-1.5 pr-2 text-right">
-                      <span className="font-display text-lg font-bold text-graphite-900">{res ? formatNumber(res.strengthMpa, locale, 1) : '—'}</span>
-                      {res?.densityKgM3 ? <span className="block text-[11px] text-concrete-500">{res.densityKgM3} kg/m³</span> : null}
+                      <span className="font-display text-lg font-bold text-ink">{res ? formatNumber(res.strengthMpa, locale, 1) : '—'}</span>
+                      {res?.densityKgM3 ? <span className="block text-[11px] text-ink-soft">{res.densityKgM3} kg/m³</span> : null}
                     </td>
                   </tr>
                 );
@@ -145,7 +145,7 @@ export function TestForm({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-concrete-500">{t('samples.testHint')}</p>
+        <p className="mt-3 text-xs text-ink-soft">{t('samples.testHint')}</p>
       </Card>
 
       <Card>

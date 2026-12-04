@@ -46,7 +46,7 @@ async function EbisContent({ searchParams }: { searchParams: Promise<{ sample?: 
               <ul className="flex flex-wrap gap-2">
                 {missing.slice(0, 40).map((s) => (
                   <li key={s.id}>
-                    <Link href={`/dashboard/ebis?sample=${s.id}`} className="inline-flex rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">
+                    <Link href={`/dashboard/ebis?sample=${s.id}`} className="inline-flex rounded-lg border border-warning/40 bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning hover:bg-warning-soft">
                       {s.sample_no}
                     </Link>
                   </li>
@@ -57,12 +57,12 @@ async function EbisContent({ searchParams }: { searchParams: Promise<{ sample?: 
           <Card>
             <CardHeader title={t('ebis.listTitle')} />
             {records.length === 0 ? (
-              <p className="text-sm text-concrete-500">{t('ebis.empty')}</p>
+              <p className="text-sm text-ink-soft">{t('ebis.empty')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
-                  <thead className="text-left text-xs text-concrete-500">
-                    <tr className="border-b border-concrete-200">
+                  <thead className="text-left text-xs text-ink-soft">
+                    <tr className="border-b border-line">
                       <th className="py-2 pr-3 font-medium">{t('ebis.f.date')}</th>
                       <th className="py-2 pr-3 font-medium">{t('quality.f.sample')}</th>
                       <th className="py-2 pr-3 font-medium">{t('ebis.f.reference')}</th>
@@ -70,18 +70,18 @@ async function EbisContent({ searchParams }: { searchParams: Promise<{ sample?: 
                       <th className="py-2 pr-3 font-medium">{t('quality.f.status')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-concrete-100">
+                  <tbody className="divide-y divide-line">
                     {records.map((r) => (
                       <tr key={r.id}>
-                        <td className="tabular py-2.5 pr-3 text-graphite-700">{formatDate(locale, `${r.transaction_date}T12:00:00Z`, 'short')}</td>
+                        <td className="tabular py-2.5 pr-3 text-ink-soft">{formatDate(locale, `${r.transaction_date}T12:00:00Z`, 'short')}</td>
                         <td className="py-2.5 pr-3">
-                          <Link href={`/dashboard/samples/${r.sample_id}`} className="font-semibold text-accent-700 hover:text-accent-600">
+                          <Link href={`/dashboard/samples/${r.sample_id}`} className="font-semibold text-link hover:text-accent-400">
                             {r.sample.sample_no}
                           </Link>
-                          <span className="block text-xs text-concrete-500">{[r.sample.concrete_class, r.sample.site_name].filter(Boolean).join(' · ')}</span>
+                          <span className="block text-xs text-ink-soft">{[r.sample.concrete_class, r.sample.site_name].filter(Boolean).join(' · ')}</span>
                         </td>
-                        <td className="py-2.5 pr-3 font-semibold text-graphite-900">{r.ebis_reference}</td>
-                        <td className="py-2.5 pr-3 text-graphite-700">{t(`ebis.type.${r.transaction_type}` as MessageKey)}</td>
+                        <td className="py-2.5 pr-3 font-semibold text-ink">{r.ebis_reference}</td>
+                        <td className="py-2.5 pr-3 text-ink-soft">{t(`ebis.type.${r.transaction_type}` as MessageKey)}</td>
                         <td className="py-2.5 pr-3">
                           <Badge tone={TONE[r.status]}>{t(`ebis.status.${r.status}` as MessageKey)}</Badge>
                         </td>

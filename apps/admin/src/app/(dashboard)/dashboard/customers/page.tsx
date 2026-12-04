@@ -36,9 +36,9 @@ async function CustomersContent() {
         <Card className="xl:col-span-2">
           <CardHeader title={t('production.customerList')} />
           {customers.length === 0 ? (
-            <p className="text-sm text-concrete-500">{t('production.noCustomers')}</p>
+            <p className="text-sm text-ink-soft">{t('production.noCustomers')}</p>
           ) : (
-            <ul className="divide-y divide-concrete-200">
+            <ul className="divide-y divide-line">
               {customers.map((c) => (
                 <li key={c.id} className="py-4">
                   <details className="group">
@@ -47,27 +47,27 @@ async function CustomersContent() {
                         <Icons.team />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-graphite-900">{c.name}</span>
-                        <span className="block text-xs text-concrete-500">
+                        <span className="block font-semibold text-ink">{c.name}</span>
+                        <span className="block text-xs text-ink-soft">
                           {t('production.sitesCount', { count: c.projects.length })}
                           {c.contact_name ? ` · ${c.contact_name}` : ''}
                           {c.phone ? ` · ${c.phone}` : ''}
                         </span>
                       </span>
-                      <Icons.arrowRight width={16} height={16} className="text-concrete-400 transition-transform group-open:rotate-90" />
+                      <Icons.arrowRight width={16} height={16} className="text-ink-muted transition-transform group-open:rotate-90" />
                     </summary>
                     <div className="mt-3 pl-13">
                       {c.projects.length ? (
                         <ul className="space-y-1">
                           {c.projects.map((p) => (
-                            <li key={p.id} className="text-sm text-graphite-800">
+                            <li key={p.id} className="text-sm text-ink">
                               <span className="font-semibold">{p.name}</span>
-                              <span className="text-concrete-500">{[p.address, p.building_inspection_firm].filter(Boolean).map((x) => ` · ${x}`).join('')}</span>
+                              <span className="text-ink-soft">{[p.address, p.building_inspection_firm].filter(Boolean).map((x) => ` · ${x}`).join('')}</span>
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-sm text-concrete-500">{t('production.noSites')}</p>
+                        <p className="text-sm text-ink-soft">{t('production.noSites')}</p>
                       )}
                       {canSite ? <NewSiteForm customerId={c.id} /> : null}
                     </div>
