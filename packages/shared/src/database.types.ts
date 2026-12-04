@@ -121,13 +121,13 @@ export type Database = {
           calculated_at: string | null
           calculation_method: string | null
           calculation_version: string | null
+          calibration_id: string | null
           company_id: string
           conformity: string
           created_at: string
           created_by: string | null
           deleted_at: string | null
           deleted_by: string | null
-          calibration_id: string | null
           device_id: string | null
           id: string
           invalidation_reason: string | null
@@ -150,13 +150,13 @@ export type Database = {
           calculated_at?: string | null
           calculation_method?: string | null
           calculation_version?: string | null
+          calibration_id?: string | null
           company_id: string
           conformity?: string
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          calibration_id?: string | null
           device_id?: string | null
           id?: string
           invalidation_reason?: string | null
@@ -178,13 +178,13 @@ export type Database = {
           calculated_at?: string | null
           calculation_method?: string | null
           calculation_version?: string | null
+          calibration_id?: string | null
           company_id?: string
           conformity?: string
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          calibration_id?: string | null
           device_id?: string | null
           id?: string
           invalidation_reason?: string | null
@@ -201,6 +201,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "aggregate_tests_calibration_id_fkey"
+            columns: ["calibration_id"]
+            isOneToOne: false
+            referencedRelation: "device_calibrations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "aggregate_tests_company_id_fkey"
             columns: ["company_id"]
@@ -518,6 +525,111 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: true
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conformity_evaluations: {
+        Row: {
+          approved_by: string
+          company_id: string
+          concrete_class: string
+          created_at: string
+          created_by: string | null
+          customer_name: string | null
+          decision: string
+          eval_day: string
+          evaluated_at: string
+          fck: number
+          group_key: string
+          id: string
+          input: NonNullable<Json>
+          method: string
+          method_version: string
+          note: string | null
+          results: NonNullable<Json>
+          site_name: string | null
+          standard_ref: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by: string
+          company_id: string
+          concrete_class: string
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          decision: string
+          eval_day: string
+          evaluated_at?: string
+          fck: number
+          group_key: string
+          id?: string
+          input: NonNullable<Json>
+          method: string
+          method_version: string
+          note?: string | null
+          results: NonNullable<Json>
+          site_name?: string | null
+          standard_ref: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_by?: string
+          company_id?: string
+          concrete_class?: string
+          created_at?: string
+          created_by?: string | null
+          customer_name?: string | null
+          decision?: string
+          eval_day?: string
+          evaluated_at?: string
+          fck?: number
+          group_key?: string
+          id?: string
+          input?: NonNullable<Json>
+          method?: string
+          method_version?: string
+          note?: string | null
+          results?: NonNullable<Json>
+          site_name?: string | null
+          standard_ref?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conformity_evaluations_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conformity_evaluations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conformity_evaluations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conformity_evaluations_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -918,83 +1030,36 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
         }
-        Relationships: []
-      }
-      conformity_evaluations: {
-        Row: {
-          approved_by: string
-          company_id: string
-          concrete_class: string
-          created_at: string
-          created_by: string | null
-          customer_name: string | null
-          decision: string
-          eval_day: string
-          evaluated_at: string
-          fck: number
-          group_key: string
-          id: string
-          input: Json
-          method: string
-          method_version: string
-          note: string | null
-          results: Json
-          site_name: string | null
-          standard_ref: string
-          status: string
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          approved_by: string
-          company_id: string
-          concrete_class: string
-          created_at?: string
-          created_by?: string | null
-          customer_name?: string | null
-          decision: string
-          eval_day: string
-          evaluated_at?: string
-          fck: number
-          group_key: string
-          id?: string
-          input: Json
-          method: string
-          method_version: string
-          note?: string | null
-          results: Json
-          site_name?: string | null
-          standard_ref: string
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          approved_by?: string
-          company_id?: string
-          concrete_class?: string
-          created_at?: string
-          created_by?: string | null
-          customer_name?: string | null
-          decision?: string
-          eval_day?: string
-          evaluated_at?: string
-          fck?: number
-          group_key?: string
-          id?: string
-          input?: Json
-          method?: string
-          method_version?: string
-          note?: string | null
-          results?: Json
-          site_name?: string | null
-          standard_ref?: string
-          status?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "device_calibrations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_calibrations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_calibrations_device_fk"
+            columns: ["company_id", "device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "device_calibrations_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       devices: {
         Row: {
@@ -3044,12 +3109,12 @@ export type Database = {
           ambient_conditions: NonNullable<Json>
           approved_at: string | null
           approved_by: string | null
+          calibration_id: string | null
           company_id: string
           created_at: string
           created_by: string | null
           deleted_at: string | null
           deleted_by: string | null
-          calibration_id: string | null
           device_id: string | null
           id: string
           notes: string | null
@@ -3069,12 +3134,12 @@ export type Database = {
           ambient_conditions?: NonNullable<Json>
           approved_at?: string | null
           approved_by?: string | null
+          calibration_id?: string | null
           company_id: string
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          calibration_id?: string | null
           device_id?: string | null
           id?: string
           notes?: string | null
@@ -3093,12 +3158,12 @@ export type Database = {
           ambient_conditions?: NonNullable<Json>
           approved_at?: string | null
           approved_by?: string | null
+          calibration_id?: string | null
           company_id?: string
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          calibration_id?: string | null
           device_id?: string | null
           id?: string
           notes?: string | null
@@ -3119,6 +3184,13 @@ export type Database = {
             columns: ["approved_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "test_sessions_calibration_id_fkey"
+            columns: ["calibration_id"]
+            isOneToOne: false
+            referencedRelation: "device_calibrations"
             referencedColumns: ["id"]
           },
           {
@@ -3192,6 +3264,25 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_membership_id: string }; Returns: string }
+      approve_conformity: {
+        Args: {
+          p_company_id: string
+          p_concrete_class: string
+          p_customer_name: string
+          p_decision: string
+          p_eval_day: string
+          p_fck: number
+          p_group_key: string
+          p_input: Json
+          p_method: string
+          p_method_version: string
+          p_note?: string
+          p_results: Json
+          p_site_name: string
+          p_standard_ref: string
+        }
+        Returns: string
+      }
       close_company: {
         Args: { p_company_id: string; p_reason: string }
         Returns: undefined
@@ -3284,25 +3375,6 @@ export type Database = {
           trial_ends_at: string
           writable: boolean
         }[]
-      }
-      approve_conformity: {
-        Args: {
-          p_company_id: string
-          p_concrete_class: string
-          p_customer_name: string
-          p_decision: string
-          p_eval_day: string
-          p_fck: number
-          p_group_key: string
-          p_input: Json
-          p_method: string
-          p_method_version: string
-          p_note?: string
-          p_results: Json
-          p_site_name: string
-          p_standard_ref: string
-        }
-        Returns: string
       }
       prepare_account_deletion: {
         Args: Record<PropertyKey, never>
