@@ -2,9 +2,9 @@ import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
-import { Notice } from '@/components/ui';
+import { Button, Notice } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -21,7 +21,7 @@ type Row = {
 
 /** "Agrega deneyleri": latest aggregate tests with their conformity (entering sieve data stays on the web panel). */
 export default function AggregateScreen() {
-  const { activeCompany } = useCompany();
+  const { activeCompany, permissions } = useCompany();
   const { t, locale } = useI18n();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState(false);
@@ -55,6 +55,12 @@ export default function AggregateScreen() {
         ListHeaderComponent={
           <View style={styles.head}>
             <Text style={styles.intro}>{t('mobile.aggIntro')}</Text>
+            {permissions.has('aggregate.write') ? (
+              <View style={styles.actions}>
+                <Button label={t('aggregate.sieveTitle')} onPress={() => router.push('/aggregate-sieve')} />
+                <Button label={t('aggregate.mbTitle')} variant="secondary" onPress={() => router.push('/aggregate-mb')} />
+              </View>
+            ) : null}
             {error ? <Notice tone="error">{t('aggregate.loadError')}</Notice> : null}
           </View>
         }
@@ -88,6 +94,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: semantic.background },
   list: { padding: spacing.lg, gap: spacing.sm },
   head: { gap: spacing.sm, marginBottom: spacing.sm },
+  actions: { gap: spacing.sm },
   intro: { fontFamily: fonts.body, fontSize: fontSize.sm, color: colors.concrete500, lineHeight: 20 },
   spin: { marginTop: spacing.xl },
   empty: { textAlign: 'center', marginTop: spacing.xl, fontFamily: fonts.body, color: colors.concrete500 },

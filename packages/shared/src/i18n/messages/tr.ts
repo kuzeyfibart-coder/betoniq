@@ -604,7 +604,7 @@ export const tr = {
   },
   mobile: {
     hello: 'Merhaba',
-    webHint: 'Agrega sonucu girişi, elek analizi, rapor yazdırma ve yönetim ayarları web panelinde.',
+    webHint: 'Rapor yazdırma, diğer agrega deneyleri ve yönetim ayarları web panelinde.',
     sampleTab: 'Numune al',
     sampleIntro: 'Şantiyede numuneyi ve taze beton ölçümlerini girin. Numune numarası ve kırım tarihleri otomatik oluşur.',
     cubesTitle: 'Küpler (150 mm)',
@@ -712,7 +712,7 @@ export const tr = {
     moreReports: 'Raporlar',
     save: 'Kaydet',
     aggTitle: 'Agrega deneyleri',
-    aggIntro: 'Son agrega deneyleri ve uygunluk durumu. Elek ve metilen mavisi sonuçlarını girmek için web panelini kullanın.',
+    aggIntro: 'Elek analizi ve metilen mavisi sonuçlarını buradan girebilirsiniz. Aşağıda son deneyler ve uygunluk durumu var.',
     aggEmpty: 'Henüz agrega deneyi yok.',
     confTitle: 'Uygunluk',
     confIntro: 'Aynı gün, şantiye ve sınıftaki numuneler tek grup olarak TS 13515 Ek B1 ile değerlendirilir (son 120 gün).',

@@ -603,7 +603,7 @@ export const en: Messages = {
   },
   mobile: {
     hello: 'Hello',
-    webHint: 'Entering aggregate results and sieve analysis, printing reports and admin settings are in the web panel.',
+    webHint: 'Printing reports, other aggregate tests and admin settings are in the web panel.',
     sampleTab: 'Take sample',
     sampleIntro: 'Enter the sample and fresh concrete readings on site. The sample number and test dates are created automatically.',
     cubesTitle: 'Cubes (150 mm)',
@@ -711,7 +711,7 @@ export const en: Messages = {
     moreReports: 'Reports',
     save: 'Save',
     aggTitle: 'Aggregate tests',
-    aggIntro: 'Latest aggregate tests and conformity. Use the web panel to enter sieve and methylene blue results.',
+    aggIntro: 'Enter sieve analysis and methylene blue results here. Latest tests and conformity are listed below.',
     aggEmpty: 'No aggregate tests yet.',
     confTitle: 'Conformity',
     confIntro: 'Samples of the same day, site and class are evaluated as one group per TS 13515 Annex B1 (last 120 days).',
