@@ -8,6 +8,7 @@ export default function TabsLayout() {
   const t = useT();
   return (
     <Tabs
+      backBehavior="history"
       tabBar={(props) => <AppTabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: semantic.background } }}
     >
