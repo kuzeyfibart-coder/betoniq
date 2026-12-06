@@ -1,4 +1,4 @@
-﻿import type { Messages } from './tr';
+import type { Messages } from './tr';
 
 /** English. Must contain exactly the keys of `tr` (the type enforces it). */
 export const en: Messages = {
@@ -78,6 +78,11 @@ export const en: Messages = {
     invited: 'Invited',
     active: 'Active',
     disabled: 'Disabled',
+  },
+  errors: {
+    title: 'Something went wrong',
+    text: 'An unexpected error occurred. Our team has been notified. You can try the page again.',
+    retry: 'Try again',
   },
   authErrors: {
     unexpected: 'Something went wrong. Please try again.',

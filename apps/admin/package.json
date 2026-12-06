@@ -13,6 +13,7 @@
     "@betoniq/calculations": "0.1.0",
     "@betoniq/shared": "0.1.0",
     "@betoniq/validation": "0.1.0",
+    "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.58.0",
     "exceljs": "^4.4.0",

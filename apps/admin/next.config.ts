@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
@@ -37,4 +38,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: 'kuzeyfibart',
+  project: 'betoniq-web',
+  // Source maps are uploaded when SENTRY_AUTH_TOKEN is set in the build environment (Netlify); without it the
+  // build just skips the upload.
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  webpack: { treeshake: { removeDebugLogging: true } },
+});

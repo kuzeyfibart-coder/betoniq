@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Turkish - the source language. Every key here must exist in every other
  * language file (enforced by the `Messages` type). Use {name} for variables.
  */
@@ -79,6 +79,11 @@ export const tr = {
     invited: 'Davetli',
     active: 'Aktif',
     disabled: 'Devre dışı',
+  },
+  errors: {
+    title: 'Bir şeyler ters gitti',
+    text: 'Beklenmeyen bir hata oluştu. Ekibimize haber verildi. Sayfayı yeniden deneyebilirsiniz.',
+    retry: 'Tekrar dene',
   },
   authErrors: {
     unexpected: 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.',
