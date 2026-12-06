@@ -155,7 +155,7 @@ export default function AggregateSieve() {
         <>
           <Card>
             {error ? <Notice tone="error">{error}</Notice> : null}
-            <PickerField label={t('aggregate.f.aggregate')} value={sourceName} onChange={chooseSource} options={sources.map((s) => s.name)} title={t('aggregate.choose')} />
+            <PickerField label={t('aggregate.f.aggregate')} value={sourceName} onChange={chooseSource} options={sources.map((s) => s.name)} title={t('aggregate.choose')} allowNew={false} />
             <TextField label={`${t('aggregate.f.dryMass')} (M1, g)`} value={dry} onChangeText={setDry} keyboardType="decimal-pad" />
             <TextField label={`${t('aggregate.f.washedMass')} (M2, g)`} value={washed} onChangeText={setWashed} keyboardType="decimal-pad" />
             <TextField label={`${t('aggregate.f.panMass')} (P, g)`} value={pan} onChangeText={setPan} keyboardType="decimal-pad" placeholder="0" />

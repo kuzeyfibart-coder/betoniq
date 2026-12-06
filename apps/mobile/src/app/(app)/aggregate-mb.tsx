@@ -101,7 +101,7 @@ export default function AggregateMb() {
           <Card>
             {error ? <Notice tone="error">{error}</Notice> : null}
             <Text style={styles.intro}>{t('aggregate.mbIntro')}</Text>
-            <PickerField label={t('aggregate.f.aggregate')} value={sourceName} onChange={setSourceName} options={sources.map((s) => s.name)} title={t('aggregate.choose')} />
+            <PickerField label={t('aggregate.f.aggregate')} value={sourceName} onChange={setSourceName} options={sources.map((s) => s.name)} title={t('aggregate.choose')} allowNew={false} />
             <TextField label={`${t('aggregate.f.sampleMass')} (M1, g)`} value={mass} onChangeText={setMass} keyboardType="decimal-pad" />
             <TextField label={`${t('aggregate.f.dyeVolume')} (V1, ml)`} value={dye} onChangeText={setDye} keyboardType="decimal-pad" />
           </Card>
