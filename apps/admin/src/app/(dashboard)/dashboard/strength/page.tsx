@@ -1,4 +1,4 @@
-import { meanStrength } from '@betoniq/calculations';
+﻿import { meanStrength } from '@betoniq/calculations';
 import { formatDate } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -61,7 +61,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
 
   return (
     <>
-      <PageBand image="/img/dayanim-beton.webp" imagePosition="object-[center_50%]" title={t('strength.title')} description={t('strength.intro')} />
+      <PageBand image="/img/dayanim-temel.webp" imagePosition="object-[center_50%]" title={t('strength.title')} description={t('strength.intro')} />
 
       {classes.length === 0 ? (
         <Card>

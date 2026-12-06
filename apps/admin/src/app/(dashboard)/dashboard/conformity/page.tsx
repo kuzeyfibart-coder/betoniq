@@ -1,4 +1,4 @@
-import { formatDate, type MessageKey } from '@betoniq/shared';
+﻿import { formatDate, type MessageKey } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -30,7 +30,7 @@ async function ConformityContent() {
   return (
     <>
       <PageBand
-        image="/img/uygunluk-dokum.webp"
+        image="/img/uygunluk-akis.webp"
         imagePosition="object-[center_45%]"
         title={t('conformity.title')}
         description={t('conformity.intro')}

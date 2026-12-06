@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
@@ -25,7 +25,7 @@ async function RecipesContent() {
   return (
     <>
       <PageBand
-        image="/img/recete-dokum.webp"
+        image="/img/recete-akis.webp"
         title={t('production.recipesTitle')}
         description={t('production.recipesIntro')}
         stats={[{ label: t('production.statRecipes'), value: recipes.filter((r) => r.is_active).length }]}

@@ -28,7 +28,8 @@ async function EquipmentContent() {
   return (
     <>
       <PageBand
-        image="/img/ekipman-pompa.webp"
+        image="/img/ekipman-zemin.webp"
+        imagePosition="object-[center_72%]"
         title={t('equipment.title')}
         description={t('equipment.intro')}
         stats={[

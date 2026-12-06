@@ -26,8 +26,8 @@ async function ProfileContent() {
   return (
     <>
       <PageBand
-        image="/img/profil-sis.webp"
-        imagePosition="object-[center_30%]"
+        image="/img/profil-baraj2.webp"
+        imagePosition="object-[center_50%]"
         title={profile?.full_name || t("profile.fallbackTitle")}
         description={user.email ?? undefined}
         actions={

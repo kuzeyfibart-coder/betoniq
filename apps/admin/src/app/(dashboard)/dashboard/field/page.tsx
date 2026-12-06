@@ -53,8 +53,8 @@ async function FieldContent() {
   return (
     <>
       <PageBand
-        image="/img/saha-pompa.webp"
-        imagePosition="object-[center_55%]"
+        image="/img/saha-zemin.webp"
+        imagePosition="object-[center_80%]"
         title={t('samples.fieldTitle')}
         description={t('samples.fieldIntro')}
         stats={[{ label: t('samples.fieldStat'), value: rows.length }]}
