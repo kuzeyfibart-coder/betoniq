@@ -27,7 +27,7 @@ async function EbisContent({ searchParams }: { searchParams: Promise<{ sample?: 
   return (
     <>
       <PageBand
-        image="/img/dokum-donati.webp"
+        image="/img/ebis-vinc.webp"
         title={t('ebis.title')}
         description={t('ebis.intro')}
         stats={[

@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   img: { width: '100%', height: '100%' },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(7,18,23,0.96)', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
+  backdrop: { flex: 1, backgroundColor: 'rgba(23,33,38,0.96)', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
   full: { width: '100%', height: '85%' },
   close: { fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.highlight, marginTop: spacing.md },
 });

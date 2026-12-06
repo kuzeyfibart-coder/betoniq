@@ -95,7 +95,7 @@ export default function DashboardScreen() {
     <Screen>
       <ImageBackground source={photos.pourRebar} resizeMode="cover" style={styles.header} imageStyle={styles.headerImage}>
         <LinearGradient
-          colors={['rgba(7,18,23,0.97)', 'rgba(7,18,23,0.80)', 'rgba(7,18,23,0.35)']}
+          colors={['rgba(23,33,38,0.97)', 'rgba(23,33,38,0.80)', 'rgba(23,33,38,0.35)']}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={[StyleSheet.absoluteFill, styles.headerImage]}
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + 2,
-    backgroundColor: 'rgba(166,224,218,0.12)',
+    backgroundColor: 'rgba(247,235,212,0.12)',
     borderRadius: 999,
     paddingHorizontal: spacing.md,
     paddingVertical: 4,

@@ -35,7 +35,7 @@ async function PlantsContent() {
   return (
     <>
       <PageBand
-        image="/img/mikser-santiye.jpg"
+        image="/img/tesis-santral.webp"
         imagePosition="object-[center_45%]"
         title={t('plants.title')}
         description={t('plants.intro')}

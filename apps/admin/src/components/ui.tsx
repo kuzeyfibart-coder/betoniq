@@ -208,8 +208,8 @@ export function StrengthCurve() {
       <svg viewBox="0 0 1000 48" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id="strength-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#06bcb3" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#06bcb3" stopOpacity="0" />
+            <stop offset="0" stopColor="#ecd09c" stopOpacity="0.22" />
+            <stop offset="1" stopColor="#ecd09c" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5 V48 H0 Z" fill="url(#strength-fill)" />
@@ -237,7 +237,7 @@ export function PageSkeleton() {
   return (
     <div aria-busy="true">
       <section className="relative mb-8 overflow-hidden rounded-2xl bg-graphite-950">
-        <div className="flex min-h-56 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex min-h-72 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:min-h-80 sm:px-8 lg:min-h-96 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl flex-1">
             <div className="h-9 w-56 animate-pulse rounded-md bg-white/10" />
             <div className="mt-3 h-4 w-full max-w-md animate-pulse rounded bg-white/5" />
@@ -277,15 +277,17 @@ export function PageBand({
   return (
     <section className="relative mb-8 overflow-hidden rounded-2xl bg-graphite-950 text-white">
       <Image src={image} alt="" fill loading="eager" sizes="(min-width: 1280px) 1200px, 100vw" className={cx('object-cover', imagePosition)} />
-      <div className="absolute inset-0 bg-linear-to-r from-graphite-950/90 via-graphite-950/40 to-transparent" />
-      <div className="relative flex min-h-56 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+      {/* Photo stays vivid; darkening only where text sits (left, bottom). */}
+      <div className="absolute inset-0 bg-linear-to-r from-graphite-950/90 via-graphite-950/50 to-transparent to-80%" />
+      <div className="absolute inset-0 bg-linear-to-t from-graphite-950/70 via-transparent to-graphite-950/25" />
+      <div className="relative flex min-h-72 flex-col justify-end gap-6 px-6 pt-10 pb-16 sm:min-h-80 sm:px-8 lg:min-h-96 lg:flex-row lg:items-end lg:justify-between [text-shadow:0_1px_10px_rgb(0_0_0/0.55)]">
         <div className="max-w-xl">
           <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
-          {description ? <p className="mt-2 text-sm leading-6 text-concrete-200">{description}</p> : null}
+          {description ? <p className="mt-2 text-sm leading-6 text-concrete-100">{description}</p> : null}
           {actions ? <div className="mt-5 flex flex-wrap gap-3">{actions}</div> : null}
         </div>
         {stats && stats.length > 0 ? (
-          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+          <dl className="flex flex-wrap gap-x-10 gap-y-4 rounded-xl bg-graphite-950/60 px-5 py-3 backdrop-blur-sm">
             {stats.map((s) => (
               <div key={s.label}>
                 <dt className="text-xs text-concrete-300">{s.label}</dt>

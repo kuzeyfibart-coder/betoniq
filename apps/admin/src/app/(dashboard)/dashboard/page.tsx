@@ -34,15 +34,15 @@ async function WelcomeHero() {
   return (
     <section className="relative mb-6 overflow-hidden rounded-xl bg-graphite-950 text-white shadow-sm">
       <Image
-        src="/img/dokum-donati.webp"
+        src="/img/pompa-gunbatimi.webp"
         alt={t('dashboard.heroAlt')}
         fill
         loading="eager"
         sizes="(min-width: 1280px) 1200px, 100vw"
-        className="object-cover object-[center_60%]"
+        className="object-cover object-[center_45%]"
       />
       <div className="absolute inset-0 bg-linear-to-r from-graphite-950/90 via-graphite-950/40 to-transparent" />
-      <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative flex min-h-72 flex-col justify-end gap-6 p-6 sm:min-h-80 sm:p-8 lg:min-h-96 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <p className="text-sm font-medium text-accent-400">{t('dashboard.welcome')}</p>
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{name}</h1>

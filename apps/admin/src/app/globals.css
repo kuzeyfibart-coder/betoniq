@@ -4,62 +4,60 @@
    Legacy names (graphite / concrete / accent) are kept as the primary scale names so
    existing screens re-skin automatically; new code may use navy / ice / cyan / lime. */
 @theme {
-  /* SADECE 6 renkli site paleti:
-       turkuaz #06BCB3, sari #E6D787, koyu turkuaz #048280,
-       taba #A47F62, lavanta #B1ABD4, arduvaz #304C5A.
-     Asagidaki her deger bunlardan biridir ya da bunlarin birbirine karisimidir. */
-  --color-white: #e6d787;
-  --color-red-500: #a47f62;
-  --color-red-600: #a47f62;
-  --color-amber-500: #e6d787;
-  --color-emerald-500: #06bcb3;
-  --color-sky-400: #b1abd4;
-  --color-sky-600: #b1abd4;
+  /* Site paleti "Duvar Kagidi": arduvaz zemin #212F36, krem #ECD09C, hardal #C18636,
+     kahve #634C47, tas #485152. Asagidaki her deger bunlardan turetilmistir. */
+  --color-white: #f7ebd4;
+  --color-red-500: #d98a6a;
+  --color-red-600: #d98a6a;
+  --color-amber-500: #c18636;
+  --color-emerald-500: #9fbf8f;
+  --color-sky-400: #b7b3a5;
+  --color-sky-600: #b7b3a5;
 
   /* Eski olcek adlari (kodda kullaniliyor) palete esleniyor */
-  --color-graphite-950: #1f323b;
-  --color-graphite-900: #048280;
-  --color-graphite-800: #1f323b;
-  --color-graphite-700: #048280;
-  --color-graphite-600: #048280;
-  --color-concrete-500: #a47f62;
-  --color-concrete-400: #a47f62;
-  --color-concrete-300: #b1abd4;
-  --color-concrete-200: #b1abd4;
-  --color-concrete-100: #b1abd4;
-  --color-concrete-50: #b1abd4;
-  --color-accent-700: #048280;
-  --color-accent-600: #048280;
-  --color-accent-500: #06bcb3;
-  --color-accent-400: #06bcb3;
-  --color-accent-100: #1f6a70;
-  --color-lime-400: #e6d787;
-  --color-lime-300: #e6d787;
-  --color-navy-950: #1f323b;
-  --color-navy-900: #048280;
-  --color-navy-800: #1f323b;
-  --color-navy-700: #048280;
-  --color-navy-600: #048280;
-  --color-cyan-500: #06bcb3;
-  --color-cyan-300: #06bcb3;
+  --color-graphite-950: #172126;
+  --color-graphite-900: #172126;
+  --color-graphite-800: #212f36;
+  --color-graphite-700: #364246;
+  --color-graphite-600: #485152;
+  --color-concrete-500: #81847d;
+  --color-concrete-400: #81847d;
+  --color-concrete-300: #b7b3a5;
+  --color-concrete-200: #b7b3a5;
+  --color-concrete-100: #f7ebd4;
+  --color-concrete-50: #f7ebd4;
+  --color-accent-700: #a68f66;
+  --color-accent-600: #c2ab80;
+  --color-accent-500: #ecd09c;
+  --color-accent-400: #ecd09c;
+  --color-accent-100: #4a4a44;
+  --color-lime-400: #c18636;
+  --color-lime-300: #c18636;
+  --color-navy-950: #172126;
+  --color-navy-900: #172126;
+  --color-navy-800: #212f36;
+  --color-navy-700: #364246;
+  --color-navy-600: #485152;
+  --color-cyan-500: #ecd09c;
+  --color-cyan-300: #ecd09c;
 
-  --color-page: #304c5a;
-  --color-surface: #3a5464;
-  --color-surface-alt: #2b4553;
-  --color-surface-hover: #435a6c;
-  --color-line: #186a6f;
-  --color-ink: #e6d787;
-  --color-ink-soft: #b1abd4;
-  --color-ink-muted: #8a8eaf;
-  --color-link: #06bcb3;
-  --color-highlight: #e6d787;
-  --color-accent-soft: #1f6a70;
-  --color-danger: #c9a081;
-  --color-danger-soft: #47565c;
-  --color-success: #06bcb3;
-  --color-success-soft: #27626c;
-  --color-warning: #e6d787;
-  --color-warning-soft: #506562;
+  --color-page: #212f36;
+  --color-surface: #364246;
+  --color-surface-alt: #172126;
+  --color-surface-hover: #485152;
+  --color-line: #634c47;
+  --color-ink: #f7ebd4;
+  --color-ink-soft: #b7b3a5;
+  --color-ink-muted: #81847d;
+  --color-link: #ecd09c;
+  --color-highlight: #c18636;
+  --color-accent-soft: #4a4a44;
+  --color-danger: #d98a6a;
+  --color-danger-soft: #4a3a38;
+  --color-success: #9fbf8f;
+  --color-success-soft: #34443f;
+  --color-warning: #c18636;
+  --color-warning-soft: #4a4136;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -165,12 +163,12 @@ h1, h2, h3, .font-display {
 /* Auth screens: the form sits on dark, clear glass over the photograph (same as the
    mobile sign-in cards), so the picture stays recognisable behind it. */
 .auth-glass :is(input, textarea, select) {
-  background-color: rgb(48 76 90 / 0.6);
+  background-color: rgb(33 47 54 / 0.6);
   border-color: rgb(255 255 255 / 0.18);
   backdrop-filter: blur(2px);
 }
 .auth-glass :is(input, textarea, select):focus {
-  background-color: rgb(48 76 90 / 0.88);
+  background-color: rgb(33 47 54 / 0.88);
 }
 .auth-glass :is(input, textarea)::placeholder {
   color: var(--color-ink-muted);

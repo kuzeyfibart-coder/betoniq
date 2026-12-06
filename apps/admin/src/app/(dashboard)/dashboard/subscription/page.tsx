@@ -47,7 +47,7 @@ async function SubscriptionContent() {
   return (
     <>
       <PageBand
-        image="/img/pompa-gunbatimi.webp"
+        image="/img/beton-doku.jpg"
         imagePosition="object-[30%_center]"
         title={t('subscription.title')}
         description={t('subscription.intro')}

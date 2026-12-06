@@ -123,9 +123,9 @@ export function BrandCube({ size = 180 }: { size?: number }) {
       <Svg width={view} height={view} viewBox={`0 0 ${view} ${view}`}>
         <Defs>
           <RadialGradient id="cubeGlow" cx="50%" cy="48%" r="50%">
-            <Stop offset="0" stopColor="#06BCB3" stopOpacity="0.38" />
-            <Stop offset="0.6" stopColor="#06BCB3" stopOpacity="0.08" />
-            <Stop offset="1" stopColor="#06BCB3" stopOpacity="0" />
+            <Stop offset="0" stopColor="#ECD09C" stopOpacity="0.38" />
+            <Stop offset="0.6" stopColor="#ECD09C" stopOpacity="0.08" />
+            <Stop offset="1" stopColor="#ECD09C" stopOpacity="0" />
           </RadialGradient>
         </Defs>
         <Circle cx={half} cy={half * 0.95} r={half * 0.98} fill="url(#cubeGlow)" />
@@ -170,7 +170,7 @@ export function BrandLoader({ progress }: { progress?: number }) {
 
   return (
     <View style={styles.loader}>
-      <LinearGradient colors={['#0C1B21', '#071217']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#172126', '#172126']} style={StyleSheet.absoluteFill} />
       <BrandCube size={240} />
       <Text style={styles.word}>
         Beton<Text style={styles.wordAccent}>IQ</Text>

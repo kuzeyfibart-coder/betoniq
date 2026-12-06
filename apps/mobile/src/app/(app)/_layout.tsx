@@ -10,7 +10,7 @@ import { useT } from '@/providers/i18n-provider';
 
 const screenOptions = {
   contentStyle: { backgroundColor: semantic.background },
-  headerStyle: { backgroundColor: '#0C1B21' },
+  headerStyle: { backgroundColor: '#172126' },
   headerTintColor: semantic.highlight,
   headerShadowVisible: false,
   headerTitle: ({ children }: { children: string }) => (

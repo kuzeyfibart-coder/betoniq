@@ -33,7 +33,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
           fill="none"
           strokeWidth="7"
           strokeLinecap="round"
-          stroke={pct === 1 ? '#e6d787' : '#06bcb3'}
+          stroke={pct === 1 ? '#c18636' : '#ecd09c'}
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
         />

@@ -25,7 +25,7 @@ async function RecipesContent() {
   return (
     <>
       <PageBand
-        image="/img/pompa-gunbatimi.webp"
+        image="/img/recete-dokum.webp"
         title={t('production.recipesTitle')}
         description={t('production.recipesIntro')}
         stats={[{ label: t('production.statRecipes'), value: recipes.filter((r) => r.is_active).length }]}

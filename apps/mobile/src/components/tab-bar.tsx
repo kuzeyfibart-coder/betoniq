@@ -74,7 +74,7 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab }: Bottom
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <LinearGradient colors={['#1A3640', '#0E1F26']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#2a373c', '#172126']} style={StyleSheet.absoluteFill} />
       <View style={styles.edge} />
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]!;
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   itemInner: { alignItems: 'center', gap: 3 },
   glow: { width: 54, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  glowOn: { backgroundColor: 'rgba(230,215,135,0.16)', borderWidth: 1, borderColor: 'rgba(230,215,135,0.55)', },
+  glowOn: { backgroundColor: 'rgba(236,208,156,0.16)', borderWidth: 1, borderColor: 'rgba(236,208,156,0.55)', },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12 },
   labelOn: { fontFamily: fonts.bodySemibold },
   marker: { position: 'absolute', top: -10, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: semantic.highlight },

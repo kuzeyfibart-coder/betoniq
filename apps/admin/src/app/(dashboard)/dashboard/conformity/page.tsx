@@ -30,8 +30,8 @@ async function ConformityContent() {
   return (
     <>
       <PageBand
-        image="/img/mikser-oluk.jpg"
-        imagePosition="object-[35%_center]"
+        image="/img/uygunluk-dokum.webp"
+        imagePosition="object-[center_45%]"
         title={t('conformity.title')}
         description={t('conformity.intro')}
         stats={[

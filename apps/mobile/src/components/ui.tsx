@@ -51,7 +51,7 @@ export function Screen({
     return (
       <View style={[styles.screen, styles.screenDark]}>
         <ImageBackground source={backdrop} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-        <LinearGradient colors={['rgba(7,18,23,0.60)', 'rgba(7,18,23,0.12)', 'rgba(7,18,23,0.72)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['rgba(23,33,38,0.60)', 'rgba(23,33,38,0.12)', 'rgba(23,33,38,0.72)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
         <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
           <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView contentContainerStyle={styles.scrollBackdrop} keyboardShouldPersistTaps="handled">
@@ -78,14 +78,14 @@ export function Screen({
   );
 }
 
-const HERO_FADE = ['rgba(7,18,23,0.10)', 'rgba(7,18,23,0.55)', '#0C1B21'] as const;
+const HERO_FADE = ['rgba(23,33,38,0.10)', 'rgba(23,33,38,0.55)', '#172126'] as const;
 
 /** Edge-to-edge concrete photo with a navy fade; children sit at the bottom. */
 export function PhotoHero({
   source,
   height = 260,
   children,
-  fadeTo = '#0C1B21',
+  fadeTo = '#172126',
 }: {
   source: ImageSourcePropType;
   height?: number;
@@ -118,8 +118,8 @@ export function StrengthCurve() {
       <Svg width="100%" height="100%" viewBox="0 0 1000 48" preserveAspectRatio="none">
         <Defs>
           <SvgGradient id="strengthFill" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#06BCB3" stopOpacity="0.25" />
-            <Stop offset="1" stopColor="#06BCB3" stopOpacity="0" />
+            <Stop offset="0" stopColor="#ECD09C" stopOpacity="0.25" />
+            <Stop offset="1" stopColor="#ECD09C" stopOpacity="0" />
           </SvgGradient>
         </Defs>
         <Path d="M0 46 C70 44 130 24 250 16.6 S560 7 1000 4.5 V48 H0 Z" fill="url(#strengthFill)" />
@@ -151,7 +151,7 @@ export function PhotoBand({
   return (
     <ImageBackground source={source} resizeMode="cover" style={styles.band} imageStyle={styles.bandImage} accessibilityIgnoresInvertColors>
       <LinearGradient
-        colors={['rgba(7,18,23,0.96)', 'rgba(7,18,23,0.78)', 'rgba(7,18,23,0.35)']}
+        colors={['rgba(23,33,38,0.96)', 'rgba(23,33,38,0.78)', 'rgba(23,33,38,0.35)']}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={[StyleSheet.absoluteFill, styles.bandImage]}
@@ -201,7 +201,7 @@ export function PhotoTile({
 }) {
   return (
     <ImageBackground source={source} resizeMode="cover" style={styles.tile} imageStyle={styles.tileImage} accessibilityIgnoresInvertColors>
-      <LinearGradient colors={['rgba(7,18,23,0.05)', 'rgba(7,18,23,0.75)', 'rgba(7,18,23,0.97)']} style={[StyleSheet.absoluteFill, styles.tileImage]} />
+      <LinearGradient colors={['rgba(23,33,38,0.05)', 'rgba(23,33,38,0.75)', 'rgba(23,33,38,0.97)']} style={[StyleSheet.absoluteFill, styles.tileImage]} />
       {icon ? <View style={styles.tileIcon}>{icon}</View> : null}
       {tag ? (
         <View style={styles.tileTag}>
@@ -237,7 +237,7 @@ export function Card({ children, style, glass = false }: { children: ReactNode; 
   if (!glass) return <View style={[styles.card, style]}>{children}</View>;
   return (
     <View style={[styles.glass, style]}>
-      <LinearGradient colors={['rgba(12,27,33,0.78)', 'rgba(12,27,33,0.92)']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(23,33,38,0.78)', 'rgba(23,33,38,0.92)']} style={StyleSheet.absoluteFill} />
       <GlassContext.Provider value>{children}</GlassContext.Provider>
     </View>
   );
@@ -338,11 +338,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(6,188,179,0.4)',
+    borderColor: 'rgba(236,208,156,0.4)',
     padding: spacing.lg,
     gap: spacing.md,
   },
-  inputGlass: { backgroundColor: 'rgba(9,24,30,0.7)', borderColor: 'rgba(6,188,179,0.45)', color: semantic.text },
+  inputGlass: { backgroundColor: 'rgba(23,33,38,0.7)', borderColor: 'rgba(236,208,156,0.45)', color: semantic.text },
   labelGlass: { color: semantic.textSoft },
   heroBody: { flexGrow: 1, padding: spacing.xl, paddingTop: spacing.md, gap: spacing.lg },
 
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: semantic.highlight,
     borderWidth: 2,
-    borderColor: 'rgba(230,215,135,0.35)',
+    borderColor: 'rgba(236,208,156,0.35)',
   },
   band: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.graphite900, padding: spacing.xl, paddingBottom: spacing.xl + CURVE_H, gap: spacing.xs },
   bandImage: { borderRadius: radius.lg },
@@ -379,18 +379,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(7,18,23,0.7)',
+    backgroundColor: 'rgba(23,33,38,0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(166,224,218,0.15)',
+    borderColor: 'rgba(247,235,212,0.15)',
   },
   bandBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
   bandBadge: {
     borderRadius: 999,
     paddingHorizontal: spacing.md,
     paddingVertical: 4,
-    backgroundColor: 'rgba(166,224,218,0.12)',
+    backgroundColor: 'rgba(247,235,212,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(166,224,218,0.2)',
+    borderColor: 'rgba(247,235,212,0.2)',
   },
   bandBadgePrimary: { backgroundColor: colors.amber500, borderColor: colors.amber500 },
   bandBadgeText: { color: semantic.text, fontSize: fontSize.sm, fontFamily: fonts.bodyMedium },
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing.md,
     right: spacing.md,
-    backgroundColor: 'rgba(7,18,23,0.75)',
+    backgroundColor: 'rgba(23,33,38,0.75)',
     borderRadius: 999,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 4,

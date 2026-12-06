@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
  * Drawn from the concrete trade so empty screens still say where you are.
  */
 
-const NAVY = '#304c5a';
-const NAVY_SOFT = '#048280';
-const CYAN = '#06bcb3';
+const NAVY = '#212f36';
+const NAVY_SOFT = '#364246';
+const CYAN = '#ecd09c';
 const LIME = '#e6d787';
 const ICE = '#b1abd4';
 

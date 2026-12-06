@@ -50,7 +50,7 @@ async function AggregateDetail({ params }: { params: Promise<{ id: string }> }) 
         <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('aggregate.backToList')}
       </Link>
       <PageBand
-        image="/img/beton-doku.jpg"
+        image="/img/agrega-kirmatas.webp"
         title={fraction ? `${aggregate.name} · ${fraction}` : aggregate.name}
         description={[t(`aggregate.types.${aggregate.material_type}` as MessageKey), aggregate.supplier_name, aggregate.quarry_location]
           .filter(Boolean)

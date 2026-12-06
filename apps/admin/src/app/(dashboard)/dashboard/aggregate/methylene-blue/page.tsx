@@ -31,7 +31,7 @@ async function MbContent({ searchParams }: { searchParams: Promise<{ a?: string 
 
   return (
     <>
-      <PageBand image="/img/lab-sicaklik.jpg" title={t('aggregate.mbTitle')} description={t('aggregate.mbIntro')} />
+      <PageBand image="/img/agrega-ince.webp" title={t('aggregate.mbTitle')} description={t('aggregate.mbIntro')} />
       {canWrite ? (
         options.length === 0 ? (
           <Card className="mb-6">

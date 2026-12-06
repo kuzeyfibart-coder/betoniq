@@ -32,7 +32,7 @@ async function TestsContent() {
 
   return (
     <>
-      <PageBand image="/img/lab-sicaklik.jpg" title={t('labTests.title')} description={t('labTests.intro')} />
+      <PageBand image="/img/deney-santral.webp" title={t('labTests.title')} description={t('labTests.intro')} />
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {KINDS.map((k) => {
           const Icon = Icons[k.icon];

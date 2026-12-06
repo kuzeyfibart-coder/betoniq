@@ -1,4 +1,4 @@
-import { formatDate } from '@betoniq/shared';
+﻿import { formatDate } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -92,7 +92,7 @@ async function LabContent() {
   return (
     <>
       <PageBand
-        image="/img/lab-sicaklik.jpg"
+        image="/img/lab-kupler.webp"
         title={t('samples.labTitle')}
         description={t('samples.labIntro')}
         stats={[

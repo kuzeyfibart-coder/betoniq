@@ -112,7 +112,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
       ) : null}
 
       <PageBand
-        image="/img/kupler.jpg"
+        image="/img/numune-silo.webp"
         imagePosition="object-[70%_60%]"
         title={sample.sample_no}
         description={[sample.concrete_class, sample.consistency_class, sample.customer_name, sample.site_name, sample.structural_element].filter(Boolean).join(' · ')}

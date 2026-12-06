@@ -33,8 +33,8 @@ async function TeamContent() {
   return (
     <>
       <PageBand
-        image="/img/ayak-doseme.webp"
-        imagePosition="object-[center_40%]"
+        image="/img/takim-vinc.webp"
+        imagePosition="object-[center_42%]"
         title={t('team.title')}
         description={t('team.intro')}
         stats={[

@@ -31,8 +31,8 @@ async function DeliveriesContent({ searchParams }: { searchParams: Promise<{ day
   return (
     <>
       <PageBand
-        image="/img/mikser-santiye.jpg"
-        imagePosition="object-[center_45%]"
+        image="/img/sevkiyat-mikser.webp"
+        imagePosition="object-[center_50%]"
         title={t('production.deliveriesTitle')}
         description={t('production.deliveriesIntro')}
         stats={[

@@ -23,8 +23,8 @@ async function CustomersContent() {
   return (
     <>
       <PageBand
-        image="/img/mikser-santiye.jpg"
-        imagePosition="object-[center_45%]"
+        image="/img/musteri-donati.webp"
+        imagePosition="object-[center_60%]"
         title={t('production.customersTitle')}
         description={t('production.customersIntro')}
         stats={[

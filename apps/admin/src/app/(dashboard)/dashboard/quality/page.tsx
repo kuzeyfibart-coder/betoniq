@@ -32,8 +32,8 @@ async function QualityContent({ searchParams }: { searchParams: Promise<{ sample
   return (
     <>
       <PageBand
-        image="/img/mikser-oluk.jpg"
-        imagePosition="object-[35%_center]"
+        image="/img/kalite-iskelet.webp"
+        imagePosition="object-[center_35%]"
         title={t('quality.title')}
         description={t('quality.intro')}
         stats={[

@@ -11,7 +11,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   return (
     <html lang="tr">
-      <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#304c5a', color: '#e6d787', fontFamily: 'system-ui, sans-serif', textAlign: 'center', padding: 24 }}>
+      <body style={{ margin: 0, minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#212f36', color: '#f7ebd4', fontFamily: 'system-ui, sans-serif', textAlign: 'center', padding: 24 }}>
         <div>
           <h1 style={{ fontSize: 24 }}>Bir şeyler ters gitti</h1>
           <p style={{ color: '#b1abd4', maxWidth: 420 }}>Beklenmeyen bir hata oluştu. Ekibimize haber verildi. Sayfayı yenileyip tekrar deneyin.</p>

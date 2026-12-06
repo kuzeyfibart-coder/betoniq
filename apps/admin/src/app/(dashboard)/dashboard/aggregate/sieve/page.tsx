@@ -31,7 +31,7 @@ async function SieveContent({ searchParams }: { searchParams: Promise<{ a?: stri
 
   return (
     <>
-      <PageBand image="/img/kupler.jpg" title={t('aggregate.sieveTitle')} description={t('aggregate.sieveIntro')} />
+      <PageBand image="/img/agrega-elek.webp" title={t('aggregate.sieveTitle')} description={t('aggregate.sieveIntro')} />
       {canWrite ? (
         options.length === 0 ? (
           <Card className="mb-6">

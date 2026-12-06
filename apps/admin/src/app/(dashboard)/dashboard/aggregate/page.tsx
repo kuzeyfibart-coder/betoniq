@@ -58,7 +58,7 @@ async function AggregatesContent() {
   return (
     <>
       <PageBand
-        image="/img/beton-doku.jpg"
+        image="/img/agrega-kirmatas.webp"
         title={t('aggregate.title')}
         description={t('aggregate.intro')}
         stats={[

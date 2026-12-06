@@ -39,7 +39,7 @@ async function PhysicalContent({ params, searchParams }: { params: Promise<{ kin
 
   return (
     <>
-      <PageBand image="/img/lab-sicaklik.jpg" title={t(spec.title)} description={t(spec.text)} />
+      <PageBand image="/img/deney-santral.webp" title={t(spec.title)} description={t(spec.text)} />
       {canWrite ? (
         options.length === 0 ? (
           <Card className="mb-6">

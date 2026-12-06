@@ -61,7 +61,7 @@ async function StrengthContent({ searchParams }: { searchParams: Promise<{ cls?:
 
   return (
     <>
-      <PageBand image="/img/kupler.jpg" imagePosition="object-[70%_60%]" title={t('strength.title')} description={t('strength.intro')} />
+      <PageBand image="/img/dayanim-beton.webp" imagePosition="object-[center_50%]" title={t('strength.title')} description={t('strength.intro')} />
 
       {classes.length === 0 ? (
         <Card>
