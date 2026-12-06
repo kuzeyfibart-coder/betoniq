@@ -4,13 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { DemoBanner } from '@/components/demo-offer';
+import { DemoBanner, DemoOffer } from '@/components/demo-offer';
 import { Icons } from '@/components/icons';
 import { SetupGuide } from '@/components/setup-guide';
 import { TodayPanel, TodayPanelSkeleton } from '@/components/today-panel';
 import { Card, CardHeader, Skeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('dashboard.metaTitle') };
@@ -121,6 +122,24 @@ async function DemoNotice() {
   return <DemoBanner hasRealCompany={companies.some((c) => !c.is_demo)} />;
 }
 
+/** Same rule as the phone: offer the sample company while the real one has no samples yet. */
+async function DemoOfferNotice() {
+  const { company, companies } = await requireActiveCompany();
+  if (company.is_demo || companies.some((c) => c.is_demo)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { count } = await supabase
+    .from('samples')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', company.company_id)
+    .is('deleted_at', null);
+  if (count !== 0) return null;
+  return (
+    <div className="mb-6">
+      <DemoOffer />
+    </div>
+  );
+}
+
 export default async function DashboardPage() {
   const t = await getT();
   return (
@@ -131,6 +150,10 @@ export default async function DashboardPage() {
 
       <Suspense fallback={<Skeleton className="mb-6 h-56 w-full rounded-xl" />}>
         <WelcomeHero />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <DemoOfferNotice />
       </Suspense>
 
       <Suspense fallback={null}>
