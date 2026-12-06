@@ -42,7 +42,7 @@ export default withSentryConfig(nextConfig, {
   org: 'kuzeyfibart',
   project: 'betoniq-web',
   // Source maps are uploaded when SENTRY_AUTH_TOKEN is set in the build environment (Netlify); without it the
-  // build just skips the upload.
+  // build just logs an error and carries on (the site itself is unaffected).
   silent: !process.env.CI,
   widenClientFileUpload: true,
   webpack: { treeshake: { removeDebugLogging: true } },
