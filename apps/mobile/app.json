@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "betoniq",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#14262E",
+    "backgroundColor": "#212F36",
     "ios": {
       "bundleIdentifier": "com.betoniq.app",
       "supportsTablet": true
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.betoniq.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0C1B21",
+        "backgroundColor": "#172126",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,9 +32,17 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0C1B21",
+          "backgroundColor": "#172126",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "hidden": true,
+          "enforceContrast": false,
+          "style": "light"
         }
       ],
       "expo-secure-store",
@@ -42,6 +50,12 @@
       "expo-localization",
       "expo-sharing"
     ],
+    "extra": {
+      "eas": {
+        "projectId": "431ce5c3-ba8f-4a28-b66c-ad1c55d4d395"
+      }
+    },
+    "owner": "kuzeyfibart",
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

@@ -46,7 +46,8 @@ export default function AppLayout() {
           <Stack.Screen name="quality-detail" options={{ headerShown: true, title: t('quality.title'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="conformity" options={{ headerShown: true, title: t('mobile.confTitle'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="aggregate" options={{ headerShown: true, title: t('mobile.aggTitle'), headerBackTitle: t('common.back') }} />
-          <Stack.Screen name="aggregate-sieve" options={{ headerShown: true, title: t('aggregate.sieveTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="aggregate-new" options={{ headerShown: true, title: t('aggregate.newTitle'), headerBackTitle: t('common.back') }} />
+          <Stack.Screen name="aggregate-sieve"options={{ headerShown: true, title: t('aggregate.sieveTitle'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="aggregate-mb" options={{ headerShown: true, title: t('aggregate.mbTitle'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="reports" options={{ headerShown: true, title: t('reports.title'), headerBackTitle: t('common.back') }} />
           <Stack.Screen name="subscription" options={{ headerShown: true, title: t('mobile.subscriptionTitle'), headerBackTitle: t('common.back') }} />

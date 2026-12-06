@@ -2,6 +2,7 @@
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { semantic } from '@betoniq/shared';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -104,6 +105,8 @@ export default function RootLayout() {
       <AuthProvider>
         <CompanyProvider>
           <StatusBar style="light" />
+          {/* Full screen: the phone's 3-button bar is hidden; swiping up from the bottom brings it back. */}
+          <NavigationBar hidden style="light" />
           <BootGate>
             <RootNavigator />
           </BootGate>

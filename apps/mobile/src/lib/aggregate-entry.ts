@@ -1,6 +1,7 @@
 import type { AggregateLimits } from '@betoniq/calculations';
 import { parseSizeFraction } from '@betoniq/validation';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
@@ -56,6 +57,14 @@ export function useAggregateLookups(deviceTypes: string[]) {
   const [failed, setFailed] = useState(false);
   const types = deviceTypes.join(',');
 
+  // Re-load when the screen comes back into focus (e.g. after adding an aggregate card).
+  const [focusTick, setFocusTick] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      setFocusTick((n) => n + 1);
+    }, []),
+  );
+
   useEffect(() => {
     if (!activeCompany) return;
     let alive = true;
@@ -93,7 +102,7 @@ export function useAggregateLookups(deviceTypes: string[]) {
     return () => {
       alive = false;
     };
-  }, [activeCompany, types]);
+  }, [activeCompany, types, focusTick]);
 
   return { sources, devices, failed };
 }

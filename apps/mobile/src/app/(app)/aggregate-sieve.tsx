@@ -147,7 +147,10 @@ export default function AggregateSieve() {
     <Screen underHeader>
       {failed ? <Notice tone="error">{t('aggregate.loadError')}</Notice> : null}
       {sources.length === 0 ? (
-        <Notice tone="info">{t('aggregate.noAggregatesTitle')}</Notice>
+        <>
+          <Notice tone="info">{t('aggregate.noAggregatesTitle')}</Notice>
+          <Button label={t('aggregate.goAddAggregate')} onPress={() => router.push('/aggregate-new')} />
+        </>
       ) : (
         <>
           <Card>

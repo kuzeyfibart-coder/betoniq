@@ -57,7 +57,8 @@ export default function AggregateScreen() {
             <Text style={styles.intro}>{t('mobile.aggIntro')}</Text>
             {permissions.has('aggregate.write') ? (
               <View style={styles.actions}>
-                <Button label={t('aggregate.sieveTitle')} onPress={() => router.push('/aggregate-sieve')} />
+                <Button label={`+ ${t('aggregate.goAddAggregate')}`} onPress={() => router.push('/aggregate-new')} />
+                <Button label={t('aggregate.sieveTitle')} variant="secondary" onPress={() => router.push('/aggregate-sieve')} />
                 <Button label={t('aggregate.mbTitle')} variant="secondary" onPress={() => router.push('/aggregate-mb')} />
               </View>
             ) : null}

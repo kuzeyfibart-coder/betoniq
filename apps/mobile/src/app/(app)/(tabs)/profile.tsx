@@ -134,7 +134,7 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <PhotoBand
-        source={photos.bootsSlab}
+        source={photos.profileDam}
         title={form.full_name || 'Profil'}
         subtitle={session?.user.email ?? undefined}
         badges={activeCompany ? [t(`roles.${activeCompany.role}`), activeCompany.display_name ?? activeCompany.company_name] : undefined}
