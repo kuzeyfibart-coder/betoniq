@@ -12,6 +12,7 @@ import { Text } from 'react-native';
 import { BrandLoader } from '@/components/brand-cube';
 import { Brand, Notice, Screen } from '@/components/ui';
 import { envResult } from '@/lib/env';
+import { wrapRoot } from '@/lib/sentry';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { CompanyProvider, useCompany } from '@/providers/company-provider';
 import { I18nProvider, useT } from '@/providers/i18n-provider';
@@ -82,7 +83,7 @@ function ConfigErrorScreen({ message }: { message: string }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     SpaceGrotesk_500Medium,
     SpaceGrotesk_700Bold,
@@ -115,3 +116,5 @@ export default function RootLayout() {
     </I18nProvider>
   );
 }
+
+export default wrapRoot(RootLayout);

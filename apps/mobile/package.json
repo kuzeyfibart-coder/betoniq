@@ -9,6 +9,7 @@
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo/ui": "~58.0.30",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.58.0",
     "eslint-config-expo": "~58.0.4",
     "expo": "~58.1.0",
