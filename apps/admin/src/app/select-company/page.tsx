@@ -8,10 +8,11 @@ import { redirect } from 'next/navigation';
 import { signOutAction } from '@/app/actions/auth';
 import { selectCompanyAction } from '@/app/actions/company';
 import { acceptInvitationAction, declineInvitationAction } from '@/app/actions/onboarding';
+import { CompanyCardButton } from '@/components/company-card-button';
 import { SubmitButton } from '@/components/submit-button';
 import { MixerArt } from '@/components/illustrations';
 import { SplitShell } from '@/components/split-shell';
-import { Alert, Avatar, Card, Skeleton } from '@/components/ui';
+import { Alert, Card, Skeleton } from '@/components/ui';
 import { getMyCompanies, getMyInvitations, requireUser } from '@/lib/auth';
 import { getLocale, getT } from '@/lib/i18n';
 
@@ -84,20 +85,11 @@ async function CompanyList() {
         <li key={c.company_id}>
           <form action={selectCompanyAction}>
             <input type="hidden" name="companyId" value={c.company_id} />
-            <button
-              type="submit"
-              className="lift group flex w-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 text-left hover:border-accent-500"
-            >
-              <Avatar name={c.display_name ?? c.company_name} size={48} />
-              <span className="flex-1">
-                <span className="block font-semibold text-ink">{c.display_name ?? c.company_name}</span>
-                <span className="block text-sm text-ink-soft">{t(`roles.${c.role}`)}</span>
-                <span className="block text-xs text-ink-muted">{companyTypeLabel(c.company_type, locale)}</span>
-              </span>
-              <span className="px-2 text-2xl text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-400" aria-hidden="true">
-                ›
-              </span>
-            </button>
+            <CompanyCardButton
+              name={c.display_name ?? c.company_name}
+              roleLabel={t(`roles.${c.role}`)}
+              typeLabel={companyTypeLabel(c.company_type, locale)}
+            />
           </form>
         </li>
       ))}

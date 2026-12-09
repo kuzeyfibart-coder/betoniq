@@ -563,6 +563,7 @@ export const en: Messages = {
     invitedAsBy: 'You were invited as {role} by {by}.',
     lastDay: 'Expires {date}',
     joining: 'Joining…',
+    opening: 'Opening…',
     accept: 'Accept invitation',
     decline: 'Decline',
     noCompanyTitle: 'You have no active company yet',

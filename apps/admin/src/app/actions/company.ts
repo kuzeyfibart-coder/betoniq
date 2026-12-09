@@ -6,6 +6,7 @@ import { formFieldErrors, getLocale, getT } from '@/lib/i18n';
 import { companySettingsSchema, profileUpdateSchema, uuidSchema } from '@betoniq/validation';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { refresh } from 'next/cache';
 
 import { ACTIVE_COMPANY_COOKIE, getMyCompanies, requireActiveCompany, requireUser } from '@/lib/auth';
@@ -29,8 +30,12 @@ export async function selectCompanyAction(formData: FormData): Promise<void> {
     maxAge: 60 * 60 * 24 * 180,
   });
 
+  // The cookie already decides the active company; remembering it on the profile is only a convenience,
+  // so it must neither delay the redirect nor block it if it fails.
   const supabase = await createSupabaseServerClient();
-  await supabase.from('profiles').update({ last_company_id: parsed.data }).eq('id', user.id);
+  after(async () => {
+    await supabase.from('profiles').update({ last_company_id: parsed.data }).eq('id', user.id);
+  });
   redirect('/dashboard');
 }
 

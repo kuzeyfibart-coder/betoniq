@@ -564,6 +564,7 @@ export const tr = {
     invitedAsBy: '{role} olarak davet edildiniz; daveti gönderen: {by}.',
     lastDay: 'Son gün {date}',
     joining: 'Katılınıyor…',
+    opening: 'Açılıyor…',
     accept: 'Daveti kabul et',
     decline: 'Reddet',
     noCompanyTitle: 'Henüz aktif bir şirketiniz yok',
