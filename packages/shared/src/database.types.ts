@@ -2708,6 +2708,7 @@ export type Database = {
           deleted_by: string | null
           delivery_id: string | null
           delivery_note_no: string | null
+          demoulded_at: string | null
           exposure_class: string | null
           external_reference: string | null
           external_source_name: string | null
@@ -2744,6 +2745,7 @@ export type Database = {
           deleted_by?: string | null
           delivery_id?: string | null
           delivery_note_no?: string | null
+          demoulded_at?: string | null
           exposure_class?: string | null
           external_reference?: string | null
           external_source_name?: string | null
@@ -2779,6 +2781,7 @@ export type Database = {
           deleted_by?: string | null
           delivery_id?: string | null
           delivery_note_no?: string | null
+          demoulded_at?: string | null
           exposure_class?: string | null
           external_reference?: string | null
           external_source_name?: string | null

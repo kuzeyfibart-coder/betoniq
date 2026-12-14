@@ -63,3 +63,25 @@ export function checkAmbientTemperature(tempC: number | null | undefined): Range
 export function roundAir(pct: number): number {
   return Math.round(pct * 10) / 10;
 }
+
+/**
+ * Time the specimens stay in the mould: at least 16 h and at most 3 days, at (20 ± 5) °C
+ * (TS EN 12390-2, from the owner's licensed copy).
+ */
+export const MOULD_HOURS = { min: 16, max: 72 } as const;
+
+/** Whole-hour-resolution hours between sampling and demoulding; `null` when either time is unusable. */
+export function mouldHours(sampledAtIso: string | null | undefined, demouldedAtIso: string | null | undefined): number | null {
+  if (!sampledAtIso || !demouldedAtIso) return null;
+  const a = Date.parse(sampledAtIso);
+  const b = Date.parse(demouldedAtIso);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null;
+  return Math.round(((b - a) / 3_600_000) * 10) / 10;
+}
+
+/** Mould time against 16 h … 3 days; `null` when there is no demoulding time. */
+export function checkMouldTime(sampledAtIso: string | null | undefined, demouldedAtIso: string | null | undefined): RangeCheck | null {
+  const h = mouldHours(sampledAtIso, demouldedAtIso);
+  if (h === null) return null;
+  return inRange(h, MOULD_HOURS.min, MOULD_HOURS.max);
+}

@@ -1,4 +1,5 @@
-﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+import { checkMouldTime, mouldHours } from '@betoniq/calculations';
+import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -24,6 +25,7 @@ type Sample = {
   sample_no: string;
   sampled_at: string;
   status: string;
+  demoulded_at: string | null;
   concrete_class: string | null;
   consistency_class: string | null;
   customer_name: string | null;
@@ -46,6 +48,8 @@ export default function SampleDetail() {
   const { t, locale } = useI18n();
   const [sample, setSample] = useState<Sample | null | undefined>(undefined);
   const [specs, setSpecs] = useState<Specimen[]>([]);
+  const [mouldBusy, setMouldBusy] = useState(false);
+  const [mouldErr, setMouldErr] = useState('');
 
   useEffect(() => {
     if (!activeCompany || !id) return;
@@ -55,7 +59,7 @@ export default function SampleDetail() {
       sb
         .from('samples')
         .select(
-          'id, sample_no, sampled_at, status, concrete_class, consistency_class, customer_name, site_name, structural_element, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, field_measurements, notes',
+          'id, sample_no, sampled_at, status, demoulded_at, concrete_class, consistency_class, customer_name, site_name, structural_element, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, field_measurements, notes',
         )
         .eq('company_id', activeCompany.company_id)
         .eq('id', id)
@@ -87,6 +91,17 @@ export default function SampleDetail() {
       </Screen>
     );
 
+  const markDemoulded = async () => {
+    setMouldBusy(true);
+    setMouldErr('');
+    const at = new Date().toISOString();
+    const { error } = await requireSupabase().from('samples').update({ demoulded_at: at }).eq('id', sample.id).eq('company_id', activeCompany!.company_id);
+    setMouldBusy(false);
+    if (error) return setMouldErr(t('serverErrors.invalidRequest'));
+    setSample({ ...sample, demoulded_at: at });
+  };
+  const mouldH = mouldHours(sample.sampled_at, sample.demoulded_at);
+  const mouldState = checkMouldTime(sample.sampled_at, sample.demoulded_at);
   const fm = sample.field_measurements ?? {};
   const fresh: [string, string][] = [
     [`${t('samples.f.slump')} (mm)`, fm.slump_mm],
@@ -152,6 +167,20 @@ export default function SampleDetail() {
           ))}
         </Card>
       ) : null}
+
+      <Card>
+        <Text style={styles.section}>{t('samples.mould.title')}</Text>
+        {mouldH !== null ? (
+          <Text style={[styles.value, mouldState !== 'ok' && styles.late]}>
+            {t('samples.mould.hours', { h: mouldH.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: 1 }) })}
+          </Text>
+        ) : (
+          <Text style={styles.label}>{t('samples.mould.none')}</Text>
+        )}
+        {mouldState === 'low' || mouldState === 'high' ? <Notice tone="info">{t(mouldState === 'low' ? 'samples.mould.low' : 'samples.mould.high', { h: String(mouldH) })}</Notice> : null}
+        {mouldErr ? <Notice tone="error">{mouldErr}</Notice> : null}
+        {permissions.has('samples.write') && !sample.demoulded_at ? <Button label={t('mobile.mouldNow')} variant="secondary" onPress={markDemoulded} loading={mouldBusy} /> : null}
+      </Card>
 
       <Card>
         <Text style={styles.section}>{t('mobile.detailSpecimens')}</Text>

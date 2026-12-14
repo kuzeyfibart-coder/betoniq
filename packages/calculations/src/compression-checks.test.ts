@@ -5,7 +5,9 @@ import {
   checkAmbientTemperature,
   checkLabTemperature,
   checkLoadingRate,
+  checkMouldTime,
   exceedsCuringExitTime,
+  mouldHours,
   roundAir,
 } from './compression-checks';
 
@@ -62,5 +64,22 @@ describe('other checks', () => {
   it('rounds air to 0,1 %', () => {
     expect(roundAir(4.26)).toBe(4.3);
     expect(roundAir(4.24)).toBe(4.2);
+  });
+});
+
+describe('mould time (16 h … 3 days)', () => {
+  const sampled = '2026-12-14T08:00:00Z';
+  it('measures hours between sampling and demoulding', () => {
+    expect(mouldHours(sampled, '2026-12-15T08:00:00Z')).toBe(24);
+    expect(mouldHours(sampled, '2026-12-14T07:00:00Z')).toBeNull();
+    expect(mouldHours(sampled, null)).toBeNull();
+    expect(mouldHours('bad', sampled)).toBeNull();
+  });
+  it('accepts 16 h and 72 h, flags outside', () => {
+    expect(checkMouldTime(sampled, '2026-12-15T00:00:00Z')).toBe('ok');
+    expect(checkMouldTime(sampled, '2026-12-17T08:00:00Z')).toBe('ok');
+    expect(checkMouldTime(sampled, '2026-12-14T23:00:00Z')).toBe('low');
+    expect(checkMouldTime(sampled, '2026-12-17T09:00:00Z')).toBe('high');
+    expect(checkMouldTime(sampled, null)).toBeNull();
   });
 });

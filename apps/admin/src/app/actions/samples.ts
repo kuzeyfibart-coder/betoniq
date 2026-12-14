@@ -315,3 +315,24 @@ export async function excludeResultAction(_prev: FormState, formData: FormData):
   refresh();
   return { status: 'success', message: t('samples.excluded') };
 }
+
+/** Record when the specimens left their moulds (TS EN 12390-2). */
+export async function setDemouldedAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { company, permissions } = await requireActiveCompany();
+  const t = await getT();
+  if (!permissions.has('samples.write')) return { status: 'error', message: t('authErrors.forbidden') };
+  const id = uuidSchema.safeParse(formData.get('id'));
+  const local = text(formData, 'demoulded_at');
+  if (!id.success || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return { status: 'error', message: t('serverErrors.invalidRequest') };
+  const at = localToIso(local);
+  if (Date.parse(at) > Date.now() + 5 * 60_000) return { status: 'error', message: t('samples.mould.future') };
+  const supabase = await createSupabaseServerClient();
+  const { data: sample } = await supabase.from('samples').select('sampled_at').eq('id', id.data).eq('company_id', company.company_id).is('deleted_at', null).maybeSingle();
+  if (!sample) return { status: 'error', message: t('authErrors.forbidden') };
+  if (Date.parse(at) < Date.parse(sample.sampled_at)) return { status: 'error', message: t('samples.mould.beforeSampling') };
+  const { data, error } = await supabase.from('samples').update({ demoulded_at: at }).eq('id', id.data).eq('company_id', company.company_id).select('id');
+  if (error) return { status: 'error', message: await dbErrorMessage(error) };
+  if (!data?.length) return { status: 'error', message: t('authErrors.forbidden') };
+  refresh();
+  return { status: 'success', message: t('samples.mould.saved') };
+}

@@ -32,6 +32,7 @@ export type SampleRow = {
   structural_element: string | null;
   sampling_location: string | null;
   status: 'registered' | 'curing' | 'in_testing' | 'completed' | 'cancelled';
+  demoulded_at: string | null;
   field_measurements: FreshMeasurements;
   notes: string | null;
 };
@@ -67,7 +68,7 @@ export type SessionRow = {
 };
 
 const SAMPLE_COLUMNS =
-  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, consistency_class, structural_element, sampling_location, status, field_measurements, notes';
+  'id, sample_no, plant_id, sampled_at, concrete_class, customer_name, site_name, delivery_note_no, truck_plate, truck_departure_time, truck_arrival_time, consistency_class, structural_element, sampling_location, status, demoulded_at, field_measurements, notes';
 
 /** Latest samples; `since` (ISO time) keeps only samples taken at or after it. */
 export async function listSamples(companyId: string, limit = 100, since?: string): Promise<SampleRow[] | null> {
