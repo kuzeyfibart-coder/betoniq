@@ -11,6 +11,7 @@ import { OutlineText } from '@/components/outline-text';
 import { Notice, Screen, StrengthCurve } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
 import { photos } from '@/lib/photos';
+import { useFocusTick } from '@/lib/use-focus-tick';
 import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
 import { useT } from '@/providers/i18n-provider';
@@ -21,6 +22,7 @@ export default function DashboardScreen() {
   const { session } = useAuth();
   const { activeCompany, companies, subscription, permissions } = useCompany();
   const [today, setToday] = useState<Today | null>(null);
+  const focusTick = useFocusTick();
   const canSample = permissions.has('samples.write');
   const canLab = permissions.has('lab.write') || permissions.has('lab.approve');
   const canQuality = permissions.has('quality.write');
@@ -51,7 +53,7 @@ export default function DashboardScreen() {
     return () => {
       alive = false;
     };
-  }, [fetchToday]);
+  }, [fetchToday, focusTick]);
   const [sampleCount, setSampleCount] = useState<number | null>(null);
   const companyId = activeCompany?.company_id;
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function DashboardScreen() {
     return () => {
       alive = false;
     };
-  }, [companyId]);
+  }, [companyId, focusTick]);
   const t = useT();
   const trialDays = subscription?.status === 'trialing' ? daysLeft(subscription.trial_ends_at) : null;
   const userId = session?.user.id;

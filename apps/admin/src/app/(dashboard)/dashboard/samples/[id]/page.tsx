@@ -16,6 +16,7 @@ import { STATUS_TONE, dueOn, getMaxTruckMinutes, getSample, listSameVolume, toda
 
 import { ApproveButton } from './approve-button';
 import { ExcludeButton } from './exclude-button';
+import { DeleteSampleForm } from './delete-form';
 import { MouldForm } from './mould-form';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -327,6 +328,11 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
             {mouldD !== null ? <p className={cx('mb-3 text-sm font-semibold', mould === 'ok' ? 'text-success' : 'text-warning')}>{t('samples.mould.hours', { d: mouldText })}</p> : <p className="mb-3 text-sm text-ink-soft">{t('samples.mould.none')}</p>}
             {canMould ? <MouldForm id={sample.id} value={mouldLocal} /> : null}
           </Card>
+          {canMould && sessions.length === 0 ? (
+            <Card>
+              <DeleteSampleForm id={sample.id} no={sample.sample_no} />
+            </Card>
+          ) : null}
           <Card>
             <CardHeader title={t('samples.sectionSample')} />
             <dl className="space-y-3 text-sm">

@@ -336,3 +336,18 @@ export async function setDemouldedAction(_prev: FormState, formData: FormData): 
   refresh();
   return { status: 'success', message: t('samples.mould.saved') };
 }
+
+/** Remove a sample saved by mistake (soft delete; refused once crushing results exist). */
+export async function deleteSampleAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { company, permissions } = await requireActiveCompany();
+  const t = await getT();
+  if (!permissions.has('samples.write')) return { status: 'error', message: t('authErrors.forbidden') };
+  const id = uuidSchema.safeParse(formData.get('id'));
+  if (!id.success) return { status: 'error', message: t('serverErrors.invalidRequest') };
+  const supabase = await createSupabaseServerClient();
+  const { data: sample } = await supabase.from('samples').select('id').eq('id', id.data).eq('company_id', company.company_id).is('deleted_at', null).maybeSingle();
+  if (!sample) return { status: 'error', message: t('authErrors.forbidden') };
+  const { error } = await supabase.rpc('delete_sample', { p_sample_id: id.data });
+  if (error) return { status: 'error', message: error.code === '23514' ? t('samples.delete.hasResults') : await dbErrorMessage(error) };
+  redirect('/dashboard/samples');
+}

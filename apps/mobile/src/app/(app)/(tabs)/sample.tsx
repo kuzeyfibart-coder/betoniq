@@ -4,9 +4,11 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { PickerField } from '@/components/picker';
 import { Button, Card, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
 import { enqueue, isNetworkError } from '@/lib/offline-queue';
+import { useFocusTick } from '@/lib/use-focus-tick';
 import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -59,6 +61,8 @@ export default function SampleScreen() {
   const [curing, setCuring] = useState<(typeof CURING)[number]>('water_tank');
   const showFlow = ['flow', 'slump_flow'].includes(consistencyKind(slumpClass) ?? '');
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const focusTick = useFocusTick();
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
   const set = (k: keyof typeof empty) => (v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -83,7 +87,7 @@ export default function SampleScreen() {
     return () => {
       alive = false;
     };
-  }, [fetchRecent]);
+  }, [fetchRecent, focusTick]);
 
   // Saved customers and their sites, in a searchable list (a company can have dozens of customers).
   const [directory, setDirectory] = useState<{ name: string; sites: string[] }[]>([]);
@@ -133,7 +137,7 @@ export default function SampleScreen() {
     );
   }
 
-  async function save() {
+  async function save(confirmed: boolean) {
     setMsg(null);
     if (!isTime(f.dep) || !isTime(f.arr)) return setMsg({ tone: 'error', text: t('samples.v.time') });
     // Same age entered twice: counts add up (one schedule line per age).
@@ -157,6 +161,14 @@ export default function SampleScreen() {
     if (at !== null) fm.ambient_temp_c = at;
     const air = num(f.air);
     if (air !== null) fm.air_content_pct = roundAir(air);
+
+    // Nothing typed at all: an accidental tap must not create a sample number.
+    const anyInput = [f.customer, f.site, f.note, f.plate, f.element, f.slump, f.flow, f.ctemp, f.atemp, f.air].some((v) => v.trim() !== '');
+    if (!anyInput) return setMsg({ tone: 'error', text: t('mobile.emptySample') });
+    if (!confirmed) {
+      setConfirmOpen(true);
+      return;
+    }
 
     setBusy(true);
     const args = {
@@ -315,7 +327,19 @@ export default function SampleScreen() {
         <Muted>{t('mobile.cubesHint')}</Muted>
       </Card>
 
-      <Button label={t('samples.save')} onPress={save} loading={busy} />
+      <Button label={t('samples.save')} onPress={() => void save(false)} loading={busy} />
+      <ConfirmDialog
+        visible={confirmOpen}
+        title={t('mobile.confirmSaveTitle')}
+        message={t('mobile.confirmSaveBody', { cls: cls || '-', slump: slumpClass || '-' })}
+        confirmLabel={t('samples.save')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void save(true);
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
 
       {recent.length ? (
         <Card>

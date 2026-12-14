@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { OutlineText } from '@/components/outline-text';
 import { PhotoSection } from '@/components/photo-section';
 import { Button, Card, LoadingView, Notice, Screen } from '@/components/ui';
@@ -50,6 +51,8 @@ export default function SampleDetail() {
   const [specs, setSpecs] = useState<Specimen[]>([]);
   const [mouldBusy, setMouldBusy] = useState(false);
   const [mouldErr, setMouldErr] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (!activeCompany || !id) return;
@@ -99,6 +102,16 @@ export default function SampleDetail() {
     setMouldBusy(false);
     if (error) return setMouldErr(t('serverErrors.invalidRequest'));
     setSample({ ...sample, demoulded_at: at });
+  };
+  const hasResults = specs.some((s) => s.status === 'tested' || (s.test_results ?? []).length > 0);
+  const removeSample = async () => {
+    setDeleteOpen(false);
+    setDeleteBusy(true);
+    setMouldErr('');
+    const { error } = await requireSupabase().rpc('delete_sample', { p_sample_id: sample.id });
+    setDeleteBusy(false);
+    if (error) return setMouldErr(error.code === '23514' ? t('samples.delete.hasResults') : t('serverErrors.invalidRequest'));
+    router.back();
   };
   const mouldD = mouldDuration(sample.sampled_at, sample.demoulded_at);
   const mouldText = mouldD ? t('samples.mould.duration', { h: mouldD.hours, m: mouldD.minutes }) : '';
@@ -236,6 +249,17 @@ export default function SampleDetail() {
       <PhotoSection relatedTable="samples" relatedId={sample.id} category="photo" />
 
       {permissions.has('lab.write') ? <Button label={t('mobile.detailCrushNow')} variant="secondary" onPress={() => router.navigate('/lab')} /> : null}
+      {permissions.has('samples.write') && !hasResults ? <Button label={t('samples.delete.button')} variant="danger" onPress={() => setDeleteOpen(true)} loading={deleteBusy} /> : null}
+      <ConfirmDialog
+        visible={deleteOpen}
+        danger
+        title={t('samples.delete.confirmTitle')}
+        message={t('samples.delete.confirmBody', { no: sample.sample_no })}
+        confirmLabel={t('samples.delete.button')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={() => void removeSample()}
+        onCancel={() => setDeleteOpen(false)}
+      />
     </Screen>
   );
 }

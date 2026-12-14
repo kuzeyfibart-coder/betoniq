@@ -3332,6 +3332,10 @@ export type Database = {
         Args: { p_sample: Json; p_specimens: Json }
         Returns: string
       }
+      delete_sample: {
+        Args: { p_sample_id: string }
+        Returns: undefined
+      }
       decline_invitation: {
         Args: { p_membership_id: string }
         Returns: undefined

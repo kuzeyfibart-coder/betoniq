@@ -1,4 +1,4 @@
-﻿import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
+import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Notice } from '@/components/ui';
 import { requireSupabase } from '@/lib/supabase';
+import { useFocusTick } from '@/lib/use-focus-tick';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
@@ -34,6 +35,7 @@ export default function SamplesHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const seq = useRef(0);
+  const focusTick = useFocusTick();
 
   const load = useCallback(
     async (text: string, from: number) => {
@@ -66,7 +68,7 @@ export default function SamplesHistory() {
   useEffect(() => {
     const id = setTimeout(() => load(q, 0), q ? 300 : 0);
     return () => clearTimeout(id);
-  }, [q, load]);
+  }, [q, load, focusTick]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>

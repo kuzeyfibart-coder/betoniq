@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, LoadingView, Muted, Notice, Screen, TextField, Title } from '@/components/ui';
 import { enqueue, isNetworkError, readCache, useOfflineQueue, writeCache } from '@/lib/offline-queue';
 import { requireSupabase } from '@/lib/supabase';
+import { useFocusTick } from '@/lib/use-focus-tick';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
@@ -52,6 +53,7 @@ export default function LabScreen() {
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const [offline, setOffline] = useState(false);
   const queued = useOfflineQueue();
+  const focusTick = useFocusTick();
 
   const fetchGroups = useCallback(async (): Promise<Group[]> => {
     if (!activeCompany) return [];
@@ -97,7 +99,7 @@ export default function LabScreen() {
     return () => {
       alive = false;
     };
-  }, [fetchGroups]);
+  }, [fetchGroups, focusTick]);
   useEffect(() => {
     if (!activeCompany) return;
     requireSupabase()
