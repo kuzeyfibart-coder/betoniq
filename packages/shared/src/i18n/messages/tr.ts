@@ -1142,6 +1142,7 @@ export const tr = {
       none: 'Henüz kaydedilmedi',
       save: 'Kaydet',
       duration: '{h} sa {m} dk',
+      stay: 'Kalıpta kalma süresi',
       hours: '{d} kalıpta kaldı',
       low: 'Küpler {d} kalıpta kaldı; en az 16 saat beklenmeli (TS EN 12390-2).',
       high: 'Küpler {d} kalıpta kaldı; en fazla 3 gün (72 saat) olmalı (TS EN 12390-2).',

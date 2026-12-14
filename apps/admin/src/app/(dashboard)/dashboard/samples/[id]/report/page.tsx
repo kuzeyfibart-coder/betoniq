@@ -1,4 +1,4 @@
-import { evaluateSet, fckFor, meanStrength, travelMinutes } from '@betoniq/calculations';
+import { evaluateSet, fckFor, meanStrength, mouldDuration, travelMinutes } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -52,6 +52,8 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
     setByAge.set(age, vals.length ? evaluateSet(vals, seven) : null);
   }
 
+  const mouldD = mouldDuration(sample.sampled_at, sample.demoulded_at);
+  const dateTime = (iso: string) => new Date(iso).toLocaleString(locale === 'en' ? 'en-GB' : 'tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
   const info: [MessageKey, string | null][] = [
     ['samples.f.sampleNo', sample.sample_no],
     ['samples.f.sampledAt', new Date(sample.sampled_at).toLocaleString(locale === 'en' ? 'en-GB' : 'tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' })],
@@ -65,6 +67,8 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
     ['samples.f.truckTime', sample.truck_departure_time?.slice(0, 5) ?? null],
     ['samples.f.truckArrival', sample.truck_arrival_time?.slice(0, 5) ?? null],
     ['samples.travelTime', travel !== null ? t('samples.minutes', { min: travel }) : null],
+    ['samples.mould.at', sample.demoulded_at ? dateTime(sample.demoulded_at) : null],
+    ['samples.mould.stay', mouldD ? t('samples.mould.duration', { h: mouldD.hours, m: mouldD.minutes }) : null],
   ];
   const freshRows: [MessageKey, string | null][] = [
     ['samples.f.slump', fm.slump_mm != null ? `${fm.slump_mm} mm` : null],

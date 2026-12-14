@@ -1141,6 +1141,7 @@ export const en: Messages = {
       none: 'Not recorded yet',
       save: 'Save',
       duration: '{h} h {m} min',
+      stay: 'Time in the mould',
       hours: '{d} in the mould',
       low: 'Specimens stayed {d} in the mould; at least 16 hours are required (TS EN 12390-2).',
       high: 'Specimens stayed {d} in the mould; at most 3 days (72 hours) are allowed (TS EN 12390-2).',
