@@ -1,4 +1,4 @@
-import { checkMouldTime, mouldHours } from '@betoniq/calculations';
+import { checkMouldTime, mouldDuration } from '@betoniq/calculations';
 import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -100,7 +100,8 @@ export default function SampleDetail() {
     if (error) return setMouldErr(t('serverErrors.invalidRequest'));
     setSample({ ...sample, demoulded_at: at });
   };
-  const mouldH = mouldHours(sample.sampled_at, sample.demoulded_at);
+  const mouldD = mouldDuration(sample.sampled_at, sample.demoulded_at);
+  const mouldText = mouldD ? t('samples.mould.duration', { h: mouldD.hours, m: mouldD.minutes }) : '';
   const mouldState = checkMouldTime(sample.sampled_at, sample.demoulded_at);
   const fm = sample.field_measurements ?? {};
   const fresh: [string, string][] = [
@@ -170,14 +171,14 @@ export default function SampleDetail() {
 
       <Card>
         <Text style={styles.section}>{t('samples.mould.title')}</Text>
-        {mouldH !== null ? (
+        {mouldD !== null ? (
           <Text style={[styles.value, mouldState !== 'ok' && styles.late]}>
-            {t('samples.mould.hours', { h: mouldH.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: 1 }) })}
+            {t('samples.mould.hours', { d: mouldText })}
           </Text>
         ) : (
           <Text style={styles.label}>{t('samples.mould.none')}</Text>
         )}
-        {mouldState === 'low' || mouldState === 'high' ? <Notice tone="info">{t(mouldState === 'low' ? 'samples.mould.low' : 'samples.mould.high', { h: String(mouldH) })}</Notice> : null}
+        {mouldState === 'low' || mouldState === 'high' ? <Notice tone="info">{t(mouldState === 'low' ? 'samples.mould.low' : 'samples.mould.high', { d: mouldText })}</Notice> : null}
         {mouldErr ? <Notice tone="error">{mouldErr}</Notice> : null}
         {permissions.has('samples.write') && !sample.demoulded_at ? <Button label={t('mobile.mouldNow')} variant="secondary" onPress={markDemoulded} loading={mouldBusy} /> : null}
       </Card>

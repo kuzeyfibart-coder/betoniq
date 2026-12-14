@@ -1,4 +1,4 @@
-import { checkConsistency, checkMouldTime, consistencyMeasured, evaluateGroup, mouldHours, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
+import { checkConsistency, checkMouldTime, consistencyMeasured, evaluateGroup, mouldDuration, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -39,7 +39,8 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
   const consistencyValue = consistencyMeasured(fm, sample.consistency_class);
   const slump = checkConsistency(consistencyValue, sample.consistency_class);
   const mould = checkMouldTime(sample.sampled_at, sample.demoulded_at);
-  const mouldH = mouldHours(sample.sampled_at, sample.demoulded_at);
+  const mouldD = mouldDuration(sample.sampled_at, sample.demoulded_at);
+  const mouldText = mouldD ? t('samples.mould.duration', { h: mouldD.hours, m: mouldD.minutes }) : '';
   const canMould = permissions.has('samples.write');
   const mouldLocal = sample.demoulded_at ? new Date(Date.parse(sample.demoulded_at) + 3 * 3600_000).toISOString().slice(0, 16) : '';
   const travel = travelMinutes(sample.truck_departure_time, sample.truck_arrival_time);
@@ -114,7 +115,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
       ) : null}
       {mould === 'low' || mould === 'high' ? (
         <div className="mb-4">
-          <Alert tone="warning">{t(mould === 'low' ? 'samples.mould.low' : 'samples.mould.high', { h: formatNumber(mouldH ?? 0, locale, 1) })}</Alert>
+          <Alert tone="warning">{t(mould === 'low' ? 'samples.mould.low' : 'samples.mould.high', { d: mouldText })}</Alert>
         </div>
       ) : null}
       {travelLate ? (
@@ -323,7 +324,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
           </Card>
           <Card>
             <CardHeader title={t('samples.mould.title')} description={t('samples.mould.intro')} />
-            {mouldH !== null ? <p className={cx('mb-3 text-sm font-semibold', mould === 'ok' ? 'text-success' : 'text-warning')}>{t('samples.mould.hours', { h: formatNumber(mouldH, locale, 1) })}</p> : <p className="mb-3 text-sm text-ink-soft">{t('samples.mould.none')}</p>}
+            {mouldD !== null ? <p className={cx('mb-3 text-sm font-semibold', mould === 'ok' ? 'text-success' : 'text-warning')}>{t('samples.mould.hours', { d: mouldText })}</p> : <p className="mb-3 text-sm text-ink-soft">{t('samples.mould.none')}</p>}
             {canMould ? <MouldForm id={sample.id} value={mouldLocal} /> : null}
           </Card>
           <Card>

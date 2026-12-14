@@ -79,6 +79,17 @@ export function mouldHours(sampledAtIso: string | null | undefined, demouldedAtI
   return Math.round(((b - a) / 3_600_000) * 10) / 10;
 }
 
+/** Whole minutes between sampling and demoulding, split into hours and minutes; 
+ull when unusable. */
+export function mouldDuration(sampledAtIso: string | null | undefined, demouldedAtIso: string | null | undefined): { hours: number; minutes: number } | null {
+  if (!sampledAtIso || !demouldedAtIso) return null;
+  const a = Date.parse(sampledAtIso);
+  const b = Date.parse(demouldedAtIso);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null;
+  const total = Math.round((b - a) / 60_000);
+  return { hours: Math.floor(total / 60), minutes: total % 60 };
+}
+
 /** Mould time against 16 h … 3 days; `null` when there is no demoulding time. */
 export function checkMouldTime(sampledAtIso: string | null | undefined, demouldedAtIso: string | null | undefined): RangeCheck | null {
   const h = mouldHours(sampledAtIso, demouldedAtIso);

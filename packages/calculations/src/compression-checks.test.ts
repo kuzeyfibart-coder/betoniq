@@ -7,6 +7,7 @@ import {
   checkLoadingRate,
   checkMouldTime,
   exceedsCuringExitTime,
+  mouldDuration,
   mouldHours,
   roundAir,
 } from './compression-checks';
@@ -81,5 +82,13 @@ describe('mould time (16 h … 3 days)', () => {
     expect(checkMouldTime(sampled, '2026-12-14T23:00:00Z')).toBe('low');
     expect(checkMouldTime(sampled, '2026-12-17T09:00:00Z')).toBe('high');
     expect(checkMouldTime(sampled, null)).toBeNull();
+  });
+});
+
+describe('mouldDuration', () => {
+  it('splits into hours and minutes', () => {
+    expect(mouldDuration('2026-12-14T08:00:00Z', '2026-12-14T08:30:00Z')).toEqual({ hours: 0, minutes: 30 });
+    expect(mouldDuration('2026-12-14T08:00:00Z', '2026-12-15T09:07:00Z')).toEqual({ hours: 25, minutes: 7 });
+    expect(mouldDuration('2026-12-14T08:00:00Z', null)).toBeNull();
   });
 });
