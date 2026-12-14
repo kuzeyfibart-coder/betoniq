@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Permissions grouped by area for a compact overview. */
 const PERMISSION_GROUPS: { title: MessageKey; items: Permission[] }[] = [
   { title: 'dashboard.groupManagement', items: ['company.manage', 'members.manage', 'plants.manage', 'settings.manage'] },
-  { title: 'dashboard.groupRecords', items: ['customers.write', 'projects.write', 'deliveries.write', 'samples.write', 'documents.write', 'ebis.write'] },
+  { title: 'dashboard.groupRecords', items: ['customers.write', 'projects.write', 'deliveries.write', 'samples.write', 'documents.write'] },
   { title: 'dashboard.groupLab', items: ['lab.write', 'lab.approve', 'devices.manage', 'aggregate.write'] },
   { title: 'dashboard.groupFieldQuality', items: ['field.write', 'quality.write', 'reports.manage', 'reports.run', 'audit.read'] },
 ];
@@ -165,16 +165,9 @@ export default async function DashboardPage() {
         <TodayPanel />
       </Suspense>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Suspense fallback={<Skeleton className="h-72" />}>
-            <PermissionsCard />
-          </Suspense>
-        </div>
-        <div className="rounded-xl border border-dashed border-line bg-surface-alt p-4 text-sm text-ink-soft">
-          {t('dashboard.ebisNoteStart')} <strong>{t('dashboard.ebisNoteStrong')}</strong> {t('dashboard.ebisNoteEnd')}
-        </div>
-      </div>
+      <Suspense fallback={<Skeleton className="h-72" />}>
+        <PermissionsCard />
+      </Suspense>
     </>
   );
 }

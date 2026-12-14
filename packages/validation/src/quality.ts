@@ -7,8 +7,6 @@ export const NC_SEVERITIES = ['minor', 'major', 'critical'] as const;
 export const NC_STATUSES = ['open', 'investigating', 'action_required', 'closed', 'cancelled'] as const;
 export const ACTION_TYPES = ['containment', 'corrective', 'preventive'] as const;
 export const ACTION_STATUSES = ['planned', 'in_progress', 'completed', 'verified', 'cancelled'] as const;
-export const EBIS_TYPES = ['sample_registration', 'test_result_entry', 'result_correction', 'cancellation', 'other'] as const;
-export const EBIS_STATUSES = ['pending', 'recorded', 'rejected', 'cancelled'] as const;
 
 const text = (min: number, max: number, field: Parameters<typeof msg>[0]) =>
   z
@@ -61,13 +59,4 @@ export const actionStatusSchema = z.object({
   id: z.uuid({ error: msg('validation.invalidId') }),
   status: z.enum(ACTION_STATUSES, { error: msg('quality.v.status') }),
   effectiveness_notes: optional(5000, 'quality.f.effectiveness'),
-});
-
-export const ebisRecordSchema = z.object({
-  sample_id: z.uuid({ error: msg('ebis.v.sample') }),
-  ebis_reference: text(1, 100, 'ebis.f.reference'),
-  transaction_type: z.enum(EBIS_TYPES, { error: msg('ebis.v.type') }),
-  transaction_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: msg('aggregate.v.date') }),
-  status: z.enum(EBIS_STATUSES, { error: msg('ebis.v.status') }),
-  notes: optional(2000, 'aggregate.f.notes'),
 });

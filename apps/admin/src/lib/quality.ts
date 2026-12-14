@@ -74,28 +74,5 @@ export async function listMembers(companyId: string): Promise<{ id: string; name
     .map((m) => ({ id: m.user_id, name: m.full_name || m.email || '—' }));
 }
 
-export async function listEbisRecords(companyId: string) {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from('ebis_records')
-    .select('id, sample_id, ebis_reference, transaction_type, transaction_date, status, notes, samples!inner(sample_no, concrete_class, site_name)')
-    .eq('company_id', companyId)
-    .order('transaction_date', { ascending: false })
-    .limit(300);
-  if (error) return null;
-  return (data ?? []).map((r) => ({
-    ...(r as unknown as {
-      id: string;
-      sample_id: string;
-      ebis_reference: string;
-      transaction_type: string;
-      transaction_date: string;
-      status: 'pending' | 'recorded' | 'rejected' | 'cancelled';
-      notes: string | null;
-    }),
-    sample: r.samples as unknown as { sample_no: string; concrete_class: string | null; site_name: string | null },
-  }));
-}
-
 export const SEVERITY_TONE = { minor: 'neutral', major: 'warning', critical: 'danger' } as const;
 export const NC_STATUS_TONE = { open: 'danger', investigating: 'warning', action_required: 'warning', closed: 'success', cancelled: 'neutral' } as const;

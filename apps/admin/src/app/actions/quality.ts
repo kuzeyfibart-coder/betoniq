@@ -1,6 +1,6 @@
 'use server';
 
-import { actionStatusSchema, correctiveActionSchema, ebisRecordSchema, ncUpdateSchema, nonconformitySchema } from '@betoniq/validation';
+import { actionStatusSchema, correctiveActionSchema, ncUpdateSchema, nonconformitySchema } from '@betoniq/validation';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -15,7 +15,7 @@ const text = (fd: FormData, key: string) => {
   return typeof v === 'string' ? v : '';
 };
 
-async function guard(permission: 'quality.write' | 'ebis.write') {
+async function guard(permission: 'quality.write') {
   const ctx = await requireActiveCompany();
   const t = await getT();
   return { ctx, t, denied: ctx.permissions.has(permission) ? null : t('authErrors.forbidden') };
@@ -113,23 +113,4 @@ export async function setActionStatusAction(_prev: FormState, formData: FormData
   if (!data?.length) return { status: 'error', message: t('authErrors.forbidden') };
   refresh();
   return { status: 'success', message: t('quality.saved') };
-}
-
-export async function createEbisRecordAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { ctx, t, denied } = await guard('ebis.write');
-  if (denied) return { status: 'error', message: denied };
-  const parsed = ebisRecordSchema.safeParse({
-    sample_id: text(formData, 'sample_id'),
-    ebis_reference: text(formData, 'ebis_reference'),
-    transaction_type: text(formData, 'transaction_type'),
-    transaction_date: text(formData, 'transaction_date'),
-    status: text(formData, 'status') || 'recorded',
-    notes: text(formData, 'notes'),
-  });
-  if (!parsed.success) return { status: 'error', message: t('aggregate.fixErrors'), fieldErrors: await formFieldErrors(parsed.error.issues) };
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from('ebis_records').insert({ ...parsed.data, company_id: ctx.company.company_id, created_by: ctx.user.id });
-  if (error) return { status: 'error', message: await dbErrorMessage(error) };
-  refresh();
-  return { status: 'success', message: t('ebis.saved') };
 }

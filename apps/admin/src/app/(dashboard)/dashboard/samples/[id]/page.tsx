@@ -75,14 +75,6 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
           <Icons.arrowRight width={16} height={16} className="rotate-180" /> {t('samples.title')}
         </Link>
         <span className="flex flex-wrap gap-2">
-          {permissions.has('ebis.write') ? (
-            <Link
-              href={`/dashboard/ebis?sample=${sample.id}`}
-              className="press inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-hover"
-            >
-              <Icons.ebis width={16} height={16} /> {t('samples.ebisRecord')}
-            </Link>
-          ) : null}
           {permissions.has('quality.write') ? (
             <Link
               href={`/dashboard/quality?sample=${sample.id}&title=${encodeURIComponent(t('samples.ncTitleFor', { no: sample.sample_no }))}`}

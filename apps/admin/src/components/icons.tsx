@@ -96,15 +96,6 @@ export const Icons = {
       <path d="m8.5 17 2.5-3 2 1.5 2.5-3.5" />
     </Base>
   ),
-  /** Clipboard with a tick: manual tracking. */
-  ebis: (p: IconProps) => (
-    <Base {...p}>
-      <Fill d="M5 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" />
-      <rect x="5" y="5" width="14" height="16" rx="1.5" />
-      <path d="M9 3.5h6v3H9Z" />
-      <path d="m9 14 2 2 4-4.5" />
-    </Base>
-  ),
   settings: (p: IconProps) => (
     <Base {...p}>
       <circle cx="12" cy="12" r="3" fill="currentColor" fillOpacity={0.2} />
