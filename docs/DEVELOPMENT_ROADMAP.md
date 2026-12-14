@@ -86,7 +86,7 @@ Modüller **betonun yolculuğu** sırasıyla yapılır: malzeme girer → beton 
 | **M05** | Beton reçeteleri ve sevkiyat | Reçeteler (TS 802), müşteri ve şantiye, irsaliye/sevkiyat kaydı | yazılacak |
 | **M06** | Numune ve taze beton | Şantiyede numune alma, çökme/sıcaklık/hava, numune setleri, kür takibi; mobil "Numune al" | yazılacak |
 | **M07** | Laboratuvar ve kırım | 7/28 gün kırım takvimi, sonuç girişi ve dayanım hesabı (`packages/calculations`), uygunluk değerlendirmesi, cihaz ve kalibrasyon; mobil "Kırım" | yazılacak |
-| **M08** | Kalite ve raporlar | DÖF (uygunsuz sonuçtan otomatik), PDF deney raporları (şirket logosu ve renkleri), EBİS manuel takip | yazılacak |
+| **M08** | Kalite ve raporlar | DÖF (uygunsuz sonuçtan otomatik, telefonda görünür), PDF deney raporları (şirket logosu, renkleri ve uygunluk kararı); EBİS kapsam dışı bırakıldı | büyük ölçüde tamam |
 | **M09** | Google Play'de satış | Web panelinin yayını, EAS ile Android sürümü, RevenueCat abonelik, kapalı test, mağaza sayfası | `MILESTONE_09_TASLAK.md` |
 
 ### Menü yapısı (hedef)
@@ -98,7 +98,7 @@ Modüller **betonun yolculuğu** sırasıyla yapılır: malzeme girer → beton 
 | 2. Üretim | Beton reçeteleri, Sevkiyatlar, Müşteriler ve şantiyeler | M05 |
 | 3. Numune | Numune alma, Kür takibi | M06 |
 | 4. Laboratuvar | Kırım takvimi, Kırım sonuçları, Uygunluk değerlendirmesi, Cihazlar ve kalibrasyon | M07 |
-| 5. Kalite | DÖF, Raporlar, EBİS takibi | M08 |
+| 5. Kalite | DÖF, Raporlar | M08 |
 | Yönetim | Ekip, Tesisler, Şirket ayarları, Abonelik, Profil | mevcut |
 
 - **Rol bazlı görünürlük:** Laborant Malzeme, Numune ve Laboratuvar bölümlerini görür. Saha operatörü yalnızca Numune'yi görür. Üretim operatörü Malzeme ve Sevkiyatlar bölümlerini görür. Kalite müdürü ve yönetici hepsini görür.

@@ -6,7 +6,7 @@ Hazır beton tesisleri ve bağımsız beton laboratuvarları için **beton kalit
 - **Web yönetim paneli**: Next.js (App Router) + TypeScript, masaüstü öncelikli.
 - **Arka uç**: Supabase (Auth, PostgreSQL, Storage, Row Level Security).
 - **Dil**: Türkçe. **Çevrimdışı mod yok**: internet bağlantısı zorunludur.
-- **EBİS**: Yalnızca manuel takip. Resmi EBİS sistemiyle entegrasyon **yoktur**.
+- **EBİS**: Uygulamada EBİS ekranı yoktur ve resmi EBİS sistemiyle entegrasyon **yoktur**. (Veritabanındaki eski `ebis_records` tablosu duruyor; arayüzde kullanılmıyor.)
 
 > Durum: **Milestone 01: Temel altyapı.** Numune, laboratuvar, agrega, saha ve DÖF iş modülleri henüz geliştirilmedi; veritabanı şeması ve güvenlik modeli bunlar için hazır. Bkz. [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md).
 

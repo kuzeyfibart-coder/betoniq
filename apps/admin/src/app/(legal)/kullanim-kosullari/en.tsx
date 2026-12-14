@@ -36,8 +36,8 @@ export function TermsEn() {
 
       <h2>4. EBİS and official systems</h2>
       <p>
-        The EBİS section in BetonIQ is for <strong>manual tracking</strong> only. The Service does not integrate automatically with EBİS or
-        any other official system; making official notifications correctly and on time is the user&apos;s responsibility.
+        BetonIQ is not integrated with EBİS or any other official system and does not submit any notification or record to them. Making
+        official notifications and records correctly and on time in those systems is the user&apos;s responsibility.
       </p>
 
       <h2>5. Professional responsibility</h2>

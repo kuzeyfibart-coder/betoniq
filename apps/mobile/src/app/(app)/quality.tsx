@@ -10,7 +10,7 @@ import { requireSupabase } from '@/lib/supabase';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
-type Row = { id: string; nc_no: string; title: string; severity: string; status: string; detected_at: string };
+type Row = { id: string; nc_no: string; title: string; severity: string; status: string; detected_at: string; conformity_group_key: string | null };
 type Filter = 'open' | 'all';
 
 const SEVERITY_COLOR: Record<string, string> = { minor: colors.concrete500, major: semantic.warning, critical: semantic.danger };
@@ -27,7 +27,7 @@ export default function QualityList() {
     if (!activeCompany) return;
     let q = requireSupabase()
       .from('nonconformities')
-      .select('id, nc_no, title, severity, status, detected_at')
+      .select('id, nc_no, title, severity, status, detected_at, conformity_group_key')
       .eq('company_id', activeCompany.company_id)
       .is('deleted_at', null)
       .order('detected_at', { ascending: false })
@@ -85,6 +85,11 @@ export default function QualityList() {
                 <Text style={styles.badgeText}>{t(`quality.status.${item.status}` as never)}</Text>
               </View>
               <Text style={[styles.sev, { color: SEVERITY_COLOR[item.severity] ?? colors.concrete500 }]}>{t(`quality.severity.${item.severity}` as never)}</Text>
+              {item.conformity_group_key ? (
+                <View style={styles.autoBadge}>
+                  <Text style={styles.autoText}>{t('quality.auto')}</Text>
+                </View>
+              ) : null}
             </View>
           </Pressable>
         )}
@@ -109,4 +114,6 @@ const styles = StyleSheet.create({
   badge: { backgroundColor: semantic.accentSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   badgeText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.link },
   sev: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs },
+  autoBadge: { backgroundColor: semantic.warningSoft, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  autoText: { fontFamily: fonts.bodySemibold, fontSize: fontSize.xs, color: semantic.warning },
 });

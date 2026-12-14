@@ -9,6 +9,7 @@ import { PendingSync } from '@/components/offline-sync';
 import { SetupGuide } from '@/components/setup-guide';
 import { OutlineText } from '@/components/outline-text';
 import { Notice, Screen, StrengthCurve } from '@/components/ui';
+import { awaitingDecision, fetchDecisions, fetchVolumes } from '@/lib/conformity-data';
 import { requireSupabase } from '@/lib/supabase';
 import { photos } from '@/lib/photos';
 import { useFocusTick } from '@/lib/use-focus-tick';
@@ -16,7 +17,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useCompany } from '@/providers/company-provider';
 import { useT } from '@/providers/i18n-provider';
 
-type Today = { dueToday: number; late: number; openNc: number };
+type Today = { dueToday: number; late: number; openNc: number; autoNc: number; awaiting: number | null };
 
 export default function DashboardScreen() {
   const { session } = useAuth();
@@ -26,12 +27,13 @@ export default function DashboardScreen() {
   const canSample = permissions.has('samples.write');
   const canLab = permissions.has('lab.write') || permissions.has('lab.approve');
   const canQuality = permissions.has('quality.write');
+  const canApprove = permissions.has('lab.approve');
 
   const fetchToday = useCallback(async (): Promise<Today | null> => {
     if (!activeCompany) return null;
     const sb = requireSupabase();
     const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
-    const [{ data: due }, { count }] = await Promise.all([
+    const [{ data: due }, { count }, { count: autoCount }, awaiting] = await Promise.all([
       // Computed in the database: complete however many samples exist.
       sb.rpc('due_sample_groups', { p_company_id: activeCompany.company_id, p_until: day }),
       sb
@@ -40,10 +42,22 @@ export default function DashboardScreen() {
         .eq('company_id', activeCompany.company_id)
         .is('deleted_at', null)
         .not('status', 'in', '(closed,cancelled)'),
+      // Open records that the system opened itself after a "nonconforming" decision.
+      sb
+        .from('nonconformities')
+        .select('id', { count: 'exact', head: true })
+        .eq('company_id', activeCompany.company_id)
+        .is('deleted_at', null)
+        .not('conformity_group_key', 'is', null)
+        .not('status', 'in', '(closed,cancelled)'),
+      // Only approvers see (and pay for) the volumes waiting for a decision.
+      canApprove
+        ? Promise.all([fetchVolumes(activeCompany.company_id), fetchDecisions(activeCompany.company_id)]).then(([v, d]) => (v && d ? awaitingDecision(v, d).length : null))
+        : Promise.resolve(null),
     ]);
     const dues = (due ?? []).map((g) => g.due_on);
-    return { dueToday: dues.filter((d) => d === day).length, late: dues.filter((d) => d < day).length, openNc: count ?? 0 };
-  }, [activeCompany]);
+    return { dueToday: dues.filter((d) => d === day).length, late: dues.filter((d) => d < day).length, openNc: count ?? 0, autoNc: autoCount ?? 0, awaiting };
+  }, [activeCompany, canApprove]);
 
   useEffect(() => {
     let alive = true;
@@ -153,6 +167,20 @@ export default function DashboardScreen() {
           </Pressable>
         ) : null}
       </View>
+      {canApprove && today?.awaiting != null ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/conformity')} style={[styles.alert, today.awaiting > 0 && styles.kpiWarn]}>
+          <Text style={styles.alertValue}>{today.awaiting}</Text>
+          <Text style={styles.alertLabel}>{t('mobile.confKpi')}</Text>
+          <Text style={styles.moduleChevron}>›</Text>
+        </Pressable>
+      ) : null}
+      {canQuality && (today?.autoNc ?? 0) > 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/quality')} style={[styles.alert, styles.kpiBad]}>
+          <Text style={styles.alertValue}>{today?.autoNc}</Text>
+          <Text style={styles.alertLabel}>{t('mobile.autoNcKpi')}</Text>
+          <Text style={styles.moduleChevron}>›</Text>
+        </Pressable>
+      ) : null}
 
       <View style={styles.sectionHead}>
         <OutlineText style={styles.sectionTitle}>{t('mobile.moreTitle')}</OutlineText>
@@ -205,6 +233,9 @@ const styles = StyleSheet.create({
   kpiBad: { borderColor: '#EF4444', backgroundColor: semantic.dangerSoft },
   kpiValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },
   kpiLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: semantic.textMuted },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, paddingHorizontal: spacing.lg },
+  alertValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: semantic.text },
+  alertLabel: { flex: 1, fontFamily: fonts.bodySemibold, fontSize: fontSize.md, color: semantic.text },
   modules: { backgroundColor: semantic.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: semantic.border, overflow: 'hidden' },
   module: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
   moduleBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: semantic.border },

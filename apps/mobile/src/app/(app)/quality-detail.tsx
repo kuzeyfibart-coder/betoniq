@@ -17,7 +17,7 @@ const ACTION_TYPES = ['containment', 'corrective', 'preventive'] as const;
 // Which statuses an action can move to next (same rule as the web panel).
 const NEXT: Record<string, string[]> = { planned: ['in_progress', 'completed', 'cancelled'], in_progress: ['completed', 'cancelled'], completed: ['verified'] };
 
-type Nc = { id: string; nc_no: string; title: string; description: string | null; source_type: string; severity: string; status: string; root_cause: string | null; detected_at: string; closed_at: string | null; sample_id: string | null };
+type Nc = { id: string; nc_no: string; title: string; description: string | null; source_type: string; severity: string; status: string; root_cause: string | null; detected_at: string; closed_at: string | null; sample_id: string | null; conformity_group_key: string | null };
 type Action = { id: string; action_type: string; description: string; due_on: string | null; status: string };
 
 /** dd.mm.yyyy → yyyy-mm-dd (null when empty or not a real date). */
@@ -57,7 +57,7 @@ export default function QualityDetail() {
     const [{ data: n }, { data: a }] = await Promise.all([
       sb
         .from('nonconformities')
-        .select('id, nc_no, title, description, source_type, severity, status, root_cause, detected_at, closed_at, sample_id')
+        .select('id, nc_no, title, description, source_type, severity, status, root_cause, detected_at, closed_at, sample_id, conformity_group_key')
         .eq('company_id', activeCompany.company_id)
         .eq('id', id)
         .is('deleted_at', null)
@@ -159,6 +159,7 @@ export default function QualityDetail() {
         </Text>
       </View>
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
+      {nc.conformity_group_key ? <Notice tone="info">{t('mobile.ncAutoNotice')}</Notice> : null}
 
       <Card>
         <Text style={styles.section}>{t('quality.f.description')}</Text>
@@ -217,17 +218,18 @@ export default function QualityDetail() {
         })}
       </Card>
 
-      <PhotoSection relatedTable="nonconformities" relatedId={nc.id} category="nonconformity_evidence" />
-
       {canWrite && open ? (
         <Card>
           <Text style={styles.section}>{t('quality.addAction')}</Text>
           <ChoiceChips value={aType} onChange={setAType} options={ACTION_TYPES.map((s) => ({ value: s, label: t(`quality.actionType.${s}`) }))} />
           <TextField label={t('quality.f.actionDescription')} value={aText} onChangeText={setAText} multiline style={{ minHeight: 80, textAlignVertical: 'top', paddingTop: 12 }} />
           <TextField label={`${t('quality.f.dueOn')} (31.12.2026)`} value={aDue} onChangeText={setADue} keyboardType="numbers-and-punctuation" maxLength={10} />
+          {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
           <Button label={t('quality.addAction')} onPress={addAction} loading={busy} variant="secondary" />
         </Card>
       ) : null}
+
+      <PhotoSection relatedTable="nonconformities" relatedId={nc.id} category="nonconformity_evidence" />
     </Screen>
   );
 }

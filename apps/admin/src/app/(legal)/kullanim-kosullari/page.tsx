@@ -46,8 +46,8 @@ function TermsTr() {
 
       <h2>4. EBİS ve resmi sistemler</h2>
       <p>
-        BetonIQ&apos;daki EBİS bölümü yalnızca <strong>manuel takip</strong> amaçlıdır. Hizmet, EBİS veya başka bir resmi sistemle otomatik
-        entegrasyon sunmaz; resmi bildirimlerin zamanında ve doğru yapılması kullanıcının sorumluluğundadır.
+        BetonIQ, EBİS veya başka bir resmi sistemle entegre değildir ve bu sistemlere herhangi bir bildirim ya da kayıt göndermez. Resmi
+        bildirimlerin ve kayıtların ilgili sistemlerde zamanında ve doğru yapılması kullanıcının sorumluluğundadır.
       </p>
 
       <h2>5. Mesleki sorumluluk</h2>

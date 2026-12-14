@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
+import { decisionChanged, loadVolume } from '@/lib/conformity-store';
 import { Icons } from '@/components/icons';
 import { PageSkeleton } from '@/components/ui';
 import { requireActiveCompany, signedAssetUrl } from '@/lib/auth';
@@ -51,6 +52,25 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
     const seven = age === 28 && setByAge.get(7)?.valid ? setByAge.get(7)!.fci : null;
     setByAge.set(age, vals.length ? evaluateSet(vals, seven) : null);
   }
+
+  // Conformity of the concrete volume (same day, site and class) this sample belongs to, with the recorded decision.
+  const volumeKey = sample.concrete_class ? `${new Date(Date.parse(sample.sampled_at) + 3 * 3600_000).toISOString().slice(0, 10)}|${sample.site_name ?? ''}|${sample.concrete_class}` : null;
+  const volume = volumeKey ? await loadVolume(company.company_id, volumeKey) : null;
+  const { data: decisionRow } = volumeKey
+    ? await supabase
+        .from('conformity_evaluations')
+        .select('decision, evaluated_at, note, approved_by, results')
+        .eq('company_id', company.company_id)
+        .eq('group_key', volumeKey)
+        .eq('status', 'current')
+        .order('evaluated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
+  const decision = decisionRow ? { decision: decisionRow.decision as 'conforming' | 'nonconforming', evaluated_at: decisionRow.evaluated_at, note: decisionRow.note, id: '', fcm: (decisionRow.results as { fcm?: number | null }).fcm ?? null, n: (decisionRow.results as { n?: number | null }).n ?? null } : null;
+  const decisionStale = decision ? decisionChanged(decision, volume?.group ?? null) : false;
+  const { data: approver } = decisionRow ? await supabase.from('profiles').select('full_name').eq('id', decisionRow.approved_by).maybeSingle() : { data: null };
+  const approverName = approver?.full_name?.trim() || null;
 
   const mouldD = mouldDuration(sample.sampled_at, sample.demoulded_at);
   const dateTime = (iso: string) => new Date(iso).toLocaleString(locale === 'en' ? 'en-GB' : 'tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
@@ -189,6 +209,48 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
         </table>
         {fck !== null ? <p className="mt-2 text-[11px] text-ink-soft">{t('samples.fckLine', { cls: sample.concrete_class ?? '', fck })}</p> : null}
         <p className="mt-1 text-[11px] text-ink-soft">{t('samples.reportMethod')}</p>
+
+        {volume?.group && volume.group.conformity !== 'no_data' ? (
+          <section className="mt-6 break-inside-avoid">
+            <h2 className="mb-2 text-sm font-bold uppercase tracking-wide" style={{ color }}>
+              {t('samples.conformityTitle')}
+            </h2>
+            <div className="rounded border border-line p-3">
+              <p className="text-[12px] text-ink-soft">
+                {t('samples.reportVolume', { day: formatDate(locale, `${volume.day}T12:00:00Z`, 'short'), site: volume.site ?? '—', cls: volume.concreteClass, count: volume.samples.length })}
+              </p>
+              <ul className="mt-2 space-y-0.5 text-[12px]">
+                {volume.group.meanCriterion ? (
+                  <li>
+                    {volume.group.meanCriterion.ok ? '✓' : '✗'}{' '}
+                    {t('samples.crit1', { n: volume.group.n, fcm: formatNumber(volume.group.fcm ?? 0, locale, 1), req: formatNumber(volume.group.meanCriterion.required, locale, 1) })}
+                  </li>
+                ) : null}
+                {volume.group.minCriterion ? (
+                  <li>
+                    {volume.group.minCriterion.ok ? '✓' : '✗'}{' '}
+                    {t('samples.crit2', { low: formatNumber(volume.group.minCriterion.lowest, locale, 1), req: formatNumber(volume.group.minCriterion.required, locale, 1) })}
+                  </li>
+                ) : null}
+              </ul>
+              <p className="mt-2 text-[12px] text-ink-soft">{t('samples.reportCalc', { result: t(`samples.conf.${volume.group.conformity}` as MessageKey) })}</p>
+              {decision ? (
+                <>
+                  <p className="mt-1 text-[13px] font-bold">
+                    {approverName
+                      ? t('samples.reportDecisionBy', { decision: t(`samples.conf.${decision.decision}` as MessageKey), who: approverName, date: dateTime(decision.evaluated_at) })
+                      : t('samples.reportDecisionByNoName', { decision: t(`samples.conf.${decision.decision}` as MessageKey), date: dateTime(decision.evaluated_at) })}
+                  </p>
+                  {decision.note ? <p className="text-[12px]">{t('samples.reportDecisionNote', { note: decision.note })}</p> : null}
+                  {decisionStale ? <p className="mt-1 text-[12px] font-semibold text-danger">{t('samples.reportDecisionChanged')}</p> : null}
+                </>
+              ) : (
+                <p className="mt-1 text-[12px] font-semibold text-danger">{t('samples.reportDecisionNone')}</p>
+              )}
+              <p className="mt-2 text-[10px] text-ink-soft">{t('samples.volumeNote')}</p>
+            </div>
+          </section>
+        ) : null}
 
         {signatories.length ? (
           <section className="mt-10 grid gap-6" style={{ gridTemplateColumns: `repeat(${signatories.length}, minmax(0, 1fr))` }}>

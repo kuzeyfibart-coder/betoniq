@@ -1,4 +1,4 @@
-﻿import { volumes, type VolumeSample } from '@betoniq/calculations';
+﻿import { type Volume } from '@betoniq/calculations';
 import { colors, fonts, fontSize, formatDate, radius, semantic, spacing } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -6,37 +6,36 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 
-import { Notice } from '@/components/ui';
-import { requireSupabase } from '@/lib/supabase';
+import { ChoiceChips } from '@/components/choice';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Button, Notice } from '@/components/ui';
+import { approveVolume, awaitingDecision, decisionChanged, fetchDecisions, fetchVolumes, type SavedDecision } from '@/lib/conformity-data';
 import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
-type Vol = ReturnType<typeof volumes>[number];
+type Vol = Volume;
+type Filter = 'awaiting' | 'all';
 
-/** "Uygunluk": concrete volumes (same day, site and class) judged per TS 13515 Annex B1 on 28-day results. */
+/** "Uygunluk": concrete volumes (same day, site and class) judged per TS 13515 Annex B1 on 28-day results; an approver records the decision here too. */
 export default function ConformityScreen() {
-  const { activeCompany } = useCompany();
+  const { activeCompany, permissions, subscription } = useCompany();
   const { t, locale } = useI18n();
+  const canApprove = permissions.has('lab.approve') && (subscription?.writable ?? true);
   const [list, setList] = useState<Vol[] | null>(null);
+  const [saved, setSaved] = useState<Map<string, SavedDecision>>(new Map());
+  const [filter, setFilter] = useState<Filter>('awaiting');
   const [error, setError] = useState(false);
+  const [confirm, setConfirm] = useState<Vol | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
   const fmt = (n: number) => n.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   const load = useCallback(async () => {
     if (!activeCompany) return;
-    const from = new Date(Date.now() - 120 * 86_400_000).toISOString();
-    const { data, error: err } = await requireSupabase()
-      .from('samples')
-      .select(
-        'id, sample_no, sampled_at, concrete_class, site_name, customer_name, sample_specimens(id, specimen_type, planned_test_age_days, status), test_sessions(test_age_days, test_results(sample_specimen_id, calc_value, status))',
-      )
-      .eq('company_id', activeCompany.company_id)
-      .is('deleted_at', null)
-      .neq('status', 'cancelled')
-      .gte('sampled_at', from)
-      .order('sampled_at', { ascending: false })
-      .limit(1500);
-    setError(Boolean(err));
-    setList(volumes((data ?? []) as unknown as VolumeSample[]));
+    const [vols, decisions] = await Promise.all([fetchVolumes(activeCompany.company_id), fetchDecisions(activeCompany.company_id)]);
+    setError(vols === null || decisions === null);
+    setList(vols ?? []);
+    setSaved(decisions ?? new Map());
   }, [activeCompany]);
   useFocusEffect(
     useCallback(() => {
@@ -44,10 +43,27 @@ export default function ConformityScreen() {
     }, [load]),
   );
 
+  async function record() {
+    const v = confirm;
+    if (!v || !activeCompany) return;
+    setBusy(true);
+    const res = await approveVolume(activeCompany.company_id, v);
+    setBusy(false);
+    setConfirm(null);
+    if (res.ok) setMsg({ tone: 'success', text: t(res.nonconforming ? 'conformityRecord.doneNc' : 'conformityRecord.done') });
+    else if (res.reason === 'changed') setMsg({ tone: 'info', text: t('mobile.confStale') });
+    else if (res.reason === 'notReady') setMsg({ tone: 'error', text: t('conformityRecord.notReady') });
+    else setMsg({ tone: 'error', text: res.message ?? t('samples.loadError') });
+    await load();
+  }
+
+  const awaiting = list ? awaitingDecision(list, saved) : [];
+  const shown = filter === 'awaiting' ? awaiting : (list ?? []);
+
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <FlatList
-        data={list ?? []}
+        data={shown}
         keyExtractor={(v) => v.key}
         contentContainerStyle={styles.list}
         refreshing={false}
@@ -55,15 +71,33 @@ export default function ConformityScreen() {
         ListHeaderComponent={
           <View style={styles.head}>
             <Text style={styles.intro}>{t('mobile.confIntro')}</Text>
+            <ChoiceChips
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: 'awaiting', label: `${t('mobile.confFilterAwaiting')}${list ? ` (${awaiting.length})` : ''}` },
+                { value: 'all', label: t('mobile.confFilterAll') },
+              ]}
+            />
+            {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
             {error ? <Notice tone="error">{t('samples.loadError')}</Notice> : null}
           </View>
         }
-        ListEmptyComponent={list === null ? <ActivityIndicator color={colors.amber500} style={styles.spin} /> : <Text style={styles.empty}>{t('mobile.confEmpty')}</Text>}
+        ListEmptyComponent={
+          list === null ? (
+            <ActivityIndicator color={colors.amber500} style={styles.spin} />
+          ) : (
+            <Text style={styles.empty}>{t(filter === 'awaiting' ? 'mobile.confAwaitingEmpty' : 'mobile.confEmpty')}</Text>
+          )
+        }
         renderItem={({ item: v }) => {
           const g = v.group;
           const decided = g && g.conformity !== 'no_data';
           const ok = g?.conformity === 'conforming';
           const waiting = v.samples.filter((s) => s.waiting).length;
+          const rec = saved.get(v.key);
+          const changed = Boolean(rec && decisionChanged(rec, g));
+          const canRecord = canApprove && decided && v.fck !== null && (!rec || changed);
           return (
             <View style={styles.card}>
               <View style={styles.top}>
@@ -104,9 +138,32 @@ export default function ConformityScreen() {
                   </Pressable>
                 ))}
               </View>
+              {rec ? (
+                <Text style={[styles.recorded, changed && styles.recordedChanged]}>
+                  {changed ? t('mobile.confChangedBadge') : t('mobile.confSavedBadge')} · {t(`samples.conf.${rec.decision}` as never)} · {formatDate(locale, rec.evaluated_at, 'short')}
+                </Text>
+              ) : null}
+              {canRecord ? <Button label={t(rec ? 'mobile.confSaveAgain' : 'mobile.confSave')} onPress={() => setConfirm(v)} /> : null}
             </View>
           );
         }}
+      />
+      <ConfirmDialog
+        visible={confirm !== null}
+        title={t('mobile.confConfirmTitle')}
+        message={
+          confirm
+            ? `${t('mobile.confConfirmBody', {
+                cls: confirm.concreteClass,
+                site: confirm.site ?? '—',
+                result: t(`samples.conf.${confirm.group?.conformity ?? 'no_data'}` as never),
+              })}${confirm.group?.conformity === 'nonconforming' ? `\n\n${t('mobile.confConfirmBodyNc')}` : ''}`
+            : ''
+        }
+        confirmLabel={busy ? '…' : t('conformityRecord.save')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={() => void record()}
+        onCancel={() => (busy ? undefined : setConfirm(null))}
       />
     </SafeAreaView>
   );
@@ -140,4 +197,6 @@ const styles = StyleSheet.create({
   samples: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   sampleLink: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: 8, backgroundColor: semantic.surfaceAlt },
   sampleText: { fontFamily: fonts.bodyMedium, fontSize: fontSize.xs, color: semantic.text },
+  recorded: { fontFamily: fonts.bodyMedium, fontSize: fontSize.xs, color: semantic.textMuted, marginTop: spacing.xs },
+  recordedChanged: { color: semantic.warning },
 });

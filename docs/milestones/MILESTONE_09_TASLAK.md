@@ -116,7 +116,7 @@ iOS (App Store) ve iş modülleri (numune, laboratuvar, DÖF vb.) bu milestone'u
 
 - App Store (iOS) yayını. Apple geliştirici hesabı yıllık ücretlidir; sonraki milestone.
 - Web'den satın alma (şirket kurulursa ileride).
-- Numune, laboratuvar, agrega, saha kontrol, DÖF, raporlama ve EBİS modülleri.
+- Numune, laboratuvar, agrega, saha kontrol, DÖF ve raporlama modülleri (EBİS ekranı uygulamadan kaldırıldı).
 - Kupon, kampanya ve ücretsiz deneme dışındaki promosyonlar.
 
 ---

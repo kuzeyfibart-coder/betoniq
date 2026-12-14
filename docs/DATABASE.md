@@ -79,7 +79,7 @@ samples (numune SETİ)
 
 - `documents`: storage nesnelerinin meta verisi; yol `<company_id>/…` ile başlamak zorunda.
 - `report_templates`, `report_runs`: markalı rapor altyapısı (şablon sürümü + anlık görüntü).
-- `ebis_records`: **yalnızca manuel EBİS takibi** (`sample_id`, `ebis_reference`, `transaction_type`, `transaction_date`, `status`, `notes`, `created_by`). Resmi EBİS entegrasyonu yoktur ve bu tablo böyle bir bağlantı iddia etmez.
+- `ebis_records`: **arayüzden kaldırıldı, tablo eski kayıtlar için duruyor**; eskiden yalnızca manuel EBİS takibi (`sample_id`, `ebis_reference`, `transaction_type`, `transaction_date`, `status`, `notes`, `created_by`). Resmi EBİS entegrasyonu yoktur ve bu tablo böyle bir bağlantı iddia etmez.
 - `notifications`: kullanıcıya özel bildirimler (yalnızca `read_at` güncellenebilir).
 - `audit_logs`: yalnızca eklemeli denetim kaydı (bkz. SECURITY.md).
 
