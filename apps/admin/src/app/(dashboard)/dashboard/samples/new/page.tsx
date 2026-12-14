@@ -34,7 +34,7 @@ async function NewSampleContent() {
         plants={plants}
         now={nowLocalInput()}
         defaultPlant={plants[0]?.id ?? ''}
-        customers={(customers ?? []).map((c) => ({ name: c.name, sites: c.projects.map((p) => p.name) }))}
+        customers={(customers ?? []).filter((c) => c.is_active).map((c) => ({ name: c.name, sites: c.projects.map((p) => p.name) }))}
         recipes={(recipes ?? []).filter((r) => r.is_active).map((r) => ({ id: r.id, code: r.code, concrete_class: r.concrete_class, consistency_class: r.consistency_class }))}
       />
     </>

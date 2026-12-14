@@ -2,13 +2,13 @@ import 'server-only';
 
 import { createSupabaseServerClient } from './supabase/server';
 
-export type CustomerRow = { id: string; name: string; phone: string | null; contact_name: string | null; projects: { id: string; name: string; address: string | null; building_inspection_firm: string | null }[] };
+export type CustomerRow = { id: string; name: string; is_active: boolean; phone: string | null; contact_name: string | null; projects: { id: string; name: string; address: string | null; building_inspection_firm: string | null }[] };
 
 export async function listCustomers(companyId: string): Promise<CustomerRow[] | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('customers')
-    .select('id, name, phone, contact_name, projects(id, name, address, building_inspection_firm, deleted_at)')
+    .select('id, name, is_active, phone, contact_name, projects(id, name, address, building_inspection_firm, deleted_at)')
     .eq('company_id', companyId)
     .is('deleted_at', null)
     .order('name');

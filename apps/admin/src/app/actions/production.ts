@@ -36,6 +36,27 @@ export async function createCustomerAction(_prev: FormState, formData: FormData)
   return { status: 'success', message: t('production.customerAdded', { name: parsed.data.name }) };
 }
 
+/** "Work finished" / "reopen": the customer and every record stay; it only leaves the lists and suggestions. */
+export async function setCustomerActiveAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { ctx, t, denied } = await guard('customers.write');
+  if (denied) return { status: 'error', message: denied };
+  const id = uuidSchema.safeParse(formData.get('id'));
+  if (!id.success) return { status: 'error', message: t('serverErrors.invalidRequest') };
+  const active = formData.get('active') === 'true';
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('customers')
+    .update({ is_active: active })
+    .eq('id', id.data)
+    .eq('company_id', ctx.company.company_id)
+    .is('deleted_at', null)
+    .select('id');
+  if (error) return { status: 'error', message: await dbErrorMessage(error) };
+  if (!data?.length) return { status: 'error', message: t('serverErrors.invalidRequest') };
+  refresh();
+  return { status: 'success', message: t(active ? 'production.customerReopened' : 'production.customerFinished') };
+}
+
 export async function createProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { ctx, t, denied } = await guard('projects.write');
   if (denied) return { status: 'error', message: denied };

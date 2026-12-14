@@ -7,7 +7,7 @@ import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { listCustomers } from '@/lib/production';
 
-import { NewCustomerForm, NewSiteForm } from './customer-forms';
+import { CustomerActiveForm, NewCustomerForm, NewSiteForm } from './customer-forms';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('production.customersTitle') };
@@ -15,10 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function CustomersContent() {
   const [{ company, permissions }, t] = await Promise.all([requireActiveCompany(), getT()]);
-  const customers = await listCustomers(company.company_id);
-  if (!customers) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const all = await listCustomers(company.company_id);
+  if (!all) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const customers = all.filter((c) => c.is_active);
+  const finished = all.filter((c) => !c.is_active);
   const sites = customers.reduce((n, c) => n + c.projects.length, 0);
   const canSite = permissions.has('projects.write');
+  const canCustomer = permissions.has('customers.write');
 
   return (
     <>
@@ -70,12 +73,30 @@ async function CustomersContent() {
                         <p className="text-sm text-ink-soft">{t('production.noSites')}</p>
                       )}
                       {canSite ? <NewSiteForm customerId={c.id} /> : null}
+                      {canCustomer ? <CustomerActiveForm customerId={c.id} active /> : null}
                     </div>
                   </details>
                 </li>
               ))}
             </ul>
           )}
+          {finished.length ? (
+            <details className="mt-6 border-t border-line pt-4">
+              <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
+                {t('production.finishedCustomers')} ({finished.length})
+              </summary>
+              <p className="mt-2 text-xs text-ink-soft">{t('production.finishedHint')}</p>
+              <ul className="mt-2 divide-y divide-line">
+                {finished.map((c) => (
+                  <li key={c.id} className="py-3">
+                    <span className="font-semibold text-ink">{c.name}</span>
+                    <span className="ml-2 text-xs text-ink-soft">{t('production.sitesCount', { count: c.projects.length })}</span>
+                    {canCustomer ? <CustomerActiveForm customerId={c.id} active={false} /> : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
         </Card>
         <Card className="xl:sticky xl:top-24">
           <CardHeader title={t('production.newCustomer')} />

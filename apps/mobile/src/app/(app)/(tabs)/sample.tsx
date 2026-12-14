@@ -96,7 +96,7 @@ export default function SampleScreen() {
     if (!activeCompany) return;
     const sb = requireSupabase();
     const [{ data: cs }, { data: ps }, { data: ss }] = await Promise.all([
-      sb.from('customers').select('id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(1000),
+      sb.from('customers').select('id, name').eq('company_id', activeCompany.company_id).eq('is_active', true).is('deleted_at', null).order('name').limit(1000),
       sb.from('projects').select('customer_id, name').eq('company_id', activeCompany.company_id).is('deleted_at', null).order('name').limit(2000),
       sb
         .from('samples')

@@ -1486,6 +1486,13 @@ export const tr = {
     addCustomer: 'Müşteriyi ekle',
     addSite: 'Şantiye ekle',
     customerAdded: '{name} eklendi.',
+    finishWork: 'İşi bitti',
+    reopenWork: 'Yeniden aç',
+    customerFinished: 'Müşterinin işi bitti olarak işaretlendi. Kayıtları korunur; yeni numune önerilerinden kalktı.',
+    customerReopened: 'Müşteri yeniden açıldı.',
+    finishedCustomers: 'İşi biten müşteriler',
+    finishedHint: 'Bu müşterilerin numune, kırım sonucu ve karar kayıtları korunur. Yeni numune önerilerinde çıkmaz.',
+    finishedBadge: 'İşi bitti',
     siteAdded: '{name} şantiyesi eklendi.',
     f: {
       customerName: 'Müşteri adı',

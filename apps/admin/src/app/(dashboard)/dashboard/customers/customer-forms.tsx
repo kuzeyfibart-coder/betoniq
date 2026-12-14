@@ -2,7 +2,7 @@
 
 import { useActionState, useRef } from 'react';
 
-import { createCustomerAction, createProjectAction } from '@/app/actions/production';
+import { createCustomerAction, createProjectAction, setCustomerActiveAction } from '@/app/actions/production';
 import { useMessage, useT } from '@/components/i18n-provider';
 import { SubmitButton } from '@/components/submit-button';
 import { Alert, Field, Input } from '@/components/ui';
@@ -40,6 +40,21 @@ export function NewCustomerForm() {
       </div>
       <SubmitButton pending={pending} pendingLabel={t('common.saving')}>
         {t('production.addCustomer')}
+      </SubmitButton>
+    </form>
+  );
+}
+
+export function CustomerActiveForm({ customerId, active }: { customerId: string; active: boolean }) {
+  const [state, action] = useActionState(setCustomerActiveAction, initialFormState);
+  const t = useT();
+  return (
+    <form action={action} className="mt-3 border-t border-line pt-3">
+      {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'error'}>{state.message}</Alert> : null}
+      <input type="hidden" name="id" value={customerId} />
+      <input type="hidden" name="active" value={active ? 'false' : 'true'} />
+      <SubmitButton variant="secondary" pendingLabel="…" className="h-8 px-3 text-xs">
+        {active ? t('production.finishWork') : t('production.reopenWork')}
       </SubmitButton>
     </form>
   );

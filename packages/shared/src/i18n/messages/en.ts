@@ -1485,6 +1485,13 @@ export const en: Messages = {
     addCustomer: 'Add customer',
     addSite: 'Add site',
     customerAdded: '{name} added.',
+    finishWork: 'Work finished',
+    reopenWork: 'Reopen',
+    customerFinished: 'Customer marked as work finished. Records are kept; no longer suggested for new samples.',
+    customerReopened: 'Customer reopened.',
+    finishedCustomers: 'Customers with finished work',
+    finishedHint: 'Their samples, crush results and decisions are kept. They are not suggested for new samples.',
+    finishedBadge: 'Work finished',
     siteAdded: 'Site {name} added.',
     f: {
       customerName: 'Customer name',
