@@ -58,7 +58,7 @@ describe('automatic nonconformity from a nonconforming volume decision', () => {
     expect(rows[0]?.nc_no).toBeTruthy();
     expect(rows[0]?.title).toContain('C30/37');
     expect(rows[0]?.description).toContain('TS 13515 Ek B1');
-    expect(rows[0]?.description).toContain('27.5');
+    expect(rows[0]?.description).toContain('27,5');
     expect(rows[0]?.description).toContain('en az 30');
   });
 

@@ -36,6 +36,39 @@ describe('customer work finished', () => {
     expect(await active()).toBe(true);
   });
 
+  it('recording a sample for a finished customer reopens it, also for a field operator', async () => {
+    await db.as(U.alice, `update public.customers set is_active = false where id = $1`, [customerId]);
+    expect(await active()).toBe(false);
+    const sample = JSON.stringify({
+      company_id: f.companyA,
+      plant_id: f.plantA1,
+      concrete_class: 'C30/37',
+      sampled_at: '2026-11-11T09:00:00Z',
+      delivery: { customer_name: 'İşi Biten Yapı A.Ş.' },
+    });
+    await db.as(U.frank, `select public.create_sample($1::jsonb, $2::jsonb)`, [sample, JSON.stringify([{ count: 1, type: 'cube_150', age: 7 }])]);
+    expect(await active()).toBe(true);
+  });
+
+  it('the automatic nonconformity text uses decimal commas', async () => {
+    const [s] = await db.as<{ id: string }>(U.frank, `select public.create_sample($1::jsonb, $2::jsonb) as id`, [
+      JSON.stringify({ company_id: f.companyA, plant_id: f.plantA1, concrete_class: 'C30/37', sampled_at: '2026-11-12T09:00:00Z' }),
+      JSON.stringify([{ count: 1, type: 'cube_150', age: 28 }]),
+    ]);
+    await db.as(
+      U.alice,
+      `select public.approve_conformity($1, 'virgul|2026-11-12|C30/37', '2026-11-12', 'C30/37', 'Virgül', 'Y', 37, 'TS 13515 Ek B1', 'ts13515_annex_b1', '1.0.0', $2::jsonb, $3::jsonb, 'nonconforming', null)`,
+      [
+        f.companyA,
+        JSON.stringify([{ sample_id: s!.id, sample_no: 'N1', fci: 27.1, valid: true, waiting: false }]),
+        JSON.stringify({ n: 1, fcm: 27.1, minCriterion: { required: 37, ok: false, lowest: 27.1 } }),
+      ],
+    );
+    const [nc] = await db.admin<{ description: string }>(`select description from public.nonconformities where conformity_group_key = 'virgul|2026-11-12|C30/37'`);
+    expect(nc?.description).toContain('27,1 MPa');
+    expect(nc?.description).not.toContain('27.1');
+  });
+
   it('a field operator (no customers.write) and another company cannot change it', async () => {
     expect(await db.as(U.frank, `update public.customers set is_active = false where id = $1 returning id`, [customerId])).toHaveLength(0);
     expect(await db.as(U.erin, `update public.customers set is_active = false where id = $1 returning id`, [customerId])).toHaveLength(0);

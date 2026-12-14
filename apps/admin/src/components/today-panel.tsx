@@ -7,6 +7,7 @@ import { listAggregates, listTests } from '@/lib/aggregate';
 import { listDevices } from '@/lib/equipment';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
+import { decisionChanged, listSavedDecisions } from '@/lib/conformity-store';
 import { getLocale, getT } from '@/lib/i18n';
 import { predictions, strengthPoints } from '@/lib/insights';
 import { listNonconformities } from '@/lib/quality';
@@ -78,7 +79,8 @@ export async function TodayPanel() {
   const id = company.company_id;
 
   const equip = permissions.has('devices.manage') || lab || agg;
-  const [pending, history, ncs, aggregates, aggTests, recent, devices] = await Promise.all([
+  const canDecide = permissions.has('lab.approve');
+  const [pending, history, ncs, aggregates, aggTests, recent, devices, saved] = await Promise.all([
     lab || site ? listDueGroups(id, today) : Promise.resolve([]),
     lab || quality ? listForConformity(id, 365) : Promise.resolve([]),
     quality ? listNonconformities(id) : Promise.resolve([]),
@@ -86,7 +88,24 @@ export async function TodayPanel() {
     agg ? listTests(id, { limit: 300 }) : Promise.resolve([]),
     site || quality ? listSamples(id, 1000, new Date(now - 7 * 86_400_000).toISOString()) : Promise.resolve([]),
     equip ? listDevices(id, today) : Promise.resolve([]),
+    canDecide ? listSavedDecisions(id) : Promise.resolve(null),
   ]);
+
+  // Volumes with a calculable result but no approved decision (or one that no longer matches the results).
+  // Nothing opens a nonconformity until a person approves, so these must not wait unseen.
+  const awaitingItems: Item[] = canDecide && saved
+    ? volumes(history ?? [])
+        .filter((v) => v.group && v.group.conformity !== 'no_data')
+        .map((v) => ({ v, s: saved.get(v.key) }))
+        .filter(({ v, s }) => !s || decisionChanged(s, v.group))
+        .map(({ v, s }) => ({
+          key: `w-${v.key}`,
+          href: '/dashboard/conformity',
+          title: t('today.awaitingItem', { cls: v.concreteClass, site: v.site ?? '—' }),
+          meta: `${formatDate(locale, `${v.day}T12:00:00Z`, 'short')} · fcm ${formatNumber(v.group?.fcm ?? 0, locale, 1)} MPa${s ? ` · ${t('today.awaitingChanged')}` : ''}`,
+          tone: v.group?.conformity === 'nonconforming' ? ('danger' as const) : ('warning' as const),
+        }))
+    : [];
 
   // Crushing: groups due today or earlier come straight from the database.
   const crush = (pending ?? []).map((p) => ({
@@ -197,12 +216,14 @@ export async function TodayPanel() {
         {lab || site ? <Kpi label={t('today.kpiToday')} value={todays.length} tone="warning" href="/dashboard/laboratory" icon="lab" /> : null}
         {lab || site ? <Kpi label={t('today.kpiLate')} value={late.length} tone="danger" href="/dashboard/laboratory" icon="lab" /> : null}
         {lab || quality ? <Kpi label={t('today.kpiRisk')} value={alertItems.length} tone="danger" href="/dashboard/strength" icon="check" /> : null}
+        {canDecide ? <Kpi label={t('today.kpiAwaiting')} value={awaitingItems.length} tone="warning" href="/dashboard/conformity" icon="check" /> : null}
         {quality ? <Kpi label={t('today.kpiNc')} value={openNcs.length} tone="warning" href="/dashboard/quality" icon="quality" /> : null}
         {agg && !quality ? <Kpi label={t('today.kpiAgg')} value={aggItems.length} tone="warning" href="/dashboard/aggregate" icon="aggregate" /> : null}
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {lab || site ? <List title={t('today.crushTitle')} items={crushItems} empty={t('today.crushEmpty')} /> : null}
         {lab || quality ? <List title={t('today.alertsTitle')} items={[...alertItems, ...slumpItems]} empty={t('today.alertsEmpty')} /> : null}
+        {canDecide ? <List title={t('today.awaitingTitle')} items={awaitingItems} empty={t('today.awaitingEmpty')} /> : null}
         {quality ? <List title={t('today.capaTitle')} items={ncItems} empty={t('today.capaEmpty')} /> : null}
         {equip ? <List title={t('today.equipTitle')} items={equipItems} empty={t('today.equipEmpty')} /> : null}
         {agg ? <List title={t('today.aggTitle')} items={aggItems} empty={t('today.aggEmpty')} /> : null}
