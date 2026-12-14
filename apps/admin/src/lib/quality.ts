@@ -15,6 +15,8 @@ export type NcRow = {
   closed_at: string | null;
   sample_id: string | null;
   plant_id: string | null;
+  /** Set when opened automatically from a nonconforming conformity decision. */
+  conformity_group_key: string | null;
 };
 
 export type ActionRow = {
@@ -29,7 +31,7 @@ export type ActionRow = {
   verified_at: string | null;
 };
 
-const NC_COLUMNS = 'id, nc_no, title, description, source_type, severity, status, root_cause, detected_at, closed_at, sample_id, plant_id';
+const NC_COLUMNS = 'id, nc_no, title, description, source_type, severity, status, root_cause, detected_at, closed_at, sample_id, plant_id, conformity_group_key';
 
 export async function listNonconformities(companyId: string) {
   const supabase = await createSupabaseServerClient();

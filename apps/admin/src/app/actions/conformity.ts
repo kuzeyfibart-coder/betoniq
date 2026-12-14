@@ -54,5 +54,5 @@ export async function approveConformityAction(_prev: FormState, formData: FormDa
   });
   if (error) return { status: 'error', message: await dbErrorMessage(error) };
   refresh();
-  return { status: 'success', message: t('conformityRecord.done') };
+  return { status: 'success', message: t(group.conformity === 'nonconforming' ? 'conformityRecord.doneNc' : 'conformityRecord.done') };
 }

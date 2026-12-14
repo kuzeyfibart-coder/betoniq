@@ -42,6 +42,7 @@ async function NcDetail({ params, searchParams }: { params: Promise<{ id: string
       ) : null}
       <PageHeader title={`${nc.nc_no} · ${nc.title}`} description={`${formatDate(locale, nc.detected_at, 'long')} · ${t(`quality.source.${nc.source_type}` as MessageKey)}`}>
         <div className="flex gap-2">
+          {nc.conformity_group_key ? <Badge tone="accent">{t('quality.auto')}</Badge> : null}
           <Badge tone={SEVERITY_TONE[nc.severity]}>{t(`quality.severity.${nc.severity}` as MessageKey)}</Badge>
           <Badge tone={NC_STATUS_TONE[nc.status]}>{t(`quality.status.${nc.status}` as MessageKey)}</Badge>
         </div>

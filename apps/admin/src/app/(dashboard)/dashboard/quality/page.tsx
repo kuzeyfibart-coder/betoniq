@@ -62,6 +62,7 @@ async function QualityContent({ searchParams }: { searchParams: Promise<{ sample
                           {t('quality.actionsProgress', { done, total: n.corrective_actions.length })}
                         </span>
                       </span>
+                      {n.conformity_group_key ? <Badge tone="accent">{t('quality.auto')}</Badge> : null}
                       <Badge tone={SEVERITY_TONE[n.severity]}>{t(`quality.severity.${n.severity}` as MessageKey)}</Badge>
                       <Badge tone={NC_STATUS_TONE[n.status]}>{t(`quality.status.${n.status}` as MessageKey)}</Badge>
                     </Link>

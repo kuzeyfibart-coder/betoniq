@@ -1649,6 +1649,7 @@ export type Database = {
           closed_at: string | null
           closed_by: string | null
           company_id: string
+          conformity_group_key: string | null
           created_at: string
           created_by: string | null
           customer_id: string | null
@@ -1677,6 +1678,7 @@ export type Database = {
           closed_at?: string | null
           closed_by?: string | null
           company_id: string
+          conformity_group_key?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
@@ -1704,6 +1706,7 @@ export type Database = {
           closed_at?: string | null
           closed_by?: string | null
           company_id?: string
+          conformity_group_key?: string | null
           created_at?: string
           created_by?: string | null
           customer_id?: string | null
