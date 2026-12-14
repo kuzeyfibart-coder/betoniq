@@ -82,6 +82,8 @@ export const compressiveEntrySchema = z.object({
   side_b_mm: optionalDecimal('samples.f.sideB', { gt: 0 }),
   height_mm: optionalDecimal('samples.f.height', { gt: 0 }),
   mass_g: optionalDecimal('samples.f.mass', { gt: 0 }),
+  loading_rate_mpa_s: optionalDecimal('samples.f.loadingRate', { gt: 0 }),
+  lab_temp_c: optionalDecimal('samples.f.labTemp'),
   failure_ok: z.boolean(),
 });
 

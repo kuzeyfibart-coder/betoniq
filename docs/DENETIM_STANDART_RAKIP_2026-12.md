@@ -227,3 +227,10 @@ Sahibin verdiği Scribd bağlantısından TS EN 206+A2:2021 (TSE, Nisan 2021) ok
 - ✅ Basınç dayanımı 0,1 MPa, taze beton yoğunluğu 10 kg/m³, çökme 10 mm, su yoğunluğu tablosu, yığın yoğunluğu 0,01 Mg/m³, rutubet %0,1, tane yoğunluğu 0,01 / su emme %0,1.
 - ⚠️ Eksik/öneri: kıvam sınıfı yalnız S1–S5 (F, SF, V, C sınıfları yok); çimento tipi serbest metin; 12390-3 ve 12390-2 alanları (ölçü, kırılma tipi, yükleme hızı, kalıpta süre, kür); hava ölçümünde "çökme < 10 mm" uyarısı; ortam sıcaklığı +5/+30 °C uyarısı; 1097-5 minimum numune uyarısı; 933-1 elek aşırı yükleme uyarısı; katkı/mineral katkı kaydı.
 
+
+### Uygulanan düzeltmeler (2026-12-14, ikinci tur)
+- `compression-checks.ts` (+10 test): yükleme hızı (0,6±0,2 MPa/s), laboratuvar sıcaklığı (20±5 °C), kürden çıkış süresi (10 saat), çökme < 10 mm iken hava deneyi uyarısı, ortam sıcaklığı +5/+30 °C (TS 1247), hava %0,1 yuvarlama.
+- Web Kırım formu: yükleme hızı sütunu, laboratuvar sıcaklığı alanı, anlık uyarılar; değerler `test_results.raw_measurements` içine yazılır (veritabanı değişikliği yok).
+- Mobil Kırım: yükleme hızı ve laboratuvar sıcaklığı alanları, uyarılar. Mobil numune ekranı: hava/çökme ve ortam sıcaklığı uyarıları.
+- Doğrulama: typecheck temiz, calculations 89 test, validation 21 test, admin lint temiz. Mobil lint ve ekran kontrolü yapılmadı.
+- Hâlâ açık: kıvam sınıfı genişletme (F/SF/V), çimento tipi listesi, kalıpta bekleme/kür kaydı, katkı kaydı, numune alma sıklığı hesaplayıcısı.

@@ -1,4 +1,11 @@
-import { COMPRESSIVE_STRENGTH, calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
+import {
+  COMPRESSIVE_STRENGTH,
+  calculateCompressiveStrength,
+  checkLabTemperature,
+  checkLoadingRate,
+  meanStrength,
+  type SpecimenType,
+} from '@betoniq/calculations';
 import { colors, fonts, fontSize, radius, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -37,6 +44,8 @@ export default function LabScreen() {
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [loads, setLoads] = useState<Record<string, string>>({});
+  const [rates, setRates] = useState<Record<string, string>>({});
+  const [labTemp, setLabTemp] = useState('');
   const [busy, setBusy] = useState(false);
   const [devices, setDevices] = useState<Device[]>([]);
   const [deviceId, setDeviceId] = useState<string | null>(null);
@@ -124,7 +133,13 @@ export default function LabScreen() {
     try {
       results = entries.map((s) => {
         const r = calculateCompressiveStrength({ specimenType: s.specimen_type as SpecimenType, loadKn: num(loads[s.id]!)! });
-        return { specimen_id: s.id, raw: { max_load_kn: num(loads[s.id]!)!, failure_type: 'satisfactory' }, value: r.strengthMpa, details: r };
+        const raw = {
+          max_load_kn: num(loads[s.id]!)!,
+          loading_rate_mpa_s: num(rates[s.id] ?? ''),
+          lab_temp_c: num(labTemp),
+          failure_type: 'satisfactory',
+        };
+        return { specimen_id: s.id, raw, value: r.strengthMpa, details: r };
       });
     } catch {
       return setMsg({ tone: 'error', text: t('samples.calc.load') });
@@ -156,14 +171,14 @@ export default function LabScreen() {
       setBusy(false);
       setMsg({ tone: 'success', text: t('mobile.offlineSavedTest', { age: g.age }) });
       setOpen(null);
-      setLoads({});
+      { setLoads({}); setRates({}); }
       return;
     }
     setBusy(false);
     if (error) return setMsg({ tone: 'error', text: friendlyError(error.message, locale) });
     setMsg({ tone: 'success', text: t('samples.testedSaved', { age: g.age }) });
     setOpen(null);
-    setLoads({});
+    { setLoads({}); setRates({}); }
     setGroups(await fetchGroups());
   }
 
@@ -207,15 +222,38 @@ export default function LabScreen() {
             </Pressable>
             {open === g.key ? (
               <View style={styles.body}>
-                {g.specs.map((s) => (
-                  <TextField
-                    key={s.id}
-                    label={`#${s.specimen_no} · ${t(`samples.types.${s.specimen_type}` as never)} · ${t('samples.f.load')} (kN)`}
-                    value={loads[s.id] ?? ''}
-                    onChangeText={(v) => setLoads((p) => ({ ...p, [s.id]: v }))}
-                    keyboardType="decimal-pad"
-                  />
-                ))}
+                {g.specs.map((s) => {
+                  const rateCheck = checkLoadingRate(num(rates[s.id] ?? ''));
+                  return (
+                    <View key={s.id}>
+                      <TextField
+                        label={`#${s.specimen_no} · ${t(`samples.types.${s.specimen_type}` as never)} · ${t('samples.f.load')} (kN)`}
+                        value={loads[s.id] ?? ''}
+                        onChangeText={(v) => setLoads((p) => ({ ...p, [s.id]: v }))}
+                        keyboardType="decimal-pad"
+                      />
+                      <TextField
+                        label={`${t('samples.f.loadingRate')} (MPa/s)`}
+                        value={rates[s.id] ?? ''}
+                        onChangeText={(v) => setRates((p) => ({ ...p, [s.id]: v }))}
+                        keyboardType="decimal-pad"
+                        placeholder="0,6"
+                      />
+                      {rateCheck && rateCheck !== 'ok' ? (
+                        <Notice tone="info">{t(rateCheck === 'low' ? 'samples.warnRateLow' : 'samples.warnRateHigh')}</Notice>
+                      ) : null}
+                    </View>
+                  );
+                })}
+                <TextField
+                  label={`${t('samples.f.labTemp')} (°C)`}
+                  value={labTemp}
+                  onChangeText={setLabTemp}
+                  keyboardType="decimal-pad"
+                  placeholder="20"
+                />
+                {checkLabTemperature(num(labTemp)) === 'low' ? <Notice tone="info">{t('samples.warnLabTempLow')}</Notice> : null}
+                {checkLabTemperature(num(labTemp)) === 'high' ? <Notice tone="info">{t('samples.warnLabTempHigh')}</Notice> : null}
                 {devices.length > 0 ? (
                   <View style={styles.devices}>
                     <Text style={styles.deviceLabel}>{t('labTests.f.equipment' as never)}</Text>

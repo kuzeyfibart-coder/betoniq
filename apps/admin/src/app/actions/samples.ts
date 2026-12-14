@@ -149,6 +149,8 @@ export async function recordCompressiveTestsAction(_prev: FormState, formData: F
         side_b_mm: text(formData, `b_${id}`),
         height_mm: text(formData, `h_${id}`),
         mass_g: text(formData, `m_${id}`),
+        loading_rate_mpa_s: text(formData, `rate_${id}`),
+        lab_temp_c: text(formData, 'lab_temp'),
         failure_ok: formData.get(`fail_${id}`) !== 'unsatisfactory',
       }))
       .filter((e) => e.load_kn.trim() !== ''),
@@ -192,6 +194,8 @@ export async function recordCompressiveTestsAction(_prev: FormState, formData: F
           side_b_mm: e.side_b_mm,
           height_mm: e.height_mm,
           mass_g: e.mass_g,
+          loading_rate_mpa_s: e.loading_rate_mpa_s,
+          lab_temp_c: e.lab_temp_c,
           failure_type: e.failure_ok ? 'satisfactory' : 'unsatisfactory',
         },
         value: r.strengthMpa,

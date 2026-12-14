@@ -1,6 +1,6 @@
 'use client';
 
-import { calculateCompressiveStrength, meanStrength, type SpecimenType } from '@betoniq/calculations';
+import { calculateCompressiveStrength, checkLabTemperature, checkLoadingRate, meanStrength, type SpecimenType } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
 import { useActionState, useState } from 'react';
 
@@ -14,7 +14,8 @@ import { initialFormState } from '@/lib/form-state';
 import { keepValuesOnSubmit } from '@/lib/form-submit';
 
 type Specimen = { id: string; specimen_no: number; specimen_type: string };
-type Row = { load: string; a: string; b: string; h: string; m: string };
+type Row = { load: string; a: string; b: string; h: string; m: string; rate: string };
+const EMPTY_ROW: Row = { load: '', a: '', b: '', h: '', m: '', rate: '' };
 
 const num = (v: string): number | null => {
   const s = v.trim().replace(',', '.');
@@ -41,8 +42,17 @@ export function TestForm({
   const m = useMessage();
   const locale = useLocale();
   const [rows, setRows] = useState<Record<string, Row>>({});
-  const set = (id: string, key: keyof Row, v: string) =>
-    setRows((p) => ({ ...p, [id]: { ...(p[id] ?? { load: '', a: '', b: '', h: '', m: '' }), [key]: v } }));
+  const [labTemp, setLabTemp] = useState('');
+  const set = (id: string, key: keyof Row, v: string) => setRows((p) => ({ ...p, [id]: { ...(p[id] ?? EMPTY_ROW), [key]: v } }));
+  const labCheck = checkLabTemperature(num(labTemp));
+  const warnings = new Set<MessageKey>();
+  if (labCheck === 'low') warnings.add('samples.warnLabTempLow');
+  if (labCheck === 'high') warnings.add('samples.warnLabTempHigh');
+  for (const s of specimens) {
+    const rateCheck = checkLoadingRate(num(rows[s.id]?.rate ?? ''));
+    if (rateCheck === 'low') warnings.add('samples.warnRateLow');
+    if (rateCheck === 'high') warnings.add('samples.warnRateHigh');
+  }
 
   const strengths = specimens.map((s) => {
     const r = rows[s.id];
@@ -75,6 +85,9 @@ export function TestForm({
             <Input name="tested_at" type="datetime-local" defaultValue={now} />
           </Field>
           <DeviceSelect devices={devices} labelKey="labTests.f.equipment" />
+          <Field label={`${t('samples.f.labTemp')} (°C)`} name="lab_temp" error={m(state.fieldErrors?.lab_temp)}>
+            <Input name="lab_temp" inputMode="decimal" value={labTemp} onChange={(e) => setLabTemp(e.target.value)} placeholder="20" />
+          </Field>
           <div className="flex items-end justify-end">
             <div className="text-right">
               <p className="text-xs text-ink-soft">{t('samples.mean')}</p>
@@ -94,13 +107,14 @@ export function TestForm({
                 <th className="py-2 pr-2 font-medium">{t('samples.f.sideB')} (mm)</th>
                 <th className="py-2 pr-2 font-medium">{t('samples.f.height')} (mm)</th>
                 <th className="py-2 pr-2 font-medium">{t('samples.f.mass')} (g)</th>
+                <th className="py-2 pr-2 font-medium">{t('samples.f.loadingRate')} (MPa/s)</th>
                 <th className="py-2 pr-2 font-medium">{t('samples.f.failure')}</th>
                 <th className="py-2 pr-2 text-right font-medium">{t('samples.strength')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {specimens.map((s, i) => {
-                const r = rows[s.id] ?? { load: '', a: '', b: '', h: '', m: '' };
+                const r = rows[s.id] ?? EMPTY_ROW;
                 const res = strengths[i];
                 const cyl = s.specimen_type.startsWith('cylinder');
                 const cell = (key: keyof Row, name: string, placeholder?: string, disabled?: boolean) => (
@@ -129,6 +143,7 @@ export function TestForm({
                     {cell('b', 'b', cyl ? '—' : t('samples.nominal'), cyl)}
                     {cell('h', 'h', t('samples.nominal'))}
                     {cell('m', 'm')}
+                    {cell('rate', 'rate', '0,6')}
                     <td className="py-1.5 pr-2">
                       <select name={`fail_${s.id}`} aria-label={t('samples.f.failure')} defaultValue="satisfactory" className="h-9 rounded-md border border-line bg-surface px-2 text-xs">
                         <option value="satisfactory">{t('samples.failureOk')}</option>
@@ -145,6 +160,11 @@ export function TestForm({
             </tbody>
           </table>
         </div>
+        {[...warnings].map((k) => (
+          <Alert key={k} tone="warning">
+            {t(k)}
+          </Alert>
+        ))}
         <p className="mt-3 text-xs text-ink-soft">{t('samples.testHint')}</p>
       </Card>
 

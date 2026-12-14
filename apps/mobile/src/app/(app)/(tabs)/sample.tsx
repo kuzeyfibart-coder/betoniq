@@ -1,4 +1,4 @@
-﻿import { roundSlump } from '@betoniq/calculations';
+﻿import { airTestApplicable, checkAmbientTemperature, roundAir, roundSlump } from '@betoniq/calculations';
 import { colors, fonts, fontSize, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -151,7 +151,7 @@ export default function SampleScreen() {
     const at = num(f.atemp);
     if (at !== null) fm.ambient_temp_c = at;
     const air = num(f.air);
-    if (air !== null) fm.air_content_pct = Math.round(air * 10) / 10;
+    if (air !== null) fm.air_content_pct = roundAir(air);
 
     setBusy(true);
     const args = {
@@ -265,6 +265,9 @@ export default function SampleScreen() {
             <TextField label={`${t('samples.f.ambientTemp')} (°C)`} value={f.atemp} onChangeText={set('atemp')} keyboardType="decimal-pad" />
           </View>
         </View>
+        {num(f.air) !== null && !airTestApplicable(num(f.slump)) ? <Notice tone="info">{t('samples.warnAirSlump')}</Notice> : null}
+        {checkAmbientTemperature(num(f.atemp)) === 'low' ? <Notice tone="info">{t('samples.warnAmbientLow')}</Notice> : null}
+        {checkAmbientTemperature(num(f.atemp)) === 'high' ? <Notice tone="info">{t('samples.warnAmbientHigh')}</Notice> : null}
       </Card>
 
       <Card>
