@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Turkish - the source language. Every key here must exist in every other
  * language file (enforced by the `Messages` type). Use {name} for variables.
  */
@@ -1083,7 +1083,7 @@ export const tr = {
     fromSample: 'Numune ile',
     fieldSaved: 'Taze beton kontrolü kaydedildi.',
     truckTimeHint: 'İrsaliyedeki çıkış saati',
-    consistencyHint: 'Şartnamedeki kıvam sınıfı; çökme bu aralıkta değilse uyarı çıkar.',
+    consistencyHint: 'Şartnamedeki kıvam sınıfı; ölçülen kıvam bu aralıkta değilse uyarı çıkar.',
     exclude: 'Hariç tut',
     excludeReason: 'Gerekçe (ör. numunede çatlak)',
     excluded: 'Numune örneği gerekçesiyle hariç tutuldu.',
@@ -1105,8 +1105,8 @@ export const tr = {
     dueShort: 'Kırım tarihi',
     invalidShort: 'geçersiz',
     printPdf: 'Yazdır / PDF olarak kaydet',
-    slumpLow: 'Çökme {slump} mm, {cls} sınıfının altında. Kıvam şartnameye uymuyor.',
-    slumpHigh: 'Çökme {slump} mm, {cls} sınıfının üstünde. Kıvam şartnameye uymuyor.',
+    slumpLow: 'Ölçülen kıvam {slump}, {cls} sınıfının altında. Kıvam şartnameye uymuyor.',
+    slumpHigh: 'Ölçülen kıvam {slump}, {cls} sınıfının üstünde. Kıvam şartnameye uymuyor.',
     slumpOk: 'çökme sınıf içinde',
     travelLate: 'Santralden çıkıştan şantiyeye geliş {min} dakika sürdü; şirket sınırı {max} dakika.',
     conformityTitle: 'Uygunluk (TS 13515 Ek B1)',
@@ -1192,6 +1192,7 @@ export const tr = {
       sideB: 'Kenar 2',
       height: 'Yükseklik',
       mass: 'Kütle',
+      flow: 'Yayılma çapı',
       loadingRate: 'Yükleme hızı',
       labTemp: 'Laboratuvar sıcaklığı',
       failure: 'Kırılma şekli',
@@ -1414,7 +1415,7 @@ export const tr = {
     riskHigh: 'Risk: {no} ({cls}) 28 günde sınıfı tutmayabilir',
     riskWatch: 'Takip: {no} ({cls}) 28 gün sonucu sınırda olabilir',
     predLine: '7 gün {f7} MPa → tahmini 28 gün {pred} MPa (fck {fck})',
-    slumpOut: '{no}: çökme {slump} mm, {cls} dışında',
+    slumpOut: '{no}: kıvam {slump}, {cls} dışında',
     actionLate: 'Termin geçti: {date}',
     actionToday: 'Termin bugün: {date}',
     aggOverdue: '{name} deneyi gecikti',

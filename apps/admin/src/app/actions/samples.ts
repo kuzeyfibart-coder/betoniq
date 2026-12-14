@@ -31,6 +31,7 @@ function localToIso(value: string): string {
 
 function freshMeasurements(d: {
   slump_mm: number | null;
+  flow_mm: number | null;
   concrete_temp_c: number | null;
   ambient_temp_c: number | null;
   air_content_pct: number | null;
@@ -38,6 +39,8 @@ function freshMeasurements(d: {
 }) {
   const m: Record<string, number> = {};
   if (d.slump_mm !== null) m.slump_mm = roundSlump(d.slump_mm);
+  // Flow and slump-flow are recorded to the nearest 10 mm (TS EN 12350-5 / -8).
+  if (d.flow_mm !== null) m.flow_mm = roundSlump(d.flow_mm);
   if (d.concrete_temp_c !== null) m.concrete_temp_c = d.concrete_temp_c;
   if (d.ambient_temp_c !== null) m.ambient_temp_c = d.ambient_temp_c;
   if (d.air_content_pct !== null) m.air_content_pct = Math.round(d.air_content_pct * 10) / 10;
@@ -70,6 +73,7 @@ export async function createSampleAction(_prev: FormState, formData: FormData): 
     sampling_location: text(formData, 'sampling_location'),
     notes: text(formData, 'notes'),
     slump_mm: text(formData, 'slump_mm'),
+    flow_mm: text(formData, 'flow_mm'),
     concrete_temp_c: text(formData, 'concrete_temp_c'),
     ambient_temp_c: text(formData, 'ambient_temp_c'),
     air_content_pct: text(formData, 'air_content_pct'),
@@ -253,6 +257,7 @@ export async function createFieldInspectionAction(_prev: FormState, formData: Fo
     consistency_class: text(formData, 'consistency_class'),
     concrete_class: text(formData, 'concrete_class'),
     slump_mm: text(formData, 'slump_mm'),
+    flow_mm: text(formData, 'flow_mm'),
     concrete_temp_c: text(formData, 'concrete_temp_c'),
     ambient_temp_c: text(formData, 'ambient_temp_c'),
     air_content_pct: text(formData, 'air_content_pct'),

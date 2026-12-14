@@ -1,5 +1,6 @@
 'use client';
 
+import { CONSISTENCY_CLASSES, consistencyLabel } from '@betoniq/calculations';
 import type { MessageKey } from '@betoniq/shared';
 import { useActionState, useState } from 'react';
 
@@ -16,13 +17,7 @@ import { selectClass } from '../../aggregate/aggregate-forms';
 export const CONCRETE_CLASS_OPTIONS = [
   'C8/10', 'C12/15', 'C16/20', 'C20/25', 'C25/30', 'C30/37', 'C35/45', 'C40/50', 'C45/55', 'C50/60', 'C55/67', 'C60/75',
 ];
-export const CONSISTENCY_OPTIONS = [
-  { value: 'S1', label: 'S1 (10–40 mm)' },
-  { value: 'S2', label: 'S2 (50–90 mm)' },
-  { value: 'S3', label: 'S3 (100–150 mm)' },
-  { value: 'S4', label: 'S4 (160–210 mm)' },
-  { value: 'S5', label: 'S5 (≥ 220 mm)' },
-];
+export const CONSISTENCY_OPTIONS = CONSISTENCY_CLASSES.map((value) => ({ value, label: consistencyLabel(value) }));
 export const SPECIMEN_TYPES = ['cube_150', 'cube_100', 'cylinder_150x300', 'cylinder_100x200'] as const;
 const CURING = ['water_tank', 'moist_room', 'field', 'other'] as const;
 
@@ -39,6 +34,7 @@ export function FreshFields({ errors }: { errors: Record<string, string> }) {
   return (
     <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {f('slump_mm', 'samples.f.slump', 'mm')}
+      {f('flow_mm', 'samples.f.flow', 'mm')}
       {f('concrete_temp_c', 'samples.f.concreteTemp', '°C')}
       {f('ambient_temp_c', 'samples.f.ambientTemp', '°C')}
       {f('air_content_pct', 'samples.f.air', '%')}

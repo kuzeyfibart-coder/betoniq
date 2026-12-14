@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { optionalDecimal } from './aggregate';
 import { msg } from './messages';
-import { CONCRETE_CLASSES } from './samples';
+import { CONCRETE_CLASSES, CONSISTENCY_CLASS_VALUES } from './samples';
 
 const text = (min: number, max: number, field: Parameters<typeof msg>[0]) =>
   z
@@ -26,7 +26,7 @@ const optionalUuid = z
 const consistency = z
   .string()
   .transform((v) => (v === '' ? null : v))
-  .pipe(z.enum(['S1', 'S2', 'S3', 'S4', 'S5'], { error: msg('samples.v.consistency') }).nullable());
+  .pipe(z.enum(CONSISTENCY_CLASS_VALUES, { error: msg('samples.v.consistency') }).nullable());
 
 export const customerSchema = z.object({
   name: text(2, 300, 'production.f.customerName'),

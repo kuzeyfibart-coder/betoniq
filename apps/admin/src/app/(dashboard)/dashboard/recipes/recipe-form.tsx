@@ -1,5 +1,6 @@
 'use client';
 
+import { cementSuggestions } from '@betoniq/calculations';
 import { useActionState, useState } from 'react';
 
 import { saveRecipeAction, setRecipeActiveAction } from '@/app/actions/production';
@@ -101,7 +102,12 @@ export function RecipeForm({ value, aggregates }: { value?: RecipeValue; aggrega
       <p className="text-sm font-semibold text-ink">{t('production.perM3')}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('production.f.cementType')} name="cement_type">
-          <Input autoComplete="off" name="cement_type" defaultValue={value?.cement_type ?? ''} placeholder="CEM I 42,5 R" />
+          <Input autoComplete="off" name="cement_type" list="cement-types" defaultValue={value?.cement_type ?? ''} placeholder="CEM I 42,5 R" />
+          <datalist id="cement-types">
+            {cementSuggestions().map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </Field>
         <Field label={`${t('production.f.cement')} (kg)`} name="cement_kg" error={m(e.cement_kg)}>
           <Input autoComplete="off" name="cement_kg" inputMode="decimal" value={cement} onChange={(ev) => setCement(ev.target.value)} invalid={Boolean(e.cement_kg)} />

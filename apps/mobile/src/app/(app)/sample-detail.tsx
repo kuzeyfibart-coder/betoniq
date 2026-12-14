@@ -90,6 +90,7 @@ export default function SampleDetail() {
   const fm = sample.field_measurements ?? {};
   const fresh: [string, string][] = [
     [`${t('samples.f.slump')} (mm)`, fm.slump_mm],
+    [`${t('samples.f.flow')} (mm)`, fm.flow_mm],
     [`${t('samples.f.air')} (%)`, fm.air_content_pct],
     [`${t('samples.f.concreteTemp')} (°C)`, fm.concrete_temp_c],
     [`${t('samples.f.ambientTemp')} (°C)`, fm.ambient_temp_c],

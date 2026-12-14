@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from './supabase/server';
 
 export type FreshMeasurements = {
   slump_mm?: number;
+  flow_mm?: number;
   concrete_temp_c?: number;
   ambient_temp_c?: number;
   air_content_pct?: number;

@@ -1,4 +1,4 @@
-import { checkSlump } from '@betoniq/calculations';
+import { checkConsistency, consistencyMeasured } from '@betoniq/calculations';
 import { formatDate } from '@betoniq/shared';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -137,12 +137,12 @@ export async function TodayPanel() {
   const since7 = new Date(now - 7 * 86_400_000).toISOString();
   const slumpItems: Item[] = (recent ?? [])
     .filter((s) => s.sampled_at >= since7)
-    .map((s) => ({ s, c: checkSlump(s.field_measurements.slump_mm, s.consistency_class) }))
+    .map((s) => ({ s, c: checkConsistency(consistencyMeasured(s.field_measurements, s.consistency_class), s.consistency_class) }))
     .filter((x) => x.c === 'low' || x.c === 'high')
     .map(({ s }) => ({
       key: `s-${s.id}`,
       href: `/dashboard/samples/${s.id}`,
-      title: t('today.slumpOut', { no: s.sample_no, slump: s.field_measurements.slump_mm ?? 0, cls: s.consistency_class ?? '' }),
+      title: t('today.slumpOut', { no: s.sample_no, slump: ``, cls: s.consistency_class ?? '' }),
       meta: [s.site_name, formatDate(locale, s.sampled_at, 'short')].filter(Boolean).join(' · '),
       tone: 'warning' as const,
     }));

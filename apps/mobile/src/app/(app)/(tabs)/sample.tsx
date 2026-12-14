@@ -1,4 +1,4 @@
-﻿import { airTestApplicable, checkAmbientTemperature, roundAir, roundSlump } from '@betoniq/calculations';
+import { airTestApplicable, checkAmbientTemperature, CONSISTENCY_CLASSES, consistencyKind, roundAir, roundSlump } from '@betoniq/calculations';
 import { colors, fonts, fontSize, spacing, friendlyError, semantic } from '@betoniq/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -12,7 +12,8 @@ import { useCompany } from '@/providers/company-provider';
 import { useI18n } from '@/providers/i18n-provider';
 
 const CLASSES = ['C20/25', 'C25/30', 'C30/37', 'C35/45', 'C40/50', 'C45/55', 'C50/60'];
-const SLUMP = ['S1', 'S2', 'S3', 'S4', 'S5'];
+const SLUMP: string[] = [...CONSISTENCY_CLASSES];
+const CURING = ['water_tank', 'moist_room', 'field', 'other'] as const;
 
 const num = (v: string): number | null => {
   const s = v.trim().replace(',', '.');
@@ -47,7 +48,7 @@ type Recent = { id: string; sample_no: string; concrete_class: string | null; si
 export default function SampleScreen() {
   const { activeCompany, permissions } = useCompany();
   const { t, locale } = useI18n();
-  const empty = { plate: '', dep: '', arr: '', site: '', customer: '', note: '', element: '', slump: '', ctemp: '', atemp: '', air: '' };
+  const empty = { plate: '', dep: '', arr: '', site: '', customer: '', note: '', element: '', slump: '', flow: '', ctemp: '', atemp: '', air: '' };
   const emptyPlan = [{ age: '7', count: '3' }, { age: '28', count: '3' }];
   const [f, setF] = useState(empty);
   // Cube plan: one row per test age (7 and 28 days by default; other ages can be added).
@@ -55,6 +56,8 @@ export default function SampleScreen() {
   const setRow = (i: number, k: 'age' | 'count', v: string) => setPlan((p) => p.map((r, j) => (j === i ? { ...r, [k]: v.replace(/\D/g, '') } : r)));
   const [cls, setCls] = useState('C30/37');
   const [slumpClass, setSlumpClass] = useState('S4');
+  const [curing, setCuring] = useState<(typeof CURING)[number]>('water_tank');
+  const showFlow = ['flow', 'slump_flow'].includes(consistencyKind(slumpClass) ?? '');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
@@ -140,12 +143,14 @@ export default function SampleScreen() {
       const count = Number(r.count || 0);
       if (age >= 1 && age <= 365 && count > 0) byAge.set(age, Math.min(12, (byAge.get(age) ?? 0) + count));
     }
-    const specimens = [...byAge].sort((a, b) => a[0] - b[0]).map(([age, count]) => ({ count, type: 'cube_150', age }));
+    const specimens = [...byAge].sort((a, b) => a[0] - b[0]).map(([age, count]) => ({ count, type: 'cube_150', age, curing }));
     if (!specimens.length) return setMsg({ tone: 'error', text: t('samples.v.noSpecimens') });
     if (f.note.trim() && !f.customer.trim()) return setMsg({ tone: 'error', text: t('samples.v.customerForDelivery') });
     const fm: Record<string, number> = {};
     const s = num(f.slump);
     if (s !== null) fm.slump_mm = roundSlump(s);
+    const fl = num(f.flow);
+    if (fl !== null) fm.flow_mm = roundSlump(fl);
     const ct = num(f.ctemp);
     if (ct !== null) fm.concrete_temp_c = ct;
     const at = num(f.atemp);
@@ -253,6 +258,11 @@ export default function SampleScreen() {
           <View style={styles.flex}>
             <TextField label={`${t('samples.f.slump')} (mm)`} value={f.slump} onChangeText={set('slump')} keyboardType="decimal-pad" />
           </View>
+          {showFlow ? (
+            <View style={styles.flex}>
+              <TextField label={`${t('samples.f.flow')} (mm)`} value={f.flow} onChangeText={set('flow')} keyboardType="decimal-pad" />
+            </View>
+          ) : null}
           <View style={styles.flex}>
             <TextField label={`${t('samples.f.air')} (%)`} value={f.air} onChangeText={set('air')} keyboardType="decimal-pad" />
           </View>
@@ -288,6 +298,20 @@ export default function SampleScreen() {
           </View>
         ))}
         {plan.length < 6 ? <Button label={t('mobile.cubesAddAge')} variant="secondary" onPress={() => setPlan((p) => [...p, { age: '', count: '3' }])} /> : null}
+        <Text style={styles.section}>{t('samples.f.curing')}</Text>
+        <View style={styles.curingRow}>
+          {CURING.map((c) => (
+            <Pressable
+              key={c}
+              accessibilityRole="button"
+              accessibilityState={{ selected: curing === c }}
+              onPress={() => setCuring(c)}
+              style={[styles.chip, curing === c && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, curing === c && styles.chipTextOn]}>{t(`samples.curing.${c}` as never)}</Text>
+            </Pressable>
+          ))}
+        </View>
         <Muted>{t('mobile.cubesHint')}</Muted>
       </Card>
 
@@ -311,6 +335,7 @@ export default function SampleScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  curingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row', gap: spacing.md },
   section: { fontFamily: fonts.bodySemibold, fontSize: fontSize.sm, color: semantic.text, marginBottom: spacing.sm },
   planRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },

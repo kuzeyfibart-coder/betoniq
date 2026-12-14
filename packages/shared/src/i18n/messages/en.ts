@@ -1,4 +1,4 @@
-﻿import type { Messages } from './tr';
+import type { Messages } from './tr';
 
 /** English. Must contain exactly the keys of `tr` (the type enforces it). */
 export const en: Messages = {
@@ -1082,7 +1082,7 @@ export const en: Messages = {
     fromSample: 'With sample',
     fieldSaved: 'Fresh concrete check saved.',
     truckTimeHint: 'Departure time on the delivery note',
-    consistencyHint: 'Specified consistency class; a warning appears when the slump is outside it.',
+    consistencyHint: 'Specified consistency class; a warning appears when the measured consistency is outside it.',
     exclude: 'Exclude',
     excludeReason: 'Reason (e.g. cracked specimen)',
     excluded: 'Specimen excluded with its reason.',
@@ -1104,8 +1104,8 @@ export const en: Messages = {
     dueShort: 'Test date',
     invalidShort: 'invalid',
     printPdf: 'Print / save as PDF',
-    slumpLow: 'Slump {slump} mm is below class {cls}. Consistency does not meet the specification.',
-    slumpHigh: 'Slump {slump} mm is above class {cls}. Consistency does not meet the specification.',
+    slumpLow: 'Measured consistency {slump} is below class {cls}. Consistency does not meet the specification.',
+    slumpHigh: 'Measured consistency {slump} is above class {cls}. Consistency does not meet the specification.',
     slumpOk: 'slump within class',
     travelLate: 'Plant to site took {min} minutes; the company limit is {max} minutes.',
     conformityTitle: 'Conformity (TS 13515 Annex B1)',
@@ -1191,6 +1191,7 @@ export const en: Messages = {
       sideB: 'Side 2',
       height: 'Height',
       mass: 'Mass',
+      flow: 'Flow diameter',
       loadingRate: 'Loading rate',
       labTemp: 'Laboratory temperature',
       failure: 'Failure pattern',
@@ -1413,7 +1414,7 @@ export const en: Messages = {
     riskHigh: 'Risk: {no} ({cls}) may miss its class at 28 days',
     riskWatch: 'Watch: {no} ({cls}) 28-day result may be borderline',
     predLine: '7 days {f7} MPa → predicted 28 days {pred} MPa (fck {fck})',
-    slumpOut: '{no}: slump {slump} mm outside {cls}',
+    slumpOut: '{no}: consistency {slump} outside {cls}',
     actionLate: 'Overdue: {date}',
     actionToday: 'Due today: {date}',
     aggOverdue: '{name} test overdue',

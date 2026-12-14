@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { decimal, deviceIdField, optionalDecimal } from './aggregate';
 import { msg } from './messages';
 
+/** Consistency classes of TS EN 206 Çizelge 3-6: slump S, flow F, slump-flow SF, compactability C. */
+export const CONSISTENCY_CLASS_VALUES = [
+  'S1', 'S2', 'S3', 'S4', 'S5', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'SF1', 'SF2', 'SF3', 'C0', 'C1', 'C2', 'C3',
+] as const;
+
 export const CONCRETE_CLASSES = [
   'C8/10', 'C12/15', 'C16/20', 'C20/25', 'C25/30', 'C30/37', 'C35/45', 'C40/50', 'C45/55', 'C50/60', 'C55/67', 'C60/75',
 ] as const;
@@ -62,11 +67,12 @@ export const sampleSchema = z.object({
   consistency_class: z
     .string()
     .transform((v) => (v === '' ? null : v))
-    .pipe(z.enum(['S1', 'S2', 'S3', 'S4', 'S5'], { error: msg('samples.v.consistency') }).nullable()),
+    .pipe(z.enum(CONSISTENCY_CLASS_VALUES, { error: msg('samples.v.consistency') }).nullable()),
   structural_element: optionalText(200, 'samples.f.element'),
   sampling_location: optionalText(300, 'samples.f.location'),
   notes: optionalText(2000, 'aggregate.f.notes'),
   slump_mm: optionalDecimal('samples.f.slump', { min: 0, max: 300 }),
+  flow_mm: optionalDecimal('samples.f.flow', { min: 0, max: 1000 }),
   concrete_temp_c: optionalDecimal('samples.f.concreteTemp', { min: -10, max: 60 }),
   ambient_temp_c: optionalDecimal('samples.f.ambientTemp', { min: -40, max: 60 }),
   air_content_pct: optionalDecimal('samples.f.air', { min: 0, max: 20 }),
@@ -117,12 +123,13 @@ export const fieldInspectionSchema = z.object({
   consistency_class: z
     .string()
     .transform((v) => (v === '' ? null : v))
-    .pipe(z.enum(['S1', 'S2', 'S3', 'S4', 'S5'], { error: msg('samples.v.consistency') }).nullable()),
+    .pipe(z.enum(CONSISTENCY_CLASS_VALUES, { error: msg('samples.v.consistency') }).nullable()),
   concrete_class: z
     .string()
     .transform((v) => (v === '' ? null : v))
     .pipe(z.enum(CONCRETE_CLASSES, { error: msg('samples.v.concreteClass') }).nullable()),
   slump_mm: optionalDecimal('samples.f.slump', { min: 0, max: 300 }),
+  flow_mm: optionalDecimal('samples.f.flow', { min: 0, max: 1000 }),
   concrete_temp_c: optionalDecimal('samples.f.concreteTemp', { min: -10, max: 60 }),
   ambient_temp_c: optionalDecimal('samples.f.ambientTemp', { min: -40, max: 60 }),
   air_content_pct: optionalDecimal('samples.f.air', { min: 0, max: 20 }),

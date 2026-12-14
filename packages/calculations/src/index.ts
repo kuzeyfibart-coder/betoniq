@@ -8,6 +8,8 @@ export * from './volumes';
 export * from './standard-profile';
 export * from './production-conformity';
 export * from './compression-checks';
+export * from './consistency';
+export * from './cement';
 export { round } from './util';
 export * from './aggregate-physical';
 export * from './demo-seed';

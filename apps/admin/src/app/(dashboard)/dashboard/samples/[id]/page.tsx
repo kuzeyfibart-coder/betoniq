@@ -1,4 +1,4 @@
-import { checkSlump, evaluateGroup, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
+import { checkConsistency, consistencyMeasured, evaluateGroup, fckFor, travelMinutes, type SetResult } from '@betoniq/calculations';
 import { formatDate, type MessageKey } from '@betoniq/shared';
 import { uuidSchema } from '@betoniq/validation';
 import type { Metadata } from 'next';
@@ -35,7 +35,8 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
   const canTest = permissions.has('lab.write');
   const canApprove = permissions.has('lab.approve');
 
-  const slump = checkSlump(fm.slump_mm, sample.consistency_class);
+  const consistencyValue = consistencyMeasured(fm, sample.consistency_class);
+  const slump = checkConsistency(consistencyValue, sample.consistency_class);
   const travel = travelMinutes(sample.truck_departure_time, sample.truck_arrival_time);
   const travelLate = travel !== null && maxTruck !== null && travel > maxTruck;
   const sets = setResults(specimens, sessions);
@@ -46,6 +47,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
 
   const fresh: { label: MessageKey; value: number | undefined; unit: string; digits: number }[] = [
     { label: 'samples.f.slump', value: fm.slump_mm, unit: 'mm', digits: 0 },
+    { label: 'samples.f.flow', value: fm.flow_mm, unit: 'mm', digits: 0 },
     { label: 'samples.f.concreteTemp', value: fm.concrete_temp_c, unit: '°C', digits: 1 },
     { label: 'samples.f.ambientTemp', value: fm.ambient_temp_c, unit: '°C', digits: 1 },
     { label: 'samples.f.air', value: fm.air_content_pct, unit: '%', digits: 1 },
@@ -102,7 +104,7 @@ async function SampleDetail({ params, searchParams }: { params: Promise<{ id: st
       ) : null}
       {slump === 'low' || slump === 'high' ? (
         <div className="mb-4">
-          <Alert tone="error">{t(slump === 'low' ? 'samples.slumpLow' : 'samples.slumpHigh', { slump: fm.slump_mm ?? 0, cls: sample.consistency_class ?? '' })}</Alert>
+          <Alert tone="error">{t(slump === 'low' ? 'samples.slumpLow' : 'samples.slumpHigh', { slump: `${consistencyValue ?? 0}${sample.consistency_class?.startsWith('C') ? '' : ' mm'}`, cls: sample.consistency_class ?? '' })}</Alert>
         </div>
       ) : null}
       {travelLate ? (
