@@ -23,6 +23,7 @@ export type SettingsValues = {
   brand_primary_color: string;
   brand_secondary_color: string;
   max_truck_minutes: string;
+  standard_profile: string;
 };
 
 export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsValues; canEdit: boolean }) {
@@ -39,6 +40,19 @@ export function CompanySettingsForm({ initial, canEdit }: { initial: SettingsVal
         <Card>
           <CardHeader title={t('settings.siteRulesTitle')} description={t('settings.siteRulesIntro')} />
           <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Field label={t('settings.standardProfile')} name="standard_profile" error={m(err.standard_profile)} hint={t('settings.standardProfileHint')}>
+                <select
+                  id="standard_profile"
+                  name="standard_profile"
+                  defaultValue={initial.standard_profile}
+                  className="block h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
+                >
+                  <option value="ts13515">{t('settings.standardProfileTs13515')}</option>
+                  <option value="en206">{t('settings.standardProfileEn206')}</option>
+                </select>
+              </Field>
+            </div>
             <Field label={t('settings.maxTruckMinutes')} name="max_truck_minutes" error={m(err.max_truck_minutes)} hint={t('settings.maxTruckMinutesHint')}>
               <Input name="max_truck_minutes" inputMode="numeric" defaultValue={initial.max_truck_minutes} placeholder="90" invalid={Boolean(err.max_truck_minutes)} />
             </Field>

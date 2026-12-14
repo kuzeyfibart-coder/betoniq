@@ -70,6 +70,7 @@ export async function updateCompanySettingsAction(_prev: FormState, formData: Fo
     brand_primary_color: text(formData, 'brand_primary_color') || undefined,
     brand_secondary_color: text(formData, 'brand_secondary_color') || undefined,
     max_truck_minutes: text(formData, 'max_truck_minutes'),
+    standard_profile: text(formData, 'standard_profile') || undefined,
   });
   if (!parsed.success) return { status: 'error', fieldErrors: await formFieldErrors(parsed.error.issues) };
 

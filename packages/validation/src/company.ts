@@ -48,6 +48,7 @@ export const companySettingsSchema = z.object({
     .optional(),
   brand_primary_color: hexColor.optional(),
   brand_secondary_color: hexColor.optional(),
+  standard_profile: z.enum(['ts13515', 'en206'], { error: msg('settings.standardProfileInvalid') }).optional(),
   max_truck_minutes: z
     .string()
     .trim()

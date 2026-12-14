@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Turkish - the source language. Every key here must exist in every other
  * language file (enforced by the `Messages` type). Use {name} for variables.
  */
@@ -440,6 +440,11 @@ export const tr = {
   settings: {
     siteRulesTitle: 'Saha kuralları',
     siteRulesIntro: 'Numune girişinde uyarı vermek için şirketinizin kuralları.',
+    standardProfile: 'Uygunluk standardı',
+    standardProfileHint: 'Uygunluk kararları bu kural setine göre verilir ve raporlara yazılır. Mevcut sonuçlar silinmez; yalnızca değerlendirme kuralı değişir.',
+    standardProfileTs13515: 'Türkiye (TS 13515 Ek B1, şantiye kabulü)',
+    standardProfileEn206: 'Uluslararası (TS EN 206 madde 8, üretici uygunluğu)',
+    standardProfileInvalid: 'Geçerli bir standart seçin.',
     maxTruckMinutes: 'Yolda en fazla süre (dakika)',
     maxTruckMinutesHint: 'Santralden çıkış ile şantiyeye geliş arası bu süreyi geçerse uyarı çıkar. Boş: uyarı yok.',
     maxTruckMinutesInvalid: 'Süre 10 ile 600 dakika arasında tam sayı olmalı.',
@@ -1212,6 +1217,20 @@ export const tr = {
     lowest: 'En düşük (MPa)',
     decision: 'Karar',
     morePending: '{count} numunenin sonucu bekleniyor; karar değişebilir.',
+    prodTitle: 'Üretim uygunluğu (TS EN 206 madde 8)',
+    prodIntro: 'Aynı sınıfın geçerli 28 günlük küme sonuçları zaman sırasıyla değerlendirilir. İlk 35 sonuç başlangıç üretimidir (3\'lü gruplar: ortalama ≥ fck+4, tek sonuç ≥ fck−4); sonrasında en az 15 sonuçla ortalama ≥ fck+1,48σ aranır.',
+    prodEmpty: 'Henüz değerlendirilecek 28 günlük sonuç yok.',
+    prodResults: 'Sonuç',
+    prodPhase: 'Evre',
+    prodPhaseInitial: 'Başlangıç',
+    prodPhaseContinuous: 'Sürekli',
+    prodGroups: 'Üçlü gruplar',
+    prodSigma: 'σ (MPa)',
+    prodSigmaOk: 'σ geçerli',
+    prodSigmaChanged: 'σ değişti, yeniden hesapla',
+    prodMeanNeeded: 'Gereken ortalama',
+    prodNeedMore: 'Karar için en az 3 sonuç gerekir.',
+    prodNote: 'Değerler TS EN 206+A2:2021 ile doğrulandı.',
   },
   quality: {
     title: 'DÖF',
@@ -1753,3 +1772,4 @@ export const tr = {
 };
 
 export type Messages = typeof tr;
+

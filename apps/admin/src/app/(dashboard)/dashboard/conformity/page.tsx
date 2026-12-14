@@ -1,16 +1,19 @@
-﻿import { formatDate, type MessageKey } from '@betoniq/shared';
+﻿import { normalizeStandardProfile } from '@betoniq/calculations';
+import { formatDate, type MessageKey } from '@betoniq/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { formatNumber } from '@/components/aggregate-charts';
 import { ExportCard } from '@/components/export-card';
+import { ProductionConformityCard } from '@/components/production-conformity-card';
 import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { volumes } from '@/lib/conformity';
 import { decisionChanged, listSavedDecisions } from '@/lib/conformity-store';
 import { getLocale, getT } from '@/lib/i18n';
 import { listForConformityAll } from '@/lib/samples';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { DecisionCell } from './decision-cell';
 
@@ -22,6 +25,9 @@ async function ConformityContent() {
   const [{ company, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
   const [all, savedMap] = await Promise.all([listForConformityAll(company.company_id), listSavedDecisions(company.company_id)]);
   if (!all || !savedMap) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const supabase = await createSupabaseServerClient();
+  const { data: cs } = await supabase.from('company_settings').select('standard_profile').eq('company_id', company.company_id).maybeSingle();
+  const profile = normalizeStandardProfile(cs?.standard_profile);
   const canDecide = permissions.has('lab.approve');
   const list = volumes(all.rows);
   const decided = list.filter((v) => v.group && v.group.conformity !== 'no_data');
@@ -41,6 +47,11 @@ async function ConformityContent() {
         ]}
       />
       {all.truncated ? <Alert tone="warning">{t('samples.truncated')}</Alert> : null}
+      {profile === 'en206' ? (
+        <div className="mb-6">
+          <ProductionConformityCard list={list} />
+        </div>
+      ) : null}
       <Card>
         <CardHeader title={t('conformity.listTitle')} description={t('conformity.listIntro')} />
         {list.length === 0 ? (

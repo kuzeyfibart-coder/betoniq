@@ -1,4 +1,4 @@
-import type { Messages } from './tr';
+﻿import type { Messages } from './tr';
 
 /** English. Must contain exactly the keys of `tr` (the type enforces it). */
 export const en: Messages = {
@@ -439,6 +439,11 @@ export const en: Messages = {
   settings: {
     siteRulesTitle: 'Site rules',
     siteRulesIntro: 'Your company\'s rules for warnings on sample entry.',
+    standardProfile: 'Conformity standard',
+    standardProfileHint: 'Conformity decisions follow this rule set and are written on reports. Existing results are kept; only the evaluation rule changes.',
+    standardProfileTs13515: 'Türkiye (TS 13515 Annex B1, site acceptance)',
+    standardProfileEn206: 'International (EN 206 clause 8, producer conformity)',
+    standardProfileInvalid: 'Choose a valid standard.',
     maxTruckMinutes: 'Maximum travel time (minutes)',
     maxTruckMinutesHint: 'Warn when plant departure to site arrival exceeds this. Empty: no warning.',
     maxTruckMinutesInvalid: 'Enter a whole number between 10 and 600 minutes.',
@@ -1211,6 +1216,20 @@ export const en: Messages = {
     lowest: 'Lowest (MPa)',
     decision: 'Decision',
     morePending: '{count} sample results pending; the decision may change.',
+    prodTitle: 'Production conformity (EN 206 clause 8)',
+    prodIntro: 'Valid 28-day set results of the same class are evaluated in time order. The first 35 results are initial production (groups of 3: mean ≥ fck+4, single result ≥ fck−4); after that at least 15 results with mean ≥ fck+1.48σ are required.',
+    prodEmpty: 'No 28-day results to evaluate yet.',
+    prodResults: 'Results',
+    prodPhase: 'Phase',
+    prodPhaseInitial: 'Initial',
+    prodPhaseContinuous: 'Continuous',
+    prodGroups: 'Groups of 3',
+    prodSigma: 'σ (MPa)',
+    prodSigmaOk: 'σ valid',
+    prodSigmaChanged: 'σ changed, recalculate',
+    prodMeanNeeded: 'Required mean',
+    prodNeedMore: 'At least 3 results are needed for a decision.',
+    prodNote: 'Values verified against EN 206+A2:2021.',
   },
   quality: {
     title: 'CAPA',
@@ -1750,3 +1769,4 @@ export const en: Messages = {
     missing: 'None / expired',
   },
 };
+

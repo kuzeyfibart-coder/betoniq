@@ -1,4 +1,4 @@
-# Standartlar
+﻿# Standartlar
 
 BetonIQ'daki bütün laboratuvar, saha ve kalite işlemleri **TS (TS EN) standartlarına dayanır.** Bu belge hangi özelliğin hangi standarda ve maddeye dayandığını, hesaplarda hangi parametrelerin kullanıldığını ve bunların nasıl doğrulandığını kayıt altına alır.
 
@@ -86,6 +86,23 @@ Baskı bilgileri sahibin lisanslı nüshalarından alınmıştır (yerel klasör
 - Numune alma sıklığı (ilk ve sürekli üretim, m³ ve gün bazında). ⚠️
 - TS 13515'teki ulusal ek koşullar. ⚠️
 
+## TS EN 206 ile doğrulanan değerler (2026-12-14)
+
+Kaynak: sahibin Nevzat Bey klasöründeki **TS EN 206:2013+A1:2017** nüshası. Güncel **TS EN 206+A2:2021** elimizde olmadığı için bu doğrulama eski baskıyadır; A2 farkları teyit edilmelidir.
+
+| Konu | Madde / Çizelge | Sonuç |
+| --- | --- | --- |
+| Çökme sınıfları S1–S5 aralıkları | Çizelge 3 | ✅ (A2:2021) |
+| İlk üretim: 3 ardışık sonucun ortalaması ≥ fck + 4, tek sonuç ≥ fck − 4 | 8.2.1.3.1, 8.2.1.3.2 Yöntem A | ✅ (A2:2021) |
+| Sürekli üretim: ≥ 15 sonuç, ortalama ≥ fck + 1,48σ, tek sonuç ≥ fck − 4; değerlendirme dönemi kuralları | 8.2.1.3.2 Yöntem B | ✅ (A2:2021) |
+| σ doğrulama oran sınırları (n = 15…35) | Çizelge 19 | ✅ (A2:2021); sayılar kodda henüz yok |
+| Teslim noktasında kıvam toleransı (±10 mm, ilk boşaltma ±20 mm) | Çizelge 21 | ✅ (A2:2021); kodda uygulanmıyor |
+| Hedef değerli kıvam toleransları | Çizelge 23 | ✅ (A2:2021); kodda yok |
+| Numune sıklığı: başlangıçta ilk 50 m³ için 3 numune, sonra FPC belgeliyse her 200 m³ veya 3 imalat günü, belgesiz her 150 m³ veya her imalat günü; sürekli üretimde her 400 m³ veya 5 imalat günü veya takvim ayı; ikisinden fazla numune veren sıklık seçilir | Çizelge 17 | ✅ (A2:2021); kodda yok |
+| Beton ailesi üyesi: ortalama n=2: fck−1,0; 3: +1,0; 4: +2,0; 5: +2,5; 6: +3,0; 7–9: +3,5; 10–12: +4,0; 13–14: +4,5; ≥15: +1,48σ | Çizelge 18 | ✅ (A2:2021); kodda yok |
+
+> Not: EN 206 aynı harman için %15 sapma kuralını "her sonucun ortalamadan sapması" olarak koyar; TS 13515 Ek B1 ise "aralık ≤ ortalamanın %15'i" diye ≥ 3 numune için kullanır. İkisi birlikte desteklenecekse standart profili ayrımı gerekir.
+
 ## Doğrulama süreci
 
 1. Geliştirici, ilgili modüle başlamadan önce o modülün parametre listesini bu belgeye ⚠️ olarak yazar.
@@ -155,3 +172,4 @@ Kod: `packages/calculations/src/concrete.ts`, `conformity.ts`.
 | Yığın yoğunluğu | TS EN 1097-3 (elimizde), 8. madde | `ρb = (m2 − m1) / V` (Mg/m³) her deney için; 1-3 deneyin ortalaması normal agregada 0,01 Mg/m³ yaklaşımla alınır (BetonIQ kg/m³ gösterir, 10'un katı); kayıtta deney sayısı görünür, standart üç ister. Boşluk yüzdesi `υ = (ρp − ρb) / ρp × 100`; ρp aynı agreganın en son geçerli su emme deneyindeki etüv kuru tane yoğunluğudur, yoksa boşluk hesaplanmaz. Boşluk yüzdesi yuvarlaması standartta belirtilmiyor, %0,1 seçildi. Hafif agrega (3 ondalık) henüz yok | ✅ Doğrulandı (boşluk yuvarlaması ve hafif agrega hariç) |
 | Kırım zamanı sınırı | TS EN 12390-3 / 12390-2 (yaş toleransı) | Kırım, planlanan zamandan (numune zamanı + yaş) en fazla **8 saat** erken girilebilir, gelecekte olamaz. 8 saat sistemin seçtiği sabit değerdir; Değer `20261204002200_compressive_test_timing.sql` içinde tek yerde durur. Sahibi 8 saati 2026-12-04'te onayladı | ✅ Onaylandı |
 | Kalibrasyon geçerliliği | TS EN ISO/IEC 17025 (elimizde yok) | Deney, yapıldığı gün geçerli (başarısız olmayan) kalibrasyona bağlanır; süresi dolmuş ekipmanla yapılan deney engellenmez, "kalibrasyonu geçmiş" diye işaretlenir. 30 gün kala uyarı | ⚠️ Onay gerekli |
+

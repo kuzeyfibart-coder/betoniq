@@ -397,6 +397,7 @@ export type Database = {
           report_footer: string | null
           report_title: string | null
           signatory_labels: NonNullable<Json>
+          standard_profile: string
           timezone: string
           updated_at: string
           updated_by: string | null
@@ -422,6 +423,7 @@ export type Database = {
           report_footer?: string | null
           report_title?: string | null
           signatory_labels?: NonNullable<Json>
+          standard_profile?: string
           timezone?: string
           updated_at?: string
           updated_by?: string | null
@@ -446,6 +448,7 @@ export type Database = {
           report_footer?: string | null
           report_title?: string | null
           signatory_labels?: NonNullable<Json>
+          standard_profile?: string
           timezone?: string
           updated_at?: string
           updated_by?: string | null
