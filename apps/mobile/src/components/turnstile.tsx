@@ -7,7 +7,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 const SITE_KEY = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null;
 /** Must be one of the widget's hostnames in Cloudflare (the page is loaded "as" this origin). */
-const BASE_URL = 'https://betoniq.kuzeyfibart.com';
+const BASE_URL = 'https://betoniq.app';
 
 /** True when bot protection is configured for this build. */
 export const turnstileEnabled = SITE_KEY !== null;

@@ -12,7 +12,7 @@
 
 Milestone 02 sonunda yönetim katmanı, Milestone 03 sonunda marka ve tasarım hazır olacak; ürün henüz satılamıyor. Bu milestone sonunda:
 
-- Web paneli internette, `betoniq.kuzeyfibart.com` adresinde çalışacak.
+- Web paneli internette, `betoniq.app` adresinde çalışacak (eski `betoniq.kuzeyfibart.com` ek adres olarak açık).
 - Gerçek bir Android uygulaması (Expo Go'suz) Google Play'e yüklenmiş olacak.
 - Şirket yöneticisi uygulama içinden **Google Play aboneliği** satın alabilecek.
 - Abonelik şirkete otomatik bağlanacak; salt okunur mod kalkacak.
@@ -27,7 +27,7 @@ iOS (App Store) ve iş modülleri (numune, laboratuvar, DÖF vb.) bu milestone'u
 ### 2.1 Web panelini internete açma
 
 - **Barındırma:** Next.js 16 paneli bir barındırma servisine yüklenir (bkz. Karar 1).
-- **Adres:** Natro DNS'te `betoniq` alt alan adı için kayıt eklenir → `https://betoniq.kuzeyfibart.com`.
+- **Adres:** `betoniq.app` Hostinger'dan alındı, DNS Netlify'a bağlandı → `https://betoniq.app` (2026-12-15).
 - **Ayarlar:**
   - `NEXT_PUBLIC_SITE_URL`
   - Supabase `site_url` ve yönlendirme adresleri
@@ -158,7 +158,7 @@ iOS (App Store) ve iş modülleri (numune, laboratuvar, DÖF vb.) bu milestone'u
 
 | # | Kriter |
 | --- | --- |
-| 1 | Web paneli `https://betoniq.kuzeyfibart.com` adresinde çalışıyor |
+| 1 | Web paneli `https://betoniq.app` adresinde çalışıyor |
 | 2 | E-posta bağlantıları (kayıt, davet, şifre) telefonda da açılıyor |
 | 3 | Gerçek Android sürümü EAS ile derleniyor ve telefonda çalışıyor |
 | 4 | Yönetici uygulama içinden abonelik alabiliyor (sandbox); şirket salt okunur moddan çıkıyor |

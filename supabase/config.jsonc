@@ -186,7 +186,7 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "https://betoniq.kuzeyfibart.com",
+    "site_url": "https://betoniq.app",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
@@ -196,6 +196,8 @@
       "http://127.0.0.1:3000/auth/confirm",
       "http://localhost:3000/auth/callback",
       "http://127.0.0.1:3000/auth/callback",
+      "https://betoniq.app/auth/confirm",
+      "https://betoniq.app/auth/callback",
       "https://betoniq.kuzeyfibart.com/auth/confirm",
       "https://betoniq.kuzeyfibart.com/auth/callback"
     ],

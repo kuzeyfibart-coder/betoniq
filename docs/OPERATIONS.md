@@ -48,12 +48,12 @@ Yeniden kurulum gerekirse:
 
 ## 4. Bot koruması (CAPTCHA) - ✅ açık (2026-11-28)
 
-1. Cloudflare > Turnstile > site ekleyin (alan adları: `localhost`, `betoniq.kuzeyfibart.com`).
+1. Cloudflare > Turnstile > site ekleyin (alan adları: `localhost`, `betoniq.app`, `betoniq.kuzeyfibart.com`).
 2. Site anahtarını web paneline ortam değişkeni olarak verin: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 3. Gizli anahtarı Supabase Dashboard > Authentication > Attack Protection > CAPTCHA (Turnstile) alanına girin.
 4. Kayıt formu widget'ı otomatik gösterir; Supabase token'ı doğrular.
 
-- Web: giriş, kayıt, şifre sıfırlama formlarında widget; mobil: aynı ekranlarda WebView içinde (`react-native-webview`, baseUrl `https://betoniq.kuzeyfibart.com` - Cloudflare widget'ının hostname listesinde olmalı).
+- Web: giriş, kayıt, şifre sıfırlama formlarında widget; mobil: aynı ekranlarda WebView içinde (`react-native-webview`, baseUrl `https://betoniq.app` - Cloudflare widget'ının hostname listesinde olmalı).
 - Doğrulama: token olmadan `/auth/v1/token` ve `/auth/v1/signup` istekleri `captcha_failed` ile reddediliyor.
 - Claude uygulamasının içindeki tarayıcı Cloudflare tarafından reddedilir (otomasyon olarak algılanır); testler normal tarayıcıdan yapılır.
 - `config.jsonc` içindeki `auth.captcha` bloğu bilerek yorum satırıdır: `config push` bu ayara dokunmaz. Açılırsa gizli anahtar `env(...)` ile verilmeli, aksi halde push korumayı kapatabilir.
@@ -110,7 +110,7 @@ Kayıtlar hiçbir zaman kalıcı silinmez (veritabanı sahibi için bile engelli
 Şu an kodda hata izleme servisi **yok**. Canlıdan önce:
 
 - [ ] **Hata takibi:** Sentry (mobil için `sentry-expo` / `@sentry/react-native`, web için `@sentry/nextjs`). Kişisel veri göndermeyin (`sendDefaultPii: false`); beton verisi ve e-posta hata raporlarına karışmamalı. Not: mobil için geliştirme derlemesi (EAS) gerekir, Expo Go'da yerel kodlu SDK tam çalışmaz.
-- [ ] **Erişilebilirlik izleme:** UptimeRobot / Better Stack ile `https://betoniq.kuzeyfibart.com` için 5 dakikalık kontrol; kesintide e-posta/SMS.
+- [ ] **Erişilebilirlik izleme:** UptimeRobot / Better Stack ile `https://betoniq.kuzeyfibart.com` için 5 dakikalık kontrol (Sentry Uptime ile `https://betoniq.app/login` izleniyor, 2026-12-15); kesintide e-posta/SMS.
 - [ ] **Supabase panelleri:** Reports > Database (CPU, bağlantı, disk) ve Auth/API hata oranı; disk %80'i geçerse uyarı e-postası açın.
 - [ ] **E-posta teslimi:** Resend panelinde bounce/şikayet oranı; davet ve şifre sıfırlama e-postaları ulaşmıyorsa ilk bakılacak yer.
 - Elle bakılabilecek günlükler: Edge Functions logları (bölüm 2), `private.subscription_notices` (bölüm 5), `audit_logs`.
@@ -125,8 +125,8 @@ Depo henüz bir GitHub uzak deposuna bağlı değil; bağlanınca CI kendiliğin
 
 - Barındırma: Netlify **Personal** planı (aylık 9 dolar, 1000 kredi). Ücretsiz plan önerilmez: kredi bitince proje durur. Otomatik ek kredi yüklemeyi açık tutun; ilk ay **Usage** sayfasından tüketime bakın.
 - `netlify.toml` kökte; `base = apps/admin`. Ortam değişkenleri Netlify > Site configuration > Environment variables:
-  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (`https://betoniq.kuzeyfibart.com`), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Gizli anahtar girilmez.
-- Alan adı: Domain management > `betoniq.kuzeyfibart.com` ekle; Natro DNS'te `betoniq` için Netlify'ın gösterdiği CNAME. Mevcut Resend kayıtlarına dokunmayın.
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (`https://betoniq.app`), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Gizli anahtar girilmez.
+- Alan adı: ana adres `betoniq.app` (Hostinger'dan alındı, 2026-12-15). Hostinger DNS'te `@` A kaydı `75.2.60.5`, `www` CNAME `betoniq-admin.netlify.app`; Netlify'da Domain management > ana adres `betoniq.app`, `www.betoniq.app` ana adrese yönlenir, `betoniq.kuzeyfibart.com` ek adres olarak açık kalır (eski bağlantılar için). Sistem e-postaları değişmedi: `bildirim@kuzeyfibart.com` (Resend + Natro DNS), Resend kayıtlarına dokunmayın.
 - Yayından sonra Supabase `site_url` ve `additional_redirect_urls` yeni adrese çevrilir (`supabase/config.jsonc`, `config diff` sonra `config push`).
 
 ## 10. Yayına hazırlık kontrol listesi
@@ -136,7 +136,7 @@ Depo henüz bir GitHub uzak deposuna bağlı değil; bağlanınca CI kendiliğin
 - [x] Yasal sayfalarda veri sorumlusu adı (`apps/admin/src/app/(legal)/legal.ts`)
 - [ ] Yasal metinlerin hukukçu incelemesi (sayfalardaki "Taslak" notu inceleme sonrası kaldırılır)
 - [ ] `destek@kuzeyfibart.com` posta kutusu (veya yönlendirmesi)
-- [ ] Web panelinin `betoniq.kuzeyfibart.com` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
+- [ ] Web panelinin `betoniq.app` adresinde yayını (barındırma) ve `NEXT_PUBLIC_SITE_URL`
 - [ ] Ayrı canlı Supabase projesi + Supabase ücretli plan (yedekleme, bölüm 7) ve geri dönüş provası
 - [ ] Hata takibi ve erişilebilirlik izleme (bölüm 8)
 - [ ] GitHub deposu + CI (bölüm 9)
