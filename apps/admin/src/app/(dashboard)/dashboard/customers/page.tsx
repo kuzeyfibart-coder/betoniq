@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Icons } from '@/components/icons';
+import { ListFilter } from '@/components/list-filter';
 import { Alert, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
@@ -41,9 +42,14 @@ async function CustomersContent() {
           {customers.length === 0 ? (
             <p className="text-sm text-ink-soft">{t('production.noCustomers')}</p>
           ) : (
+            <ListFilter placeholder={t('production.searchCustomers')} noMatch={t('production.searchNoMatch')}>
             <ul className="divide-y divide-line">
               {customers.map((c) => (
-                <li key={c.id} className="py-4">
+                <li
+                  key={c.id}
+                  className="py-4"
+                  data-search={[c.name, c.contact_name, c.phone, ...c.projects.flatMap((p) => [p.name, p.address, p.building_inspection_firm])].filter(Boolean).join(' ')}
+                >
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-center gap-3 marker:hidden">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-graphite-900 text-accent-400" aria-hidden="true">
@@ -79,6 +85,7 @@ async function CustomersContent() {
                 </li>
               ))}
             </ul>
+            </ListFilter>
           )}
           {finished.length ? (
             <details className="mt-6 border-t border-line pt-4">

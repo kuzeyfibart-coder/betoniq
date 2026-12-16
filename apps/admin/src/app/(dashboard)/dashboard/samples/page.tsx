@@ -7,6 +7,7 @@ import { Icons } from '@/components/icons';
 import { EmptyState, SpecimensArt } from '@/components/illustrations';
 import { Alert, Badge, Card, CardHeader, PageBand, PageSkeleton } from '@/components/ui';
 import { requireActiveCompany } from '@/lib/auth';
+import { matchesQuery } from '@/lib/search';
 import { getLocale, getT } from '@/lib/i18n';
 import { STATUS_TONE, countPendingSpecimens, countSamplesSince, listDueGroups, listSamples, todayTr } from '@/lib/samples';
 
@@ -15,18 +16,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 
-async function SamplesContent() {
-  const [{ company, permissions }, t, locale] = await Promise.all([requireActiveCompany(), getT(), getLocale()]);
+const SHOWN = 200;
+
+async function SamplesContent({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [{ company, permissions }, t, locale, sp] = await Promise.all([requireActiveCompany(), getT(), getLocale(), searchParams]);
+  const query = (typeof sp.q === 'string' ? sp.q : '').trim().slice(0, 80);
   const { today } = todayTr();
   // Month start in Türkiye time (UTC+3) as an exact instant.
   const monthStart = new Date(Date.parse(`${today.slice(0, 7)}-01T00:00:00+03:00`)).toISOString();
-  const [samples, curing, due, thisMonth] = await Promise.all([
-    listSamples(company.company_id, 200),
+  const [loaded, curing, due, thisMonth] = await Promise.all([
+    // While searching, look through more samples than the list normally shows.
+    listSamples(company.company_id, query ? 2000 : SHOWN),
     countPendingSpecimens(company.company_id),
     listDueGroups(company.company_id, today),
     countSamplesSince(company.company_id, monthStart),
   ]);
-  if (!samples || curing === null || !due || thisMonth === null) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  if (!loaded || curing === null || !due || thisMonth === null) return <Alert tone="error">{t('samples.loadError')}</Alert>;
+  const samples = query
+    ? loaded
+        .filter((s) => matchesQuery([s.sample_no, s.customer_name, s.site_name, s.concrete_class, s.truck_plate].filter(Boolean).join(' '), query))
+        .slice(0, SHOWN)
+    : loaded;
   const dueToday = due.reduce((n, g) => n + g.specimen_count, 0);
   const canWrite = permissions.has('samples.write');
 
@@ -52,7 +62,32 @@ async function SamplesContent() {
       />
       <Card>
         <CardHeader title={t('samples.listTitle')} />
-        {samples.length === 0 ? (
+        {loaded.length > 0 ? (
+          <form action="/dashboard/samples" method="get" role="search" className="mb-4 flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              name="q"
+              defaultValue={query}
+              placeholder={t('samples.searchPlaceholder')}
+              aria-label={t('samples.searchPlaceholder')}
+              autoComplete="off"
+              maxLength={80}
+              className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent-500 focus:outline-none"
+            />
+            <button type="submit" className="press h-10 rounded-lg bg-accent-500 px-4 text-sm font-semibold text-page hover:bg-accent-400">
+              {t('samples.searchButton')}
+            </button>
+            {query ? (
+              <Link href="/dashboard/samples" className="inline-flex h-10 items-center px-2 text-sm font-semibold text-link hover:text-accent-400">
+                {t('samples.searchClear')}
+              </Link>
+            ) : null}
+          </form>
+        ) : null}
+        {query ? <p className="mb-3 text-xs text-ink-soft">{t('samples.searchResult', { q: query, count: samples.length })}</p> : null}
+        {samples.length === 0 && query ? (
+          <p className="text-sm text-ink-soft">{t('samples.searchNone')}</p>
+        ) : samples.length === 0 ? (
           <EmptyState art={<SpecimensArt />} title={t('samples.emptyTitle')} text={canWrite ? t('samples.emptyWriter') : t('samples.emptyReader')} />
         ) : (
           <div className="overflow-x-auto">
@@ -106,10 +141,10 @@ async function SamplesContent() {
   );
 }
 
-export default function SamplesPage() {
+export default function SamplesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <SamplesContent />
+      <SamplesContent searchParams={searchParams} />
     </Suspense>
   );
 }
